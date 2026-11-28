@@ -229,10 +229,57 @@ export function parseSyncOutput(stdout) {
     return repos;
 }
 
+// ---------- publish guard (stash is a PUBLIC repo) ----------
+
+/** Unpublished security work shows up as these branch / worktree names. `security/` is left out: doc paths use it. */
+const SECURITY_REF = /(?<![\w-])(?:vuln|secfix)\/[A-Za-z0-9][\w.-]*|(?<![\w-])worktree-[\w-]*(?:codeql|vuln|secfix)[\w-]*/i;
+/** Routine-written files. Mirrors under agent/repos/<repo>/ are copies of already-public docs. */
+const SCANNED = /^agent\/(?:notes\/|reports\/|topics\/|repos\/[^/]+\.md$|VAULT-MAP\.md$)/;
+
+const escapeRe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** Added lines of a unified diff that must not be published: [{path, why}]. Never returns the text. */
+export function findLeaks(diff, privateNames) {
+    const names = privateNames.length ? `(?:${privateNames.map(escapeRe).join('|')})` : null;
+    const activity = names && new RegExp(
+        `\\*\\*${names}\\*\\*\\s*:|\\bP[0-3] ${names}\\s*:|(?<![\\w-])${names}(?:\\s*#\\d+|\\s+(?:(?:merged|opened|closed)\\s+)?(?:PR|issue)s?\\b|\\s+SKIPPED_|\\s+\\d+\\s+commits?\\b)`, 'i');
+    const leaks = [];
+    let path = '';
+    for (const line of diff.split(/\r?\n/)) {
+        if (line.startsWith('+++ ')) { path = line.slice(4).replace(/^"?b\//, '').replace(/"$/, ''); continue; }
+        if (!line.startsWith('+') || !SCANNED.test(path)) continue;
+        if (SECURITY_REF.test(line)) leaks.push({ path, why: 'security branch or worktree name' });
+        else if (activity && activity.test(line)) leaks.push({ path, why: 'private repo activity' });
+    }
+    return leaks;
+}
+
+/** A public repo's PR or vigil title can name a private repo; mask the name so the note stays publishable. */
+export function maskPrivate(text, privateNames) {
+    return privateNames.reduce((t, n) => t.replace(new RegExp(`(?<![\\w-])${escapeRe(n)}(?![\\w-])`, 'gi'), '[private repo]'), String(text));
+}
+
+/**
+ * Split tracked repos into publishable and private. Fails closed: a repo is publishable only when
+ * scope.md does not mark it private AND GitHub says its visibility is PUBLIC right now.
+ */
+export function splitByVisibility(ctx, repos) {
+    const open = [], closed = [];
+    for (const r of repos) {
+        const slug = r.private ? null : repoSlug(ctx, r);
+        const v = slug ? ctx.gh(['repo', 'view', slug, '--json', 'visibility', '-q', '.visibility']) : null;
+        const answer = v && v.code === 0 ? v.stdout.trim().toUpperCase() : '';
+        if (answer === 'PUBLIC') open.push(r);
+        // `private` marks repos whose names must be masked; a failed lookup only hides activity.
+        else closed.push({ ...r, private: r.private || Boolean(answer) });
+    }
+    return { open, closed };
+}
+
 // ---------- process runner ----------
 
 export function defaultRun(cmd, args, opts = {}) {
-    const r = spawnSync(cmd, args, { cwd: opts.cwd, encoding: 'utf8', windowsHide: true, maxBuffer: 64 * 1024 * 1024, timeout: opts.timeout || 10 * 60_000 });
+    const r = spawnSync(cmd, args, { cwd: opts.cwd, encoding: 'utf8', windowsHide: true, maxBuffer: 64 * 1024 * 1024, timeout: opts.timeout || 10 * 60_000, env: opts.env });
     return { code: r.status ?? (r.error ? 127 : 1), stdout: r.stdout || '', stderr: r.stderr || (r.error?.message ?? '') };
 }
 
@@ -306,13 +353,25 @@ export function runMergeGate(ctx) {
     return results;
 }
 
-/** Step 3 of step 0: back to main and ff-pull when clean. */
+/**
+ * Step 3 of step 0: put the checkout on an up-to-date main, or throw. The note, the indexes and this
+ * script all come from this checkout, so a stale or diverged main must stop the run. Local edits are
+ * fine as long as git can switch and fast-forward over them.
+ */
 export function refreshMain(ctx) {
-    if (!ctx.apply) { ctx.out('main: WOULD checkout main and pull --ff-only'); return 'dry-run'; }
-    const st = ctx.git(['status', '--porcelain']);
-    ctx.git(['checkout', 'main']);
-    if (st.stdout.trim()) return 'main not clean; pull skipped';
-    return ctx.git(['pull', '--ff-only']).code === 0 ? 'pulled' : 'pull failed';
+    if (!ctx.apply) { ctx.out('main: WOULD checkout main and fast-forward to origin/main'); return 'dry-run'; }
+    const must = (args, what) => {
+        const r = ctx.git(args);
+        if (r.code !== 0) throw new Error(`${what}: ${(r.stderr || '').trim().split(/\r?\n/)[0].slice(0, 160)}`);
+        return r.stdout.trim();
+    };
+    must(['fetch', '-q', 'origin'], 'git fetch failed');
+    must(['checkout', 'main'], 'cannot check out main');
+    must(['merge', '--ff-only', '-q', 'origin/main'], 'cannot fast-forward main to origin/main');
+    if (must(['rev-parse', 'HEAD'], 'rev-parse failed') !== must(['rev-parse', 'origin/main'], 'rev-parse failed')) {
+        throw new Error('local main has commits that are not on origin/main');
+    }
+    return 'up to date';
 }
 
 // ---------- step 1: repo pull sweep, sync, logs, skip-gate ----------
@@ -397,15 +456,17 @@ export function mirrorGate(ctx, repos, staleHubs) {
 
 // ---------- step 3 data ----------
 
+// scope.md's GitHub URL beats the clone's remote: renamed repos keep an old remote URL and
+// `gh ... --search` against the old name returns nothing. Owner fallback is the remote, per DAILY.
+function repoSlug(ctx, r) {
+    if (r.slug || !r.path || !existsSync(r.path)) return r.slug;
+    const u = ctx.git(['remote', 'get-url', 'origin'], { cwd: r.path }).stdout.match(/github\.com[/:]([^/\s]+)\/([^/\s]+?)(?:\.git)?\s*$/);
+    return u ? `${u[1]}/${u[2]}` : null;
+}
+
 function activityRows(ctx, repos, today) {
     return repos.map((r) => {
-        // scope.md's GitHub URL beats the clone's remote: renamed repos keep an old remote URL and
-        // `gh ... --search` against the old name returns nothing. Owner fallback is the remote, per DAILY.
-        let slug = r.slug;
-        if (!slug && r.path && existsSync(r.path)) {
-            const u = ctx.git(['remote', 'get-url', 'origin'], { cwd: r.path }).stdout.match(/github\.com[/:]([^/\s]+)\/([^/\s]+?)(?:\.git)?\s*$/);
-            if (u) slug = `${u[1]}/${u[2]}`;
-        }
+        const slug = repoSlug(ctx, r);
         const row = { repo: r.name, prs: [], issues: [], commits: 0 };
         if (!slug) return { ...row, error: 'owner unknown' };
         const q = `updated:>=${today}`;
@@ -477,7 +538,11 @@ function changedPaths(ctx) {
 const COMMIT_PATHS = [/^agent\/repos\//, /^agent\/notes\/.+\.md$/, /^agent\/reports\/.+\.md$/, /^agent\/topics\/.+\.md$/, /^agent\/VAULT-MAP\.md$/];
 
 /** Commit by exact path, run the routine-owned diff check, push, open the PR. Apply only. */
-export function openPr(ctx, extraPaths) {
+export function openPr(ctx, extraPaths, privateNames = []) {
+    try { return publish(ctx, extraPaths, privateNames); } finally { ctx.git(['checkout', 'main']); }
+}
+
+function publish(ctx, extraPaths, privateNames) {
     const date = ctx.today;
     let branch = `obn/daily-note-${date}`;
     const st = ctx.gh(['pr', 'view', branch, '--repo', REPO_SLUG, '--json', 'state', '-q', '.state']);
@@ -496,6 +561,14 @@ export function openPr(ctx, extraPaths) {
         for (const b of bad) ctx.git(['restore', '--source=origin/main', '--staged', '--', b]);
         ctx.git(['commit', '--amend', '--no-edit']);
     }
+    // Last gate before anything leaves the machine, covering model-written text and stray local files.
+    const diff = ctx.git(['diff', '-M', '-U0', '--no-color', '--no-ext-diff', 'origin/main', 'HEAD']);
+    if (diff.code !== 0) throw new Error('publish blocked: cannot read the diff to scan it; nothing pushed');
+    const leaks = findLeaks(diff.stdout, privateNames);
+    if (leaks.length) {
+        const where = [...new Set(leaks.map((l) => `${l.path} (${l.why})`))].join('; ');
+        throw new Error(`publish blocked: ${leaks.length} line(s) look private in ${where}; nothing pushed, commit kept on local branch ${branch}`);
+    }
     // Push to the fetch URL, not the remote name: the PMO loop's push toggle leaves
     // remote.origin.pushurl = no_push in every clone (~/.imps/pmo/bin/push.sh).
     const remote = ctx.git(['remote', 'get-url', 'origin']);
@@ -505,7 +578,6 @@ export function openPr(ctx, extraPaths) {
     if (push.code !== 0) throw new Error(`push failed: ${push.stderr.trim().slice(0, 200)}`);
     const body = `Daily note and mirror sync for ${date}, produced by agent/scripts/daily-run.mjs.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)`;
     const pr = ctx.gh(['pr', 'create', '--repo', REPO_SLUG, '--base', 'main', '--head', branch, '--title', `obn: daily note ${date}`, '--body', body]);
-    ctx.git(['checkout', 'main']);
     return { branch, pr: pr.code === 0 ? pr.stdout.trim() : null, note: pr.code === 0 ? 'opened' : `pr create failed: ${pr.stderr.trim().slice(0, 120)}` };
 }
 
@@ -535,10 +607,26 @@ export async function runDaily(opts = {}) {
         return { ...summary, exit: 2, incomplete: 'guard' };
     }
     summary.guard = guard;
+    const self = ctx.p('agent', 'scripts', 'daily-run.mjs');
+    const selfText = () => (existsSync(self) ? readFileSync(self, 'utf8') : '');
+    const loadedText = selfText();
     ctx.out(`guard: ${guard.ran ? `already ran (note merged: ${guard.noteMerged}, open PR: ${guard.prHit})` : 'first run today'}`);
 
     summary.gate = runMergeGate(ctx);
-    summary.main = refreshMain(ctx);
+    try { summary.main = refreshMain(ctx); } catch (e) {
+        ctx.out(`INCOMPLETE: ${e.message}; nothing synced, written or pushed`);
+        appendLog(ctx, 'obn-review.log', `${today}: main refresh failed (${e.message}); run stopped.`);
+        return { ...summary, exit: 2, incomplete: 'main' };
+    }
+    // This process loaded the pre-pull script. If the pull changed it, hand over to the new one.
+    if (ctx.apply && selfText() !== loadedText && !ctx.env.DAILY_RUN_REEXEC) {
+        ctx.out('main: daily-run.mjs changed in this pull; re-running the new version');
+        const args = [self, '--apply', '--root', ctx.root, '--date', today, ...(ctx.noModel ? ['--no-model'] : [])];
+        const r = ctx.run(process.execPath, args, { cwd: ctx.root, timeout: 60 * 60_000, env: { ...ctx.env, DAILY_RUN_REEXEC: '1' } });
+        if (r.stdout.trim()) ctx.out(r.stdout.trim());
+        if (r.code !== 0 && r.stderr.trim()) ctx.out(r.stderr.trim().slice(0, 500));
+        return { ...summary, exit: r.code, reexec: true };
+    }
     const scopePath = ctx.p('agent', 'projects', 'scope.md');
     const repos = parseScope(readFileSync(scopePath, 'utf8'));
     summary.repoCount = repos.length;
@@ -564,9 +652,14 @@ export async function runDaily(opts = {}) {
         ...(r.held ? [`HELD ${r.repo} — ${r.held} stale files over -MaxPrune; nothing deleted`] : []),
     ].join('\n')).join('\n')}`);
 
+    // Everything below can end up in the public note or reach the model, so drop private repos here.
+    const visibility = splitByVisibility(ctx, repos);
+    const privateNames = [...new Set(visibility.closed.filter((r) => r.private).flatMap((r) => [r.name, ...r.aliases]))];
+    summary.privateRepos = visibility.closed.length;
+
     // skip-gate
     const vaultMap = existsSync(ctx.p('agent', 'VAULT-MAP.md')) ? readFileSync(ctx.p('agent', 'VAULT-MAP.md'), 'utf8') : '';
-    const gate = mirrorGate(ctx, repos, parseStaleHubs(vaultMap));
+    const gate = mirrorGate(ctx, visibility.open, parseStaleHubs(vaultMap));
     summary.changed = gate.changed.length;
     summary.stale = gate.stale.length;
     ctx.out(`skip-gate: ${gate.changed.length} changed repos, ${gate.stale.length} stale hubs`);
@@ -581,14 +674,16 @@ export async function runDaily(opts = {}) {
     }
 
     // step 3: note skeleton
-    const rows = activityRows(ctx, repos, today);
+    const masked = (list) => list.map((i) => ({ ...i, title: maskPrivate(i.title, privateNames) }));
+    const rows = activityRows(ctx, visibility.open, today).map((r) => ({ ...r, prs: masked(r.prs), issues: masked(r.issues) }));
     const active = new Set(rows.filter((r) => r.prs.length || r.issues.length || r.commits).map((r) => r.repo));
     const vigil = await vigilTasks(ctx);
-    const skips = pulls.filter((p) => p.result.startsWith('SKIPPED_')).map((p) => ({ repo: p.repo, result: p.result, note: p.note }));
+    // Branch and worktree names can reveal unpublished security work: the note gets counts only.
+    const skipped = pulls.filter((p) => p.result.startsWith('SKIPPED_')).length;
     const counts = Object.entries(summary.pulls).map(([k, v]) => `${k} ${v}`).join(', ');
     const notes = [
         `- Repo pull sweep: ${counts || 'no repos'}.`,
-        `- Worktrees: ${wt.actions.length} ${ctx.apply ? 'removed' : 'would be removed'}, ${wt.flagged.length} flagged.${wt.flagged.length ? ' ' + wt.flagged.join('; ') + '.' : ''}`,
+        `- Worktrees: ${wt.actions.length} ${ctx.apply ? 'removed' : 'would be removed'}, ${wt.flagged.length} flagged.`,
         `- Mirror sync: ${synced.reduce((a, r) => a + r.files, 0)} files staged across ${synced.length} repos.`,
         ...heldLines.map((l) => `- ${l}`),
         gate.changed.length ? `- Mirror changes: ${gate.changed.join(', ')}.` : '- No mirror changes.',
@@ -601,7 +696,10 @@ export async function runDaily(opts = {}) {
     // Monday goals or the Saturday review.
     const reflectionsDue = false;
     const reflections = `${active.size} repo(s) with activity, ${gate.changed.length} mirror change(s), ${gate.stale.length} stale hub(s). No model synthesis.`;
-    const note = renderNote({ today, activity: activitySection(rows, today), tasks: tasksSection({ keySet: vigil.keySet, ctx: vigil.ctx, fetchError: vigil.fetchError, active, skips, today }), notes, reflections });
+    const tasks = tasksSection({ keySet: vigil.keySet, ctx: vigil.ctx, fetchError: vigil.fetchError, active, skips: [], today })
+        .map((l) => maskPrivate(l, privateNames));
+    if (skipped) tasks.push(`- Human needed: ${skipped} repo(s) skipped by the pull sweep; details are in the local agent/logs/daily-git-sync.log.`);
+    const note = renderNote({ today, activity: activitySection(rows, today), tasks, notes, reflections });
     const handoff = buildHandoff({ today, changed: gate.changed, stale: gate.stale, reflectionsDue, mondayGoals: weekly.mondayGoals, saturdayReview: weekly.saturdayReview, noteFile });
     handoff.mirror_diffs = gate.detail;
     const handoffPath = ctx.p('agent', 'reports', 'daily-handoff.json');
@@ -641,7 +739,7 @@ export async function runDaily(opts = {}) {
     summary.orphanExit = orph.code;
 
     const missing = proveRun(ctx);
-    summary.pr = openPr(ctx, [noteFile, ...(weekly.weekNote ? [weekly.weekNote.path] : []), ...generated]);
+    summary.pr = openPr(ctx, [noteFile, ...(weekly.weekNote ? [weekly.weekNote.path] : []), ...generated], privateNames);
     ctx.out(`pr: ${summary.pr.pr || summary.pr.note}`);
     for (const s of NOT_AUTOMATED) ctx.out(`NOT AUTOMATED: ${s}`);
     if (missing.length) { ctx.out(`INCOMPLETE: missing log entries: ${missing.join(', ')}`); summary.exit = 1; }
