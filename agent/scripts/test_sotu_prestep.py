@@ -92,6 +92,19 @@ def test_delta_new_closed_moved():
     assert "## Changes since last run" in md and "new" in md
 
 
+def test_delta_ignores_title_only_changes():
+    full = "Principals and API tokens: tables, bootstrap superadmin, per-principal event filtering."
+    prev = {"generated_at": "w1", "needs_you": [], "kickoff": [], "tasks": [
+        t("a", full[:60] + "..."), {**t("a", "reworded before"), "criteria": "ships"}, t("a", "gone")]}
+    cur = {"needs_you": [], "kickoff": [], "tasks": [
+        {**t("a", full), "ref": "TASKS.md:9"}, {**t("a", "reworded after"), "criteria": "ships"}, t("a", "brand new")]}
+    d = sotu.compute_delta(prev, cur)
+    assert [i["title"] for i in d["tasks"]["new"]] == ["brand new"]
+    assert [i["title"] for i in d["tasks"]["closed"]] == ["gone"]
+    md = " ".join(sotu.delta_markdown(d))
+    assert "Tasks added (1)" in md and "Tasks closed (1)" in md
+
+
 def test_delta_empty_and_no_baseline():
     same = {"generated_at": "w1", "tasks": [t("a", "x")], "needs_you": [], "kickoff": []}
     d = sotu.compute_delta(same, dict(same))

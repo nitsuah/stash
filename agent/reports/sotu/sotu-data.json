@@ -1523,77 +1523,7 @@
    "new": [
     {
      "repo": "motor-pool",
-     "title": "Principals & API tokens: `principals`/`api_tokens` tables, bootstrap superadmin, `requireAuth` on exec/worktree/admin/imps routes, per-principal WebSocket event filtering.",
-     "priority": "P1"
-    },
-    {
-     "repo": "motor-pool",
-     "title": "Imp runner: `imp-runner` service + `imp-docker` DinD sidecar, repo mirrors/worktrees, `claude -p` via 9router, stream → events, time/cost limits, pre-push gate (deny paths, diff cap, gitleaks), runner-side push and PR via GitHub App.",
-     "priority": "P1"
-    },
-    {
-     "repo": "vhs",
-     "title": "Confirmed review tapes don't appear in the Collection until it re-renders ([#79](https://github.com/nitsuah/vhs/issues/79)) — ~~`setActiveTab()` never calls `renderInv()`~~ (fixed in #91); still to do: restore the 19-card check in `tests/journeys/review.spec.js`",
-     "priority": "P1"
-    },
-    {
-     "repo": "vhs",
-     "title": "GPU performance optimization for AI scanning — `config/docker-compose.yml` already has a `web-gpu` profile for pointing at a native GPU-accelerated Ollama (DirectML/CUDA) instead of the CPU container. Remaining work (model/prompt tuning, throughput benchmarking under real GPU load) needs actual GPU hardware to measure — carried into 2027 Q1 (see `docs/ROADMAP.md`).",
-     "priority": "P1"
-    },
-    {
-     "repo": "vhs",
-     "title": "Multi-tape detection — detect and crop individual tapes from a single batch photo (OpenCV). Real computer-vision work, not tractable as part of a docs/hardening pass — carried into 2027 Q1 (see `docs/ROADMAP.md`).",
-     "priority": "P1"
-    },
-    {
-     "repo": "fire",
-     "title": "Journey coverage: 23 of 92 spots.json features are tagged. After /promo culls `\"visual\": \"none\"`, add journeys for the user-visible rest (chaos mode, CD ladder, customize layout, CSV import, settings).",
-     "priority": "P2"
-    },
-    {
-     "repo": "motor-pool",
      "title": "Measure dashboard startup and assess UI bundle splitting — Partial 2026-11-18: three.js now lazy-loads as a separate chunk; the browser startup baseline is still not collected. The three-sample local Ollama comparison for Developer, Research, and Website is recorded in `docs/METRICS.md`; it reduced visible first-token latency by 45.6–62.6%. The production build reports one 934.07 KB minified JS chunk (249.11 KB gzipped) and warns above its 500 KB chunk threshold. Collect a browser startup baseline before splitting heavy panels ([#116](https://github.com/nitsuah/motor-pool/issues/116)).",
-     "priority": "P2"
-    },
-    {
-     "repo": "motor-pool",
-     "title": "Dashboard decomposition follow-up — scope a staged refactor of `dashboard/src/App.jsx`, `dashboard/src/LiminalDashboard.jsx`, and `dashboard/server.js`; keep behavior-preserving extractions separate from feature work and define tests before implementation.",
-     "priority": "P2"
-    },
-    {
-     "repo": "motor-pool",
-     "title": "[2027-Q2] Blackboard agent demo mode — add a demo-mode preset that walks through a full Blackboard workflow (course discovery → assignment submission → grade check) using bb-mcp without a live Blackboard connection.",
-     "priority": "P2"
-    },
-    {
-     "repo": "motor-pool",
-     "title": "[2027-Q2] bb-mcp tool registry panel — display available bb-mcp tools alongside other MCP providers in the dashboard; show last invocation time and per-role availability status.",
-     "priority": "P2"
-    },
-    {
-     "repo": "motor-pool",
-     "title": "Cross-vendor, runtime-aware hardware profiles — detect the GPU vendor and the accelerator Ollama can actually access before selecting a GPU-oriented model tier ([#117](https://github.com/nitsuah/motor-pool/issues/117)).",
-     "priority": "P2"
-    },
-    {
-     "repo": "vhs",
-     "title": "Review `scripts/audit-metadata.js` dry-run output against the real collection before any `--apply` — PR #55 added the tool (dry-run by default, OMDb comparison, high-confidence-only corrections) but its own test plan left this unchecked: `--apply` was only ever dry-run against local test data because no `OMDB_API_KEY` was configured. Acceptance: a dry run over the ~500-title collection is reviewed by a human, then `--apply` is run (or specific corrections rejected with reasons).",
-     "priority": "P2"
-    },
-    {
-     "repo": "vhs",
-     "title": "Add \"watch\" options in the \"trailer\" view with buttons to where the movie can be watched (this is a major feature to index and search where videos might be streaming or available online free to watch, tubi or youtube, vimeo, dailymotion, etc)",
-     "priority": "P2"
-    },
-    {
-     "repo": "vhs",
-     "title": "True sold-price valuation (eBay Marketplace Insights) — the shipped valuation uses the Browse API, which returns active listings (asking prices), not realized sale prices; asking prices skew high. The Browse API has no supported sold/completed-item filter (an earlier draft sent `soldItemsOnly:true`, which eBay does not honour). Real sold data needs the Marketplace Insights API, which requires a separate eBay application and approval. Until then the source label is `ebay-browse` / `basis: active-asking` and the UI says \"asking\". When Insights access lands, add a new source label rather than redefining this one. (Feature work, not a testing gap — miscategorized here historically; see `docs/ROADMAP.md` Future ideas.)",
-     "priority": "P2"
-    },
-    {
-     "repo": "vigil",
-     "title": "Fold the visual-docs screenshots into the journeys (`{ docs: '<feature id>' }` steps + a `capture:screenshots` script), so one suite produces both. fire's `visual-docs.yml` is the reference.",
      "priority": "P2"
     },
     {
@@ -1637,16 +1567,6 @@
      "priority": "P3"
     },
     {
-     "repo": "fire",
-     "title": "FEATURES.md over-reports (40% culled): confirm trims. The 38 `\"visual\": \"none\"` ids in promo/spots.json are implementation details, sub-items or duplicates. Candidates to fold or drop from FEATURES.md: Webhook / Sync Framework (4), Prices internals (3), Architecture (3), `financial-overview` (duplicate of the tab), `smoke-test` (duplicate of MCP Smoke Test).",
-     "priority": "P3"
-    },
-    {
-     "repo": "vhs",
-     "title": "Finish PR #55's remaining priorities — P6 (mobile Easter eggs) and P7 (polish) were marked in progress on that branch when it merged; confirm what shipped and either close them out or re-scope.",
-     "priority": "P3"
-    },
-    {
      "repo": "bb-mcp",
      "title": "Capture for promo: course-courseid (generate a visual of a `course://{courseId}` resource read, an MCP resource response from a fixture; extend scripts/visual-docs.mjs).",
      "priority": null
@@ -1654,89 +1574,9 @@
    ],
    "closed": [
     {
-     "repo": "fire",
-     "title": "Journey coverage: 23 of 92 spots.json features are tagged. After /promo culls `\"visual\": \"none\"`, add journeys for the user-visible rest (chaos mode, CD ladd...",
-     "priority": "P2"
-    },
-    {
-     "repo": "fire",
-     "title": "FEATURES.md over-reports (40% culled): confirm trims. The 38 `\"visual\": \"none\"` ids in promo/spots.json are implementation details, sub-items or duplicates. ...",
-     "priority": "P3"
-    },
-    {
-     "repo": "motor-pool",
-     "title": "Principals & API tokens: `principals`/`api_tokens` tables, bootstrap superadmin, `requireAuth` on exec/worktree/admin/imps routes, per-principal WebSocket ev...",
-     "priority": "P1"
-    },
-    {
-     "repo": "motor-pool",
-     "title": "Imp runner: `imp-runner` service + `imp-docker` DinD sidecar, repo mirrors/worktrees, `claude -p` via 9router, stream → events, time/cost limits, pre-push ga...",
-     "priority": "P1"
-    },
-    {
      "repo": "motor-pool",
      "title": "Measure dashboard startup and assess UI bundle splitting — the three-sample local Ollama comparison for Developer, Research, and Website is recorded in `docs...",
      "priority": "P2"
-    },
-    {
-     "repo": "motor-pool",
-     "title": "Dashboard decomposition follow-up — scope a staged refactor of `dashboard/src/App.jsx`, `dashboard/src/LiminalDashboard.jsx`, and `dashboard/server.js`; keep...",
-     "priority": "P2"
-    },
-    {
-     "repo": "motor-pool",
-     "title": "[2027-Q2] Blackboard agent demo mode — add a demo-mode preset that walks through a full Blackboard workflow (course discovery → assignment submission → grade...",
-     "priority": "P2"
-    },
-    {
-     "repo": "motor-pool",
-     "title": "[2027-Q2] bb-mcp tool registry panel — display available bb-mcp tools alongside other MCP providers in the dashboard; show last invocation time and per-role ...",
-     "priority": "P2"
-    },
-    {
-     "repo": "motor-pool",
-     "title": "Cross-vendor, runtime-aware hardware profiles — detect the GPU vendor and the accelerator Ollama can actually access before selecting a GPU-oriented model ti...",
-     "priority": "P2"
-    },
-    {
-     "repo": "vigil",
-     "title": "Fold the visual-docs screenshots into the journeys (`{ docs: '<feature id>' }` steps + a `capture:screenshots` script), so one suite produces both. fire's `v...",
-     "priority": "P2"
-    },
-    {
-     "repo": "vhs",
-     "title": "Confirmed review tapes don't appear in the Collection until it re-renders ([#79](https://github.com/nitsuah/vhs/issues/79)) — ~~`setActiveTab()` never calls ...",
-     "priority": "P1"
-    },
-    {
-     "repo": "vhs",
-     "title": "GPU performance optimization for AI scanning — `config/docker-compose.yml` already has a `web-gpu` profile for pointing at a native GPU-accelerated Ollama (D...",
-     "priority": "P1"
-    },
-    {
-     "repo": "vhs",
-     "title": "Multi-tape detection — detect and crop individual tapes from a single batch photo (OpenCV). Real computer-vision work, not tractable as part of a docs/harden...",
-     "priority": "P1"
-    },
-    {
-     "repo": "vhs",
-     "title": "Review `scripts/audit-metadata.js` dry-run output against the real collection before any `--apply` — PR #55 added the tool (dry-run by default, OMDb comparis...",
-     "priority": "P2"
-    },
-    {
-     "repo": "vhs",
-     "title": "Add \"watch\" options in the \"trailer\" view with buttons to where the movie can be watched (this is a major feature to index and search where videos might be s...",
-     "priority": "P2"
-    },
-    {
-     "repo": "vhs",
-     "title": "True sold-price valuation (eBay Marketplace Insights) — the shipped valuation uses the Browse API, which returns active listings (asking prices), not realize...",
-     "priority": "P2"
-    },
-    {
-     "repo": "vhs",
-     "title": "Finish PR #55's remaining priorities — P6 (mobile Easter eggs) and P7 (polish) were marked in progress on that branch when it merged; confirm what shipped an...",
-     "priority": "P3"
     },
     {
      "repo": "vhs",
@@ -1900,11 +1740,6 @@
   "kickoff": {
    "new": [
     {
-     "repo": "motor-pool",
-     "title": "Principals & API tokens: `principals`/`api_tokens` tables, bootstrap superadmin, `requireAuth` on exec/worktree/admin/imps routes, per-principal WebSocket event filtering.",
-     "priority": "P1"
-    },
-    {
      "repo": "vhs",
      "title": "Confirmed review tapes don't appear in the Collection until it re-renders ([#79](https://github.com/nitsuah/vhs/issues/79)) — ~~`setActiveTab()` never calls `renderInv()`~~ (fixed in #91); still to do: restore the 19-card check in `tests/journeys/review.spec.js`",
      "priority": "P1"
@@ -1916,11 +1751,6 @@
     }
    ],
    "removed": [
-    {
-     "repo": "motor-pool",
-     "title": "Principals & API tokens: `principals`/`api_tokens` tables, bootstrap superadmin, `requireAuth` on exec/worktree/admin/imps routes, per-principal WebSocket ev...",
-     "priority": "P1"
-    },
     {
      "repo": "nitsuah-io",
      "title": "Capture for promo: interactive-3d-scenes, spline-3d-scene-on-3d-route (the `/3d` scene once it loads, [#568](https://github.com/Nitsuah-Labs/nitsuah-io/issues/568); \"3d\" is not in the screenshot fixture set, so capture it from the live scene); ens-resolution (a connected wallet whose address resolves to an ENS name); domain-registration (`/labs/register` with a connected wallet).",
