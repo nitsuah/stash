@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import {
     localDate, isoWeek, parseScope, guardVerdict, isMergeCandidate, ciState, gateDecision, onlyCodeRabbitBlocks,
     parseStaleHubs, openWorkItems, isFutureQuarter, tasksSection, activitySection, buildHandoff, parseSyncOutput,
-    parseCli, runDaily, NOT_AUTOMATED,
+    parseCli, runDaily, NOT_AUTOMATED, findLeaks, splitByVisibility, openPr, maskPrivate, worktreeSummary,
 } from './daily-run.mjs';
 
 const SCOPE = [
@@ -136,6 +136,7 @@ function stub(calls, over = {}) {
             return { code: 0, stdout: JSON.stringify([pr]), stderr: '' };
         }
         if (/^gh pr view 7/.test(line)) return { code: 0, stdout: JSON.stringify({ isDraft: true, statusCheckRollup: [], reviews: [] }), stderr: '' };
+        if (/^gh repo view /.test(line)) return { code: 0, stdout: 'PUBLIC\n', stderr: '' };
         if (/^gh (pr|issue) list/.test(line)) return { code: 0, stdout: '[]', stderr: '' };
         if (/^pwsh/.test(line)) return { code: 0, stdout: '\n[alpha]\n  1 file(s) copied\n', stderr: '' };
         if (/git (diff|status)/.test(line) && /agent\/repos\/alpha/.test(line)) return { code: 0, stdout: ' agent/repos/alpha/README.md | 2 +-\n', stderr: '' };
@@ -179,4 +180,98 @@ test('guard hit: dry-run still evaluates the gate but creates no note', async ()
     assert.equal(s.noteWritten, false);
     assert.equal(s.guard.ran, true);
     assert.ok(out.includes('guard hit: no note or PR created'));
+});
+
+const diffFor = (path, line) => `diff --git a/${path} b/${path}\n--- a/${path}\n+++ b/${path}\n@@ -0,0 +1 @@\n+${line}\n`;
+
+test('findLeaks blocks private activity and security refs, not mirrors or plain mentions', () => {
+    const note = 'agent/notes/2026-10-30.md';
+    for (const line of ['- **beta**: PR #3 secret work (open)', '- P1 beta: rotate', '- Human needed: beta SKIPPED_DIRTY (x)',
+        '- Wins: beta merged PR 12', '- old-beta #4', '- flagged: alpha vuln/alpha-1234abcd: unmerged', '- alpha worktree-alpha-codeql-fix']) {
+        assert.equal(findLeaks(diffFor(note, line), ['beta', 'old-beta']).length, 1, line);
+    }
+    for (const line of ['- Mirror changes: alpha, beta.', '- **alpha**: PR #9 add beta coverage (merged), issue #2 x (open)',
+        '- [[reports/cloud/week-vuln/week-vuln-2026-10-01|x]]', '- see docs/security/README', '- acme-beta #4']) {
+        assert.equal(findLeaks(diffFor(note, line), ['beta']).length, 0, line);
+    }
+    assert.equal(maskPrivate('close Beta and old-beta items, keep betamax', ['beta', 'old-beta']), 'close [private repo] and [private repo] items, keep betamax');
+    assert.equal(findLeaks(diffFor(note, '- **alpha**: PR #3 fix (open)'), ['beta']).length, 0);
+    assert.equal(findLeaks(diffFor('agent/repos/alpha/docs/SECURITY.md', 'use a security/policy file'), []).length, 0);
+    assert.equal(findLeaks(diffFor('agent/repos/alpha.md', 'see vuln/abc'), []).length, 1);
+    assert.equal(findLeaks(`+++ b/${note}\n-- **beta**: removed\n`, ['beta']).length, 0);
+    assert.ok(!JSON.stringify(findLeaks(diffFor(note, '- **beta**: topsecret'), ['beta'])).includes('topsecret'));
+});
+
+test('splitByVisibility fails closed', () => {
+    const ctx = { gh: (a) => (a[2] === 'acme/alpha' ? { code: 0, stdout: 'PUBLIC\n' } : a[2] === 'acme/hidden' ? { code: 0, stdout: 'PRIVATE\n' } : { code: 1, stdout: '' }) };
+    const r = splitByVisibility(ctx, [
+        { name: 'alpha', slug: 'acme/alpha', private: false }, { name: 'beta', slug: 'acme/alpha', private: true },
+        { name: 'hidden', slug: 'acme/hidden', private: false }, { name: 'err', slug: 'acme/err', private: false }, { name: 'none', slug: null, private: false },
+    ]);
+    assert.deepEqual(r.open.map((x) => x.name), ['alpha']);
+    assert.deepEqual(r.closed.map((x) => x.name), ['beta', 'hidden', 'err', 'none']);
+});
+
+for (const [what, over] of [
+    ['checkout fails', { '^git checkout main': { code: 1, stdout: '', stderr: 'blocked' } }],
+    ['fast-forward fails', { '^git merge --ff-only': { code: 128, stdout: '', stderr: 'diverged' } }],
+    ['main is ahead', { '^git rev-parse HEAD$': { code: 0, stdout: 'aaa\n', stderr: '' }, '^git rev-parse origin/main$': { code: 0, stdout: 'bbb\n', stderr: '' } }],
+]) {
+    test(`apply stops before syncing or pushing when ${what}`, async () => {
+        const root = fixture();
+        const calls = [];
+        const s = await runDaily({ root, apply: true, date: '2026-10-30', run: stub(calls, over), env: {}, out: () => {} });
+        assert.equal(s.exit, 2);
+        assert.equal(s.incomplete, 'main');
+        assert.ok(!calls.some((c) => /^pwsh|^git push|^git commit|^gh pr create/.test(c)));
+        assert.equal(existsSync(join(root, 'agent', 'notes', '2026-10-30.md')), false);
+    });
+}
+
+test('openPr never pushes a leaking diff, and returns to main', () => {
+    const calls = [];
+    const run = stub(calls, {
+        '^git diff -M': { code: 0, stdout: diffFor('agent/notes/2026-10-30.md', '- **beta**: PR #1 x (open)'), stderr: '' },
+    });
+    const ctx = { today: '2026-10-30', now: new Date(2026, 9, 30, 8), git: (a) => run('git', a), gh: (a) => run('gh', a), py: () => ({ code: 0, stdout: '' }) };
+    assert.throws(() => openPr(ctx, ['agent/notes/2026-10-30.md'], ['beta']), /publish blocked/);
+    assert.ok(!calls.some((c) => /^git push|^gh pr create/.test(c)));
+    assert.equal(calls.at(-1), 'git checkout main');
+});
+
+test('apply writes a note with no private activity or branch names, and never queries the private repo', async () => {
+    const root = fixture();
+    mkdirSync(join(root, 'agent', 'notes'), { recursive: true });
+    const calls = [];
+    const run = stub(calls, {
+        '^gh pr list --repo acme/': { code: 0, stdout: JSON.stringify([{ number: 4, title: 'visible work', state: 'OPEN' }]), stderr: '' },
+    });
+    await runDaily({ root, apply: true, noModel: true, date: '2026-10-30', now: () => new Date(2026, 9, 30, 8), run, env: {}, out: () => {} });
+    const note = readFileSync(join(root, 'agent', 'notes', '2026-10-30.md'), 'utf8');
+    assert.match(note, /\*\*alpha\*\*: PR #4 visible work/);
+    assert.ok(!/beta/.test(note), note);
+    assert.match(note, /Human needed: 2 repo\(s\) skipped/);
+    assert.ok(!calls.some((c) => /acme\/beta/.test(c)));
+});
+
+test('worktreeSummary counts successful and failed removals separately', () => {
+    const wt = { actions: ['REMOVED a x (ancestry)', 'REMOVE_FAILED a y (ancestry)'], flagged: ['z'] };
+    assert.equal(worktreeSummary(wt, true), '1 removed, 1 failed to remove, 1 flagged');
+    assert.equal(worktreeSummary({ actions: ['WOULD_REMOVE a x (ancestry)'], flagged: [] }, false), '1 would be removed, 0 flagged');
+});
+
+test('a failed visibility lookup still masks the repo name, and held prunes are only counted', async () => {
+    const root = fixture();
+    mkdirSync(join(root, 'agent', 'notes'), { recursive: true });
+    writeFileSync(join(root, 'agent', 'projects', 'scope.md'), SCOPE.replace('**private**', 'public'));
+    const run = stub([], {
+        '^gh repo view acme/beta': { code: 1, stdout: '', stderr: 'timeout' },
+        '^gh pr list --repo acme/alpha': { code: 0, stdout: JSON.stringify([{ number: 4, title: 'integrate beta deployment', state: 'OPEN' }]), stderr: '' },
+        '^pwsh': { code: 0, stdout: '\n[beta]\n  [prune-held] 30 stale files exceed -MaxPrune 25; nothing deleted.\n  0 file(s) copied\n', stderr: '' },
+    });
+    await runDaily({ root, apply: true, noModel: true, date: '2026-10-30', now: () => new Date(2026, 9, 30, 8), run, env: {}, out: () => {} });
+    const note = readFileSync(join(root, 'agent', 'notes', '2026-10-30.md'), 'utf8');
+    assert.match(note, /integrate \[private repo\] deployment/);
+    assert.match(note, /Mirror prune held for 1 repo\(s\)/);
+    assert.ok(!/beta/.test(note), note);
 });
