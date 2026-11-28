@@ -268,10 +268,7 @@ export function splitByVisibility(ctx, repos) {
     for (const r of repos) {
         const slug = r.private ? null : repoSlug(ctx, r);
         const v = slug ? ctx.gh(['repo', 'view', slug, '--json', 'visibility', '-q', '.visibility']) : null;
-        const answer = v && v.code === 0 ? v.stdout.trim().toUpperCase() : '';
-        if (answer === 'PUBLIC') open.push(r);
-        // `private` marks repos whose names must be masked; a failed lookup only hides activity.
-        else closed.push({ ...r, private: r.private || Boolean(answer) });
+        (v && v.code === 0 && v.stdout.trim().toUpperCase() === 'PUBLIC' ? open : closed).push(r);
     }
     return { open, closed };
 }
@@ -430,6 +427,14 @@ export function worktreeSweep(ctx, repos) {
         }
     }
     return { actions: acts, flagged };
+}
+
+/** Counts for the public note; the branch names stay in stale-worktrees.log. */
+export function worktreeSummary({ actions, flagged }, apply) {
+    const count = (kind) => actions.filter((a) => a.startsWith(`${kind} `)).length;
+    const failed = count('REMOVE_FAILED');
+    const done = apply ? `${count('REMOVED')} removed${failed ? `, ${failed} failed to remove` : ''}` : `${count('WOULD_REMOVE')} would be removed`;
+    return `${done}, ${flagged.length} flagged`;
 }
 
 export function appendLog(ctx, name, text) {
@@ -638,7 +643,8 @@ export async function runDaily(opts = {}) {
     const synced = parseSyncOutput(sync.stdout);
     summary.sync = { exit: sync.code, repos: synced.length, files: synced.reduce((a, r) => a + r.files, 0) };
     if (sync.code !== 0) ctx.out(`sync-repos.ps1 exit ${sync.code}: ${sync.stderr.trim().slice(0, 160)}`);
-    const heldLines = synced.filter((r) => r.held).map((r) => `[prune-held] ${r.repo}: ${r.held} stale files over -MaxPrune; nothing deleted`);
+    // A count only: sync-repos.ps1 goes by scope.md alone, so a held repo may be private on GitHub.
+    const held = synced.filter((r) => r.held).length;
 
     const wt = worktreeSweep(ctx, repos);
     summary.worktrees = { actions: wt.actions.length, flagged: wt.flagged.length };
@@ -654,7 +660,8 @@ export async function runDaily(opts = {}) {
 
     // Everything below can end up in the public note or reach the model, so drop private repos here.
     const visibility = splitByVisibility(ctx, repos);
-    const privateNames = [...new Set(visibility.closed.filter((r) => r.private).flatMap((r) => [r.name, ...r.aliases]))];
+    // Every unconfirmed repo is masked too: a failed lookup may be hiding one that has gone private.
+    const privateNames = [...new Set(visibility.closed.flatMap((r) => [r.name, ...r.aliases]))];
     summary.privateRepos = visibility.closed.length;
 
     // skip-gate
@@ -683,9 +690,9 @@ export async function runDaily(opts = {}) {
     const counts = Object.entries(summary.pulls).map(([k, v]) => `${k} ${v}`).join(', ');
     const notes = [
         `- Repo pull sweep: ${counts || 'no repos'}.`,
-        `- Worktrees: ${wt.actions.length} ${ctx.apply ? 'removed' : 'would be removed'}, ${wt.flagged.length} flagged.`,
+        `- Worktrees: ${worktreeSummary(wt, ctx.apply)}.`,
         `- Mirror sync: ${synced.reduce((a, r) => a + r.files, 0)} files staged across ${synced.length} repos.`,
-        ...heldLines.map((l) => `- ${l}`),
+        ...(held ? [`- Mirror prune held for ${held} repo(s) (over -MaxPrune; nothing deleted); names are in the local agent/logs/obn-repo.log.`] : []),
         gate.changed.length ? `- Mirror changes: ${gate.changed.join(', ')}.` : '- No mirror changes.',
         gate.stale.length ? `- Stale hubs: ${gate.stale.join(', ')}.` : '- No stale hubs.',
         ...summary.gate.map((g) => `- Merge gate: #${g.number} ${g.outcome}.`),

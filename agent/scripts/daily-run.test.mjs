@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import {
     localDate, isoWeek, parseScope, guardVerdict, isMergeCandidate, ciState, gateDecision, onlyCodeRabbitBlocks,
     parseStaleHubs, openWorkItems, isFutureQuarter, tasksSection, activitySection, buildHandoff, parseSyncOutput,
-    parseCli, runDaily, NOT_AUTOMATED, findLeaks, splitByVisibility, openPr, maskPrivate,
+    parseCli, runDaily, NOT_AUTOMATED, findLeaks, splitByVisibility, openPr, maskPrivate, worktreeSummary,
 } from './daily-run.mjs';
 
 const SCOPE = [
@@ -252,4 +252,26 @@ test('apply writes a note with no private activity or branch names, and never qu
     assert.ok(!/beta/.test(note), note);
     assert.match(note, /Human needed: 2 repo\(s\) skipped/);
     assert.ok(!calls.some((c) => /acme\/beta/.test(c)));
+});
+
+test('worktreeSummary counts successful and failed removals separately', () => {
+    const wt = { actions: ['REMOVED a x (ancestry)', 'REMOVE_FAILED a y (ancestry)'], flagged: ['z'] };
+    assert.equal(worktreeSummary(wt, true), '1 removed, 1 failed to remove, 1 flagged');
+    assert.equal(worktreeSummary({ actions: ['WOULD_REMOVE a x (ancestry)'], flagged: [] }, false), '1 would be removed, 0 flagged');
+});
+
+test('a failed visibility lookup still masks the repo name, and held prunes are only counted', async () => {
+    const root = fixture();
+    mkdirSync(join(root, 'agent', 'notes'), { recursive: true });
+    writeFileSync(join(root, 'agent', 'projects', 'scope.md'), SCOPE.replace('**private**', 'public'));
+    const run = stub([], {
+        '^gh repo view acme/beta': { code: 1, stdout: '', stderr: 'timeout' },
+        '^gh pr list --repo acme/alpha': { code: 0, stdout: JSON.stringify([{ number: 4, title: 'integrate beta deployment', state: 'OPEN' }]), stderr: '' },
+        '^pwsh': { code: 0, stdout: '\n[beta]\n  [prune-held] 30 stale files exceed -MaxPrune 25; nothing deleted.\n  0 file(s) copied\n', stderr: '' },
+    });
+    await runDaily({ root, apply: true, noModel: true, date: '2026-10-30', now: () => new Date(2026, 9, 30, 8), run, env: {}, out: () => {} });
+    const note = readFileSync(join(root, 'agent', 'notes', '2026-10-30.md'), 'utf8');
+    assert.match(note, /integrate \[private repo\] deployment/);
+    assert.match(note, /Mirror prune held for 1 repo\(s\)/);
+    assert.ok(!/beta/.test(note), note);
 });
