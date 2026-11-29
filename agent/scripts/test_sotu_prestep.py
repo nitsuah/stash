@@ -253,17 +253,27 @@ def test_empty_but_valid_context_is_not_a_failure(monkeypatch):
     assert sotu.vigil_metrics_digest() is None
 
 
-def test_repo_health_leaves_out_private_and_unverifiable_repos(monkeypatch):
+def test_repo_health_is_unknown_when_visibility_cannot_be_checked(monkeypatch, tmp_path):
+    found = [{"repository": {"name": "fire", "nameWithOwner": "o/fire"}, "number": 1, "url": "u", "title": "t"}]
+    monkeypatch.setattr(sotu, "gh_json", lambda args: found if args[0] == "search" else None)
+    assert sotu.repo_health_counts(["fire"]) is None
+    out = sotu.auto_routines(["fire"], tmp_path)
+    row = {r["name"]: r for r in out["routines"]}["repo-health issues"]
+    assert row["status"] == "unknown"
+    assert out["repo_health_issues"] is None and out["repo_health_issue_links"] == []
+
+
+def test_repo_health_leaves_out_private_repos(monkeypatch):
     def issue(name, n):
         return {"repository": {"name": name, "nameWithOwner": f"o/{name}"}, "number": n,
                 "url": f"https://github.com/o/{name}/issues/{n}", "title": f"title {name}"}
 
     def fake(args):
         if args[0] == "search":
-            found = [issue("open", 1), issue("secret", 2), issue("untracked", 3), issue("broken", 4)]
+            found = [issue("open", 1), issue("secret", 2), issue("untracked", 3)]
             return found if args[args.index("--owner") + 1] == sotu.HEALTH_OWNERS[0] else []
         return {"o/open": {"visibility": "PUBLIC"}, "o/secret": {"visibility": "PUBLIC"},
-                "o/untracked": {"visibility": "PRIVATE"}}.get(args[2])
+                "o/untracked": {"visibility": "PRIVATE"}}[args[2]]
 
     monkeypatch.setattr(sotu, "gh_json", fake)
     counts, links = sotu.repo_health_counts(["open", "secret", "quiet"], {"secret", "o/secret"})

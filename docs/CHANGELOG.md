@@ -15,7 +15,7 @@ Notable additions and changes to this repository.
 
 ### Security
 
-- `sotu.py` publishes routine health for public repos only (unverifiable visibility counts as private) and leaves out findings, priorities and digest lines that name a private repo, including from the week-over-week comparison. The W48 report was updated to match.
+- `sotu.py` publishes routine health for public repos only (health reads as unknown when visibility can't be checked) and leaves out findings, priorities and digest lines that name a private repo, including from the week-over-week comparison. The W48 report was updated to match.
 - `daily-run` no longer puts private repo activity, branch names or worktree names in the public daily note, blocks the push if they appear, and stops when local `main` cannot be brought up to date.
 - The MM monitor now refuses direct requests and redirects to cloud metadata endpoints (AWS/GCP/Alibaba metadata hosts) before issuing the request; private LAN monitoring remains an explicit local CLI capability.
 

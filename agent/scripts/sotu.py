@@ -417,16 +417,19 @@ def actions_row(name: str, workflow: str, repo: str = GH_REPO) -> dict:
             "next_run": "unknown", "note": f"GitHub Actions {workflow}"}
 
 
-def is_public_repo(full_name: str) -> bool:
-    """True only when GitHub says PUBLIC; a failed lookup counts as private."""
+def is_public_repo(full_name: str) -> bool | None:
+    """True only when GitHub says PUBLIC; None when the lookup fails."""
     found = gh_json(["repo", "view", full_name, "--json", "visibility"])
-    return isinstance(found, dict) and found.get("visibility") == "PUBLIC"
+    if not isinstance(found, dict) or not found.get("visibility"):
+        return None
+    return found["visibility"] == "PUBLIC"
 
 
 def repo_health_counts(repos: list[str] | None = None,
                        private: set[str] | None = None) -> tuple[dict[str, int], list[dict]] | None:
     """Open bot:repo-health issue counts and direct issue links, public repos only. The report is
-    published in a public repo, so a private repo gets no count, title or link."""
+    published in a public repo, so a private repo gets no count, title or link. None (unknown) when
+    a search or a visibility check fails: a hidden issue must not read as zero open."""
     closed = {n.lower() for n in private or ()}
     visible: dict[str, bool] = {}
     counts: dict[str, int] = {}
@@ -444,6 +447,8 @@ def repo_health_counts(repos: list[str] | None = None,
                 continue
             if full_name not in visible:
                 visible[full_name] = is_public_repo(full_name)
+            if visible[full_name] is None:
+                return None
             if not visible[full_name]:
                 continue
             counts[name] = counts.get(name, 0) + 1
@@ -466,7 +471,7 @@ def auto_routines(repos: list[str] | None = None, tasks_dir: Path | None = None,
         counts, links = health
     if counts is None:
         rows.append({"name": "repo-health issues", "last_run": "unknown", "status": "unknown", "next_run": "unknown",
-                     "note": "gh search failed; open issue count unknown"})
+                     "note": "gh lookup failed; open issue count unknown"})
     else:
         total = sum(counts.values())
         detail = ", ".join(f"{r} {n}" for r, n in sorted(counts.items()) if n) or "none open"
