@@ -44,6 +44,8 @@ def test_auto_routines_happy_path(monkeypatch, tmp_path):
     def resp(args):
         if args[0] == "run":
             return 0, json.dumps([{"conclusion": "success", "status": "completed", "createdAt": "2026-10-29T10:00:00Z"}]), ""
+        if args[:2] == ["repo", "view"]:
+            return 0, json.dumps({"visibility": "PUBLIC"}), ""
         owner = args[args.index("--owner") + 1]
         repos = [{"repository": {"name": "fire"}}, {"repository": {"name": "fire"}}] if owner == "nitsuah" else []
         return 0, json.dumps(repos), ""
@@ -249,3 +251,41 @@ def test_empty_but_valid_context_is_not_a_failure(monkeypatch):
     assert sotu.vigil_context() == {}
     assert sotu.vigil_tiers() == {}
     assert sotu.vigil_metrics_digest() is None
+
+
+def test_repo_health_leaves_out_private_and_unverifiable_repos(monkeypatch):
+    def issue(name, n):
+        return {"repository": {"name": name, "nameWithOwner": f"o/{name}"}, "number": n,
+                "url": f"https://github.com/o/{name}/issues/{n}", "title": f"title {name}"}
+
+    def fake(args):
+        if args[0] == "search":
+            found = [issue("open", 1), issue("secret", 2), issue("untracked", 3), issue("broken", 4)]
+            return found if args[args.index("--owner") + 1] == sotu.HEALTH_OWNERS[0] else []
+        return {"o/open": {"visibility": "PUBLIC"}, "o/secret": {"visibility": "PUBLIC"},
+                "o/untracked": {"visibility": "PRIVATE"}}.get(args[2])
+
+    monkeypatch.setattr(sotu, "gh_json", fake)
+    counts, links = sotu.repo_health_counts(["open", "secret", "quiet"], {"secret", "o/secret"})
+    assert counts == {"open": 1, "quiet": 0}
+    assert [x["repo"] for x in links] == ["open"]
+
+
+def test_findings_naming_a_private_repo_are_left_out():
+    rows = [{"id": "a", "repo": "secret", "finding": "x"},
+            {"id": "b", "repo": "secret, open", "finding": "x"},
+            {"id": "c", "repo": "open", "finding": "same bug as Secret #4"},
+            {"id": "d", "repo": "open", "finding": "x", "link": "https://github.com/o/secret/pull/1"},
+            {"id": "e", "repo": "open", "finding": "secretive-name is fine"}]
+    assert [r["id"] for r in sotu.public_findings(rows, {"secret", "o/secret"})] == ["e"]
+    assert sotu.public_lines("open ok\nsecret 3 PRs", {"secret"}) == "open ok"
+    assert sotu.public_lines(None, {"secret"}) is None
+
+
+def test_removed_private_findings_do_not_return_as_closed():
+    prev = {"generated_at": "t", "needs_you": [{"kind": "ledger", "repo": "secret", "finding": "hidden"},
+                                               {"kind": "ledger", "repo": "open", "finding": "shown"}]}
+    cur = {"needs_you": [{"kind": "ledger", "repo": "open", "finding": "shown"}]}
+    delta = sotu.compute_delta(sotu.public_baseline(prev, {"secret"}), cur)
+    assert delta["needs_you"] == {"new": [], "closed": []}
+    assert sotu.public_baseline(None, {"secret"}) is None

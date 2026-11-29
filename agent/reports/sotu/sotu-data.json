@@ -21,17 +21,6 @@
    "class": "human",
    "status": "open",
    "link": ""
-  },
-  {
-   "kind": "ledger",
-   "id": "F-20261023-02",
-   "first_seen": "2026-10-23",
-   "seen": 1,
-   "repo": "deployer, nitsuah-io",
-   "finding": "Open dependabot PRs: deployer #189-#194 (6), nitsuah-io #576-#578",
-   "class": "human",
-   "status": "open",
-   "link": ""
   }
  ],
  "kickoff": [
@@ -143,16 +132,6 @@
    "seen": 1,
    "repo": "vhs, ats-fill",
    "finding": "vhs#93 has failing checks; ats-fill#167 has changes requested. TIRE can't fix PRs it didn't open",
-   "class": "human",
-   "status": "open",
-   "link": ""
-  },
-  {
-   "id": "F-20261023-02",
-   "first_seen": "2026-10-23",
-   "seen": 1,
-   "repo": "deployer, nitsuah-io",
-   "finding": "Open dependabot PRs: deployer #189-#194 (6), nitsuah-io #576-#578",
    "class": "human",
    "status": "open",
    "link": ""
@@ -1322,16 +1301,6 @@
    "link": ""
   },
   {
-   "id": "F-20261023-02",
-   "first_seen": "2026-10-23",
-   "seen": 1,
-   "repo": "deployer, nitsuah-io",
-   "finding": "Open dependabot PRs: deployer #189-#194 (6), nitsuah-io #576-#578",
-   "class": "human",
-   "status": "open",
-   "link": ""
-  },
-  {
    "id": "F-20260930-08",
    "first_seen": "2026-09-30",
    "seen": 1,
@@ -1461,14 +1430,13 @@
   {
    "name": "repo-health issues",
    "last_run": "unknown",
-   "status": "issues",
+   "status": "clean",
    "next_run": "unknown",
-   "note": "1 open: deployer 1"
+   "note": "0 open in public repos: none open"
   }
  ],
  "quota": null,
  "repo_health_issues": {
-  "deployer": 1,
   "motor-pool": 0,
   "ats-fill": 0,
   "avatar": 0,
@@ -1486,14 +1454,7 @@
   "stash": 0,
   "vhs": 0
  },
- "repo_health_issue_links": [
-  {
-   "repo": "deployer",
-   "number": 206,
-   "title": "repo-health: HIGH/CRITICAL dependency advisories",
-   "url": "https://github.com/Nitsuah-Labs/deployer/issues/206"
-  }
- ],
+ "repo_health_issue_links": [],
  "priorities": {
   "updated": "2026-10-15",
   "method": "WSJF = (business value + time criticality + risk reduction) / job size, each on a 1-13 scale. Curated by hand; week-sotu drops finished items (SOTU.md step 5).",

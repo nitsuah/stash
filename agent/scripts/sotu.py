@@ -21,6 +21,9 @@ Sources, in order:
      guessed. `--routines path.json` still takes a routine-written JSON (e.g. to add quota);
      `--routines none` skips routine health.
 
+stash is public: routine health counts public repos only, and ledger rows, priorities and digest
+lines that name a private repo are left out. Private repos' tasks keep title, ref and priority.
+
 Also: a `delta` block against the previous sotu-data.json (new / closed / moved items), and
 with --verify-hints a sidecar sotu-verify.json of merged-PR and path evidence per item.
 
@@ -320,6 +323,36 @@ def public_view(t: dict, private: set[str]) -> dict:
     return {**t, "ref": safe_ref, "criteria": None, "owner": None, "section": None}
 
 
+def private_names(repos: list[dict]) -> set[str]:
+    """Every name a private scope.md repo goes by, in or out of SOTU scope."""
+    return {n for r in repos if r["private"] for n in (r["repo"], r["full_name"])}
+
+
+def mentions_private(text: str, private: set[str]) -> bool:
+    return any(re.search(rf"(?<![\w-]){re.escape(n)}(?![\w-])", text or "", re.IGNORECASE) for n in private)
+
+
+def public_findings(items: list[dict], private: set[str]) -> list[dict]:
+    """stash is public: drop a findings-ledger row or priority that names a private repo anywhere,
+    including rows shared with a public repo. Redacting part of free text can't be trusted."""
+    return [i for i in items if not mentions_private(" ".join(str(v) for v in i.values()), private)]
+
+
+def public_lines(text: str | None, private: set[str]) -> str | None:
+    """Free text from outside (vigil's digest): drop each line that names a private repo."""
+    if text is None:
+        return None
+    return "\n".join(line for line in text.splitlines() if not mentions_private(line, private))
+
+
+def public_baseline(prev: dict | None, private: set[str]) -> dict | None:
+    """Filter ledger rows from the previous run too, or the delta would list them again as "closed"."""
+    if not prev:
+        return prev
+    return {**prev, "needs_you": [i for i in prev.get("needs_you", [])
+                                  if i.get("kind") != "ledger" or public_findings([i], private)]}
+
+
 # ---- routine health (auto), delta and verify hints --------------------------------------------
 LOCAL_TASKS_DIR = Path(os.environ.get("SOTU_TASKS_DIR", Path.home() / ".claude" / "scheduled-tasks"))
 HEALTH_OWNERS = ("nitsuah", "Nitsuah-Labs")
@@ -384,8 +417,18 @@ def actions_row(name: str, workflow: str, repo: str = GH_REPO) -> dict:
             "next_run": "unknown", "note": f"GitHub Actions {workflow}"}
 
 
-def repo_health_counts(repos: list[str] | None = None) -> tuple[dict[str, int], list[dict]] | None:
-    """Open bot:repo-health issue counts and direct issue links across the owners."""
+def is_public_repo(full_name: str) -> bool:
+    """True only when GitHub says PUBLIC; a failed lookup counts as private."""
+    found = gh_json(["repo", "view", full_name, "--json", "visibility"])
+    return isinstance(found, dict) and found.get("visibility") == "PUBLIC"
+
+
+def repo_health_counts(repos: list[str] | None = None,
+                       private: set[str] | None = None) -> tuple[dict[str, int], list[dict]] | None:
+    """Open bot:repo-health issue counts and direct issue links, public repos only. The report is
+    published in a public repo, so a private repo gets no count, title or link."""
+    closed = {n.lower() for n in private or ()}
+    visible: dict[str, bool] = {}
     counts: dict[str, int] = {}
     links: list[dict] = []
     for owner in HEALTH_OWNERS:
@@ -397,18 +440,26 @@ def repo_health_counts(repos: list[str] | None = None) -> tuple[dict[str, int], 
             repository = it.get("repository") or {}
             name = repository.get("name") or "unknown"
             full_name = repository.get("nameWithOwner") or f"{owner}/{name}"
+            if name.lower() in closed or full_name.lower() in closed:
+                continue
+            if full_name not in visible:
+                visible[full_name] = is_public_repo(full_name)
+            if not visible[full_name]:
+                continue
             counts[name] = counts.get(name, 0) + 1
             url = it.get("url") or f"https://github.com/{full_name}/issues?q=is%3Aissue+is%3Aopen+label%3Abot%3Arepo-health"
             links.append({"repo": name, "number": it.get("number"), "title": it.get("title"), "url": url})
     for r in repos or []:
-        counts.setdefault(r, 0)
+        if r.lower() not in closed:
+            counts.setdefault(r, 0)
     return counts, links
 
 
-def auto_routines(repos: list[str] | None = None, tasks_dir: Path | None = None) -> dict:
+def auto_routines(repos: list[str] | None = None, tasks_dir: Path | None = None,
+                  private: set[str] | None = None) -> dict:
     rows = local_task_rows(tasks_dir)
     rows += [actions_row(n, w) for n, w in HEALTH_WORKFLOWS]
-    health = repo_health_counts(repos)
+    health = repo_health_counts(repos, private)
     if health is None:
         counts, links = None, []
     else:
@@ -420,7 +471,7 @@ def auto_routines(repos: list[str] | None = None, tasks_dir: Path | None = None)
         total = sum(counts.values())
         detail = ", ".join(f"{r} {n}" for r, n in sorted(counts.items()) if n) or "none open"
         rows.append({"name": "repo-health issues", "last_run": "unknown", "status": "issues" if total else "clean",
-                     "next_run": "unknown", "note": f"{total} open: {detail}"})
+                     "next_run": "unknown", "note": f"{total} open in public repos: {detail}"})
     return {"routines": rows, "quota": None, "repo_health_issues": counts, "repo_health_issue_links": links}
 
 
@@ -609,6 +660,7 @@ def build(routines_path: str | None, use_vigil: bool, fetch: bool = True, all_ti
     tier_by = {r["repo"]: r["tier"] for r in all_repos}
     by_name = {r["repo"]: r for r in repos}
     private = {r["repo"] for r in repos if r["private"]}
+    closed = private_names(all_repos)
     stale = fetch_all(repos) if fetch else []
     tasks = vigil_tasks(repos) if use_vigil and vigil_task_source else None
     source, missing = ("vigil", [])
@@ -629,7 +681,7 @@ def build(routines_path: str | None, use_vigil: bool, fetch: bool = True, all_ti
              for t in tasks if t["repo"] in in_scope]
     tasks.sort(key=lambda t: (PRIO_RANK.get(t["priority"], 4), t["status"] != "in-progress", t["repo"]))
     # Ledger rows for out-of-scope repos drop out; cross-cutting rows (e.g. "cloud routines") stay.
-    ledger = [i for i in ledger_items() if i["repo"] not in out_of_scope]
+    ledger = public_findings([i for i in ledger_items() if i["repo"] not in out_of_scope], closed)
 
     needs_you = [dict(kind="task", **t) for t in tasks
                  if (t.get("owner") and HUMAN_OWNER.search(t["owner"])) or t["title"].lower().startswith("manual step")]
@@ -656,7 +708,7 @@ def build(routines_path: str | None, use_vigil: bool, fetch: bool = True, all_ti
     today = dt.date.today()
     aging = [i for i in ledger if i["seen"] >= 3 or (today - dt.date.fromisoformat(i["first_seen"])).days > 21]
     if routines_path == "auto":
-        routines = auto_routines([r["repo"] for r in all_repos])
+        routines = auto_routines([r["repo"] for r in all_repos], private=closed)
     elif routines_path and routines_path != "none":
         routines = json.loads(Path(routines_path).read_text(encoding="utf-8"))
     else:
@@ -667,7 +719,8 @@ def build(routines_path: str | None, use_vigil: bool, fetch: bool = True, all_ti
     # output (the source file is left for SOTU.md step 7); cross-cutting entries stay.
     for key in ("initiatives", "top5"):
         if isinstance(priorities.get(key), list):
-            priorities[key] = [p for p in priorities[key] if p.get("repo") not in out_of_scope]
+            priorities[key] = public_findings(
+                [p for p in priorities[key] if p.get("repo") not in out_of_scope], closed)
     return {
         "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"),
         "source": source, "missing_tasks_file": missing, "stale_refs": stale,
@@ -682,7 +735,7 @@ def build(routines_path: str | None, use_vigil: bool, fetch: bool = True, all_ti
         "repo_health_issues": routines.get("repo_health_issues"),
         "repo_health_issue_links": routines.get("repo_health_issue_links", []),
         "priorities": priorities,
-        "metrics_digest": vigil_metrics_digest() if use_vigil else None,
+        "metrics_digest": public_lines(vigil_metrics_digest() if use_vigil else None, closed),
     }
 
 
@@ -763,7 +816,7 @@ def main() -> int:
         prev = json.loads(prev_path.read_text(encoding="utf-8")) if prev_path.exists() else None
     except ValueError:
         prev = None
-    data["delta"] = compute_delta(prev, data)
+    data["delta"] = compute_delta(public_baseline(prev, private_names(tracked_repos())), data)
     data["tasks"].sort(key=lambda t: (t["tier"], t["repo"], PRIO_RANK.get(t["priority"], 4)))
     y, w, _ = dt.date.today().isocalendar()
     week = f"{y}-W{w:02d}"

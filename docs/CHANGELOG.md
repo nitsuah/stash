@@ -15,6 +15,7 @@ Notable additions and changes to this repository.
 
 ### Security
 
+- `sotu.py` publishes routine health for public repos only (unverifiable visibility counts as private) and leaves out findings, priorities and digest lines that name a private repo, including from the week-over-week comparison. The W48 report was updated to match.
 - The MM monitor now refuses direct requests and redirects to cloud metadata endpoints (AWS/GCP/Alibaba metadata hosts) before issuing the request; private LAN monitoring remains an explicit local CLI capability.
 
 ### CI
