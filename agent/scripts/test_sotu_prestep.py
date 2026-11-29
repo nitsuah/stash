@@ -44,6 +44,8 @@ def test_auto_routines_happy_path(monkeypatch, tmp_path):
     def resp(args):
         if args[0] == "run":
             return 0, json.dumps([{"conclusion": "success", "status": "completed", "createdAt": "2026-10-29T10:00:00Z"}]), ""
+        if args[:2] == ["repo", "view"]:
+            return 0, json.dumps({"visibility": "PUBLIC"}), ""
         owner = args[args.index("--owner") + 1]
         repos = [{"repository": {"name": "fire"}}, {"repository": {"name": "fire"}}] if owner == "nitsuah" else []
         return 0, json.dumps(repos), ""
@@ -90,6 +92,19 @@ def test_delta_new_closed_moved():
     assert d["kickoff"]["new"] == [] and d["empty"] is False
     md = "\n".join(sotu.delta_markdown(d))
     assert "## Changes since last run" in md and "new" in md
+
+
+def test_delta_ignores_title_only_changes():
+    full = "Principals and API tokens: tables, bootstrap superadmin, per-principal event filtering."
+    prev = {"generated_at": "w1", "needs_you": [], "kickoff": [], "tasks": [
+        t("a", full[:60] + "..."), {**t("a", "reworded before"), "criteria": "ships"}, t("a", "gone")]}
+    cur = {"needs_you": [], "kickoff": [], "tasks": [
+        {**t("a", full), "ref": "TASKS.md:9"}, {**t("a", "reworded after"), "criteria": "ships"}, t("a", "brand new")]}
+    d = sotu.compute_delta(prev, cur)
+    assert [i["title"] for i in d["tasks"]["new"]] == ["brand new"]
+    assert [i["title"] for i in d["tasks"]["closed"]] == ["gone"]
+    md = " ".join(sotu.delta_markdown(d))
+    assert "Tasks added (1)" in md and "Tasks closed (1)" in md
 
 
 def test_delta_empty_and_no_baseline():
@@ -236,3 +251,51 @@ def test_empty_but_valid_context_is_not_a_failure(monkeypatch):
     assert sotu.vigil_context() == {}
     assert sotu.vigil_tiers() == {}
     assert sotu.vigil_metrics_digest() is None
+
+
+def test_repo_health_is_unknown_when_visibility_cannot_be_checked(monkeypatch, tmp_path):
+    found = [{"repository": {"name": "fire", "nameWithOwner": "o/fire"}, "number": 1, "url": "u", "title": "t"}]
+    monkeypatch.setattr(sotu, "gh_json", lambda args: found if args[0] == "search" else None)
+    assert sotu.repo_health_counts(["fire"]) is None
+    out = sotu.auto_routines(["fire"], tmp_path)
+    row = {r["name"]: r for r in out["routines"]}["repo-health issues"]
+    assert row["status"] == "unknown"
+    assert out["repo_health_issues"] is None and out["repo_health_issue_links"] == []
+
+
+def test_repo_health_leaves_out_private_repos(monkeypatch):
+    def issue(name, n):
+        return {"repository": {"name": name, "nameWithOwner": f"o/{name}"}, "number": n,
+                "url": f"https://github.com/o/{name}/issues/{n}", "title": f"title {name}"}
+
+    def fake(args):
+        if args[0] == "search":
+            found = [issue("open", 1), issue("secret", 2), issue("untracked", 3)]
+            return found if args[args.index("--owner") + 1] == sotu.HEALTH_OWNERS[0] else []
+        return {"o/open": {"visibility": "PUBLIC"}, "o/secret": {"visibility": "PUBLIC"},
+                "o/untracked": {"visibility": "PRIVATE"}}[args[2]]
+
+    monkeypatch.setattr(sotu, "gh_json", fake)
+    counts, links = sotu.repo_health_counts(["open", "secret", "quiet"], {"secret", "o/secret"})
+    assert counts == {"open": 1, "quiet": 0}
+    assert [x["repo"] for x in links] == ["open"]
+
+
+def test_findings_naming_a_private_repo_are_left_out():
+    rows = [{"id": "a", "repo": "secret", "finding": "x"},
+            {"id": "b", "repo": "secret, open", "finding": "x"},
+            {"id": "c", "repo": "open", "finding": "same bug as Secret #4"},
+            {"id": "d", "repo": "open", "finding": "x", "link": "https://github.com/o/secret/pull/1"},
+            {"id": "e", "repo": "open", "finding": "secretive-name is fine"}]
+    assert [r["id"] for r in sotu.public_findings(rows, {"secret", "o/secret"})] == ["e"]
+    assert sotu.public_lines("open ok\nsecret 3 PRs", {"secret"}) == "open ok"
+    assert sotu.public_lines(None, {"secret"}) is None
+
+
+def test_removed_private_findings_do_not_return_as_closed():
+    prev = {"generated_at": "t", "needs_you": [{"kind": "ledger", "repo": "secret", "finding": "hidden"},
+                                               {"kind": "ledger", "repo": "open", "finding": "shown"}]}
+    cur = {"needs_you": [{"kind": "ledger", "repo": "open", "finding": "shown"}]}
+    delta = sotu.compute_delta(sotu.public_baseline(prev, {"secret"}), cur)
+    assert delta["needs_you"] == {"new": [], "closed": []}
+    assert sotu.public_baseline(None, {"secret"}) is None

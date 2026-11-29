@@ -1,3 +1,4 @@
+"""pytest coverage for check-generated-diff.py, the gate for auto-merging routine PRs."""
 import subprocess
 import sys
 from pathlib import Path

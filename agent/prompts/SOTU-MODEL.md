@@ -7,4 +7,4 @@ You are the model step of the weekly SOTU, run headless through `pipeline-run.mj
 3. Write the focus note: 2-4 plain sentences. What changed (use the `delta` block in `sotu-data.json`), the one thing that most needs the user, which kickoff item looks most worth starting and why, plus any "check: ..." items.
 4. Replace the `<!-- focus -->` line in the `.md` with the note, and set `"focus"` to the same text in `sotu-data.json` (rewrite the file with valid JSON).
 
-Counts and generic content only: stash is public. If a `gh` call fails, say which item you could not check.
+Counts and generic content only: stash is public. Never put a private repo's security state, issues, pull requests or branch names in the note or the report; the build leaves them out on purpose, so don't add them back from `gh` lookups. If a `gh` call fails, say which item you could not check.
