@@ -394,7 +394,38 @@ export function pullSweep(ctx, repos) {
     return rows;
 }
 
-/** Stale-worktree pass: prune, delete clean merged worktrees, flag unmerged ones older than 30 days. */
+/** Hours since an imp branch's run started, from its `imp/<issue>-<yymmddHHMM>` (UTC) name; null if not an imp branch. */
+export function impAgeHours(branch, now) {
+    const m = /^imp\/\d+-(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})$/.exec(branch || '');
+    if (!m) return null;
+    const [, yy, mo, dd, hh, mi] = m.map(Number);
+    return (now.getTime() - Date.UTC(2000 + yy, mo - 1, dd, hh, mi)) / 3600000;
+}
+
+export const IMP_WORKTREE_MAX_HOURS = 48;
+
+/**
+ * Imp worktrees are disposable: the runner commits what an imp did and the branch keeps it, so
+ * leftover untracked/uncommitted files are run debris. Remove one when its PR is merged, or when
+ * its run is older than IMP_WORKTREE_MAX_HOURS and no open PR still needs it (fix rounds reuse it).
+ */
+export function impSweepReason(ctx, r, br, merged, via) {
+    const age = impAgeHours(br, ctx.now);
+    if (age === null) return null;
+    // Only a merged PR counts. "Ancestry" also matches a run still in progress (no commits yet).
+    if (merged && via !== 'ancestry') return via;
+    if (age < IMP_WORKTREE_MAX_HOURS || !r.slug) return null;
+    const open = ctx.gh(['pr', 'list', '--repo', r.slug, '--head', br, '--state', 'open', '--json', 'number']);
+    if (open.code !== 0) return null; // can't tell; keep it
+    if (JSON.parse(open.stdout || '[]').length) return null;
+    return `stale imp, ${Math.floor(age)}h, no open PR`;
+}
+
+/**
+ * Stale-worktree pass: prune, delete clean merged worktrees and disposable imp worktrees (see
+ * impSweepReason), flag the rest when merged-but-dirty or unmerged and older than 30 days.
+ * Branches are never deleted, so removing a worktree loses no commits.
+ */
 export function worktreeSweep(ctx, repos) {
     const acts = [], flagged = [];
     for (const r of repos) {
@@ -414,6 +445,13 @@ export function worktreeSweep(ctx, repos) {
                 const arr = prs.code === 0 ? JSON.parse(prs.stdout || '[]') : [];
                 if (arr.length) { merged = true; via = `merged PR #${arr[0].number}`; }
             }
+            const impReason = impSweepReason(ctx, r, br, merged, via);
+            if (impReason) {
+                const rm = ctx.apply ? ctx.git(['worktree', 'remove', '--force', '--force', wt], { cwd: r.path }) : { code: 0 };
+                acts.push(`${ctx.apply ? (rm.code === 0 ? 'REMOVED' : 'REMOVE_FAILED') : 'WOULD_REMOVE'} ${r.name} ${br} (${impReason})`);
+                continue;
+            }
+            if (impAgeHours(br, ctx.now) !== null) continue; // a live or PR-backed imp run: the imp rule alone decides
             const clean = !ctx.git(['status', '--porcelain'], { cwd: wt }).stdout.trim();
             if (merged && clean) {
                 const rm = ctx.apply ? ctx.git(['worktree', 'remove', wt], { cwd: r.path }) : { code: 0 };
