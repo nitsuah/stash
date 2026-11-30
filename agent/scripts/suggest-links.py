@@ -103,7 +103,10 @@ def stale_embeddings(notes, times, mtime_of):
 
 def vault_mtime(note):
     p = os.path.join(VAULT, note)
-    return os.path.getmtime(p) if os.path.exists(p) else None
+    try:
+        return os.path.getmtime(p)
+    except FileNotFoundError:
+        return None
 
 
 vecs, links = embeddings(), link_map()
