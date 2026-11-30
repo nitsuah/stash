@@ -72,6 +72,40 @@ def missing_embeddings(notes, vecs):
     return sorted(n for n in notes if n not in vecs)
 
 
+def embed_times():
+    """{note path: last_embed.at (epoch ms)} from the Smart Connections store (later lines win; null = deleted)."""
+    times = {}
+    line_re = re.compile(r'^"smart_sources:([^"]+)":\s*(null|\{.*\}),?\s*$')
+    for f in glob.glob(os.path.join(VAULT, ".smart-env", "multi", "*.ajson")):
+        for line in open(f, encoding="utf-8", errors="replace"):
+            m = line_re.match(line.strip())
+            if not m:
+                continue
+            path, raw = m.groups()
+            if raw == "null":
+                times.pop(path, None)
+                continue
+            at = re.search(r'"last_embed":\{[^}]*"at":(\d+)', raw)
+            if at:
+                times[path] = int(at.group(1))
+    return times
+
+
+def stale_embeddings(notes, times, mtime_of):
+    """Sorted notes whose file mtime (seconds, from mtime_of; None = unknown) is after their last embedding."""
+    out = []
+    for n in notes:
+        mt = mtime_of(n)
+        if n in times and mt is not None and mt * 1000 > times[n]:
+            out.append(n)
+    return sorted(out)
+
+
+def vault_mtime(note):
+    p = os.path.join(VAULT, note)
+    return os.path.getmtime(p) if os.path.exists(p) else None
+
+
 vecs, links = embeddings(), link_map()
 candidates = [n for n in links if not re.match(r"^repos/[^/]+/", n)
               and not re.match(r"^(notes/\d{4}-|reports/)", n)]
@@ -101,6 +135,14 @@ if missing:
     body += [f"- `{n}`" for n in missing]
 else:
     body.append("None.")
+
+stale = stale_embeddings(candidates, embed_times(), vault_mtime)
+body += ["", "## Notes edited after their last embedding", ""]
+if stale:
+    body += [f"- `{n}`" for n in stale]
+else:
+    body.append("None.")
+
 print("\n".join(body))
 if "--write" in sys.argv:
     path = os.path.join(VAULT, "reports", f"link-suggestions-{today}.md")

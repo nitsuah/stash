@@ -302,9 +302,9 @@ Done 2026-09-25 (stash #139-#144): flat INDEX files retired for generated hub li
 Each item names its owner. **vigil**: app feature, tracked in nitsuah/vigil. **routine**: prompt change in `agent/prompts/` or a cloud routine. **stash**: scripts or vault. Items already listed above are referenced, not repeated.
 
 **Semantic layer (7.5 → 9)**
-- [ ] Embedding freshness: `suggest-links.py` reports notes missing a Smart Connections embedding, or embedded before their last edit, so suggestions aren't built on stale vectors.
+- [x] Embedding freshness: `suggest-links.py` reports notes missing a Smart Connections embedding, or embedded before their last edit, so suggestions aren't built on stale vectors.
   - Priority: P3 · Owner: stash
-  - Done: missing embeddings are reported (#480). Remaining: notes edited after their last embedding.
+  - Done: missing embeddings (#480) and notes edited after their last embedding (#500) are reported.
 - [x] Close the loop on suggestions: the PMO audit reads the latest `reports/link-suggestions-*.md`, adds the links that reflect a real dependency (in the note body), and records accepted/ignored counts in its report. See also "Review the first weekly link-suggestions" and "Tune topic hubs" above.
   - Priority: P3 · Owner: routine (PMO.md) · Done 2026-09-26: PMO step 7 adds the real-dependency links and records accepted/ignored counts.
 

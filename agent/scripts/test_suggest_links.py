@@ -80,3 +80,41 @@ def test_missing_embeddings_none_missing():
     notes = ["a.md", "b.md"]
     vecs = {"a.md": [1, 0], "b.md": [0, 1]}
     assert sl.missing_embeddings(notes, vecs) == []
+
+
+def test_embed_times_reads_at_from_line(tmp_path, monkeypatch):
+    monkeypatch.setattr(sl, "VAULT", str(tmp_path))
+    write_ajson(tmp_path, ['"smart_sources:a.md": {"path":"a.md","last_embed":{"hash":"h","at":1000},"embeddings":{}},'])
+    assert sl.embed_times() == {"a.md": 1000}
+
+
+def test_embed_times_later_line_wins(tmp_path, monkeypatch):
+    monkeypatch.setattr(sl, "VAULT", str(tmp_path))
+    write_ajson(tmp_path, [
+        '"smart_sources:a.md": {"path":"a.md","last_embed":{"hash":"h1","at":1000},"embeddings":{}},',
+        '"smart_sources:a.md": {"path":"a.md","last_embed":{"hash":"h2","at":2000},"embeddings":{}},',
+    ])
+    assert sl.embed_times() == {"a.md": 2000}
+
+
+def test_embed_times_null_line_deletes(tmp_path, monkeypatch):
+    monkeypatch.setattr(sl, "VAULT", str(tmp_path))
+    write_ajson(tmp_path, [
+        '"smart_sources:a.md": {"path":"a.md","last_embed":{"hash":"h","at":1000},"embeddings":{}},',
+        '"smart_sources:a.md": null,',
+    ])
+    assert sl.embed_times() == {}
+
+
+def test_stale_embeddings_picks_notes_edited_after_embedding():
+    notes = ["b.md", "a.md", "c.md"]
+    times = {"a.md": 1000, "b.md": 1000, "c.md": 5000}
+    mtime_of = {"a.md": 2, "b.md": 3, "c.md": 1}.get
+    assert sl.stale_embeddings(notes, times, mtime_of) == ["a.md", "b.md"]
+
+
+def test_stale_embeddings_ignores_no_time_or_none_mtime():
+    notes = ["a.md", "b.md", "c.md"]
+    times = {"a.md": 1000}
+    mtime_of = {"a.md": None, "b.md": 2}.get
+    assert sl.stale_embeddings(notes, times, mtime_of) == []
