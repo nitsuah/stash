@@ -17,8 +17,76 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- CI: nightly journeys use the shared kit revision that runs tests and issue filing in separate jobs (nitsuah/.github#466). The bot publishing step fails on real git errors and refuses executable files.
+
+- CI: the screenshot gallery is captured by a read-only job; a separate job publishes it on pushes to main.
+
 ### Changed
 
+- Pages site and README: submit wording now says you submit by default and describes the opt-in Full auto submit setting; added a platform support table, install steps for Web Store users (run-from-source is collapsed), the tracker tools, and wrapped command blocks on phones. The popup tagline no longer lists Workday as fully supported, the feature tour script matches the submit setting, and `promo/spots.json` lists the newer features and the tour video.
+- CI: pull requests now run the shared risk guard check (`.github/workflows/risk-guard.yml`) (#306).
+- Playwright's `test-results/` folder is now fully ignored; the stray `.last-run.json` is no longer tracked.
+
+### Added
+
+- Tests for the learned-answer memory handlers.
+- Tests for the staged learned-answer handlers.
+- Tests for popup accessible-name helper.
+- Tests for the tracker CSV export builder.
+- Dedicated test file `tests/ats-detector.test.mjs` covering `detectAts` host rules, embedded sniffing, and edge cases (#289).
+
+- Dedicated test file `tests/resume-parser.test.mjs` covering `structureResume` and `resumeDisplayName` behavior (#287).
+
+- Dedicated test file `tests/tracker-meta.test.mjs` covering `TRACKER_STATUS_META`, `TRACKER_STATUS_ORDER`, and `getTrackingStatusMeta` normalization and fallback behavior (#288).
+
+- Analytics panel now identifies response times estimated from `updated_at` because first-response dates were not recorded yet (#280).
+
+- Analytics: `getSourceNudge` in `lib/analytics.js` (pure helper; not shown in the popup yet).
+
+### Fixed
+
+- The nightly Greenhouse journey failed about 5% of runs (105 px, Memory badge showing "Empty" instead of "6 saved"): the journey harness seeded demo state while the unseeded first popup load could still be writing storage, which wiped the seeded learned defaults. `openPopup` now waits for that first load to settle before seeding, and the journey asserts the seeded memory count. 80/80 clean in the pinned image.
+- The accessibility E2E suite now settles CSS transitions before each axe scan, so a colour fade straight after a click can't produce a false contrast failure (flaked once on main).
+- The Journeys workflow now also runs on pull requests that touch `popup/**` or `manifest.json`, so a UI change that moves a visual baseline fails on its own PR instead of the next nightly. This was the cause of the reopened `bot:journey` issue #243: the Full auto submit card (#269) changed the Settings screen after the baselines were refreshed (#266), and the PR trigger didn't watch `popup/`. The baselines were refreshed in #271 and soak 5/5 on main in the pinned image.
+
+### Added
+
+- Opt-in "Full auto submit" (Settings, off by default): after Fill, submits on a known ATS only when nothing needs review, no CAPTCHA is present and the resume is attached, behind a 5-second Cancel banner; each auto-submit is recorded on the tracker entry.
+- Analytics: `computeResponseTimeDistribution` now returns `estimatedTimingCount`, the number of timed responses that fall back to `updated_at` because they predate `first_response_at`.
+
+### Changed
+
+- Refreshed the Settings journey baselines (`open-settings-and-the-custom-sources-card`, `open-the-google-import-card`) for the "Full auto submit" card added in #269, which had made the nightly journey fail with a visual diff (#243).
+- test: e2e coverage for embedded ATS forms: a Greenhouse application in a cross-origin and in a same-origin iframe on a career page (readiness card, Fill, one tracker entry) (#268).
+- Refresh the Settings journey baselines after the profile-import card change (#243).
+
+## [1.0.5] - 2026-11-22
+
+### Security
+
+- LinkedIn and Google sign-in use the OAuth access token once for the profile lookup and never store it; a test scans every `chrome.storage` write for both providers (#176).
+- OAuth client secrets you enter for LinkedIn and Google are stored encrypted on this device (AES-GCM with a non-exportable browser key); existing values are re-encrypted the next time the popup opens (#176).
+- Preview server checks path containment with `path.relative`, answers malformed URLs with 400, and binds to loopback by default (override with `HOST`).
+- Answers captured from pages are staged for review and only learned after approval in the Memory section; only fields you edited yourself are captured, and learned answers no longer override profile or settings answers.
+- Yes/No button groups only click explicit `type="button"` controls, never submit or untyped buttons.
+- Release workflow resolves the tag once from default-branch history, passes the commit between jobs, reads inputs through env vars, and uses least-privilege permissions.
+- Gemini API key is sent in the `x-goog-api-key` header instead of the request URL.
+- Content-script messages are now allow-listed (was deny-list); only `GENERATE_ANSWERS`, `LOG_APPLICATION`, `SAVE_LEARNED_DEFAULTS`, `GET_FIELD_MAP`, `GET_RESUME_ATTACHMENT`, `ATS_DETECTED` accepted from content scripts; all other types refused unless from extension pages.
+- Harden the LinkedIn and Google profile-import sign-in: Google uses PKCE (S256), both flows use single-use state kept in session storage, and access tokens are used once and never stored (#176).
+- OAuth state records are now keyed by the state value itself (`oauth_state:${state}`), single-use per attempt, with a 10-minute prune, so overlapping sign-ins no longer invalidate each other (#176).
+
+### Changed
+
+- CI: repo-health shared kit pinned to `nitsuah/.github@a0df883` (was `7d3c243`), which no longer ships the stale `msgpack` advisory row.
+- Dependencies: Playwright 1.65.0 (package, Journeys image and the Dockerfile e2e stage move together; Settings journey baselines refreshed for the local-network feeds toggle), jsdom 31.0.1, `@eslint/js` 10 (its new `no-useless-assignment` and `preserve-caught-error` rules are fixed in `lib/`; rethrown errors now carry `cause`).
+- Custom job feeds on the local network (localhost, private and link-local IP addresses, single-label names, and `.local`, `.internal`, `.lan`, `.home`, `.corp`, `.intranet`, `.private` names) are refused unless the new **Allow local-network feeds** setting is on (default off). The setting is checked when a feed is added and on every search; with it on, only those hosts may use `http://`. Public feeds must use `https://`.
+- Saving the profile or a resume keeps stored custom job sources and the local-network feed setting instead of replacing all settings. A feed whose save fails no longer keeps the site permission that was just granted.
+- The local-network check also covers site-local, Teredo and local-use NAT64 IPv6 ranges, and a response with no readable body stream is read only when it declares a size within the cap.
+- Feed requests omit cookies, skip the HTTP cache, refuse redirects, time out, stop reading at the size cap and require an XML content type.
+- Embedded application frames on another origin now receive answers only when they are an iframe present in the page and belong to the same ATS tenant as that iframe; frames whose tenant cannot be read are skipped.
+- The local tracker helper's live (`--live`) mode picks the extension by id (`ATS_FILL_EXTENSION_ID`, a manifest `key`, or an unpacked install of this repo's build), not by manifest name.
+- Answer injection from the preview now targets the verified application document and is accepted only from the extension and only in frames that pass the fill guard.
+- Page drafts are keyed by a normalised query string (sorted params, tracking params removed); older query-less drafts are shown only on URLs with no non-tracking query; older drafts saved for query URLs are no longer restored.
 - Standalone popup navigation collapses at tablet widths (up to 860px) to prevent horizontal overflow.
 
 - Tracker automation without a model: `scripts/tracker/weekly-review.mjs` (read-only weekly review from the CLI) and `scripts/tracker/inbox-sync.mjs` (Gmail REST API with a `gmail.readonly` refresh token, then `cli sync-email --apply`) replace the two model-driven scheduled tasks; setup and Task Scheduler examples in `scripts/tracker/README-automation.md`.
@@ -29,6 +97,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Privacy disclosures (Chrome Web Store listing and `docs/PRIVACY.md`) now state that answers and any attached resume reach the employer's site when you submit an application yourself, including opt-in disability, salary and location answers. The in-app Help & privacy panel says the same.
 
 ### Fixed
+
+- Settings, stored-credential and key-spending messages are accepted only from the extension's own pages, and page scripts no longer receive the saved settings. Custom RSS job feeds and the Hackajob sitemap and detail pages go through one bounded fetch: the requested URL and the final URL after redirects must be allowed https hosts (a disallowed final host is refused before its body is read), with size and time limits.
 
 - HTML entity decoders now accept uppercase `X` in hexadecimal numeric references across job and page extraction.
 

@@ -4,6 +4,7 @@ title: "motor-pool · AI_STACK_STRATEGY"
 source: https://github.com/nitsuah/motor-pool/blob/master/docs/archive/AI_STACK_STRATEGY.md
 kind: repo-doc
 repo: motor-pool
+status: archived
 ---
 
 # AI Stack Strategy

@@ -32,19 +32,21 @@ _All completed foundation, 2026 Q2, and 2026 Q3 work is shipped and condensed in
 
 ### P3 - Exploratory
 
-- [ ] Add `search_users` (admin directory lookup).
+- [x] Add `search_users` (admin directory lookup).
   - Priority: P3
+  - Done: covered by `list_users`'s `search` filter (name, userId or email); no separate tool.
   - Context: admin directory lookup is useful, but not part of the initial foundation path.
   - Acceptance Criteria: administrators can query user records safely.
 
 - [ ] **Analytics/Product Owner tools**: event telemetry tap, engagement metrics aggregation, AI recommendation signal export. See ROADMAP.md 2027 Q1 — depends on the event pipeline below.
-- [ ] **Blackboard activity ingestion**: define an event schema for grade posts, submission events, login activity, and course changes. See ROADMAP.md 2027 Q1.
+- [ ] **Blackboard activity ingestion**: normalized event schema shipped in #191; webhook bridge, durable storage, and downstream consumers remain open. See ROADMAP.md 2027 Q1.
 
 ### 2027 Q1 — needs scoping (moved from 2026 Q3; a real subsystem, not a tool-sized change)
 
 See ROADMAP.md `## 2027 Q1` → *Needs scoping* for the full writeup on each of these.
 
 - [ ] Webhook-to-SSE bridge — receive and authenticate inbound Blackboard webhook calls, fan out to active SSE sessions.
+  - verification primitive: `src/webhook-signature.ts` (#193); route and secret wiring remain
 - [ ] Event-driven pipeline scaling — normalized event schema + durable storage decision, ahead of "scaling" being a meaningful question.
 - [ ] Vector store integration for semantic course content search and AI recommendation signals — needs an RBAC/FERPA-safe indexing pipeline, not just a vector store.
 - [ ] Publish a stable MCP client SDK / integration contract — a versioned deliverable on top of `GET /manifest`, separate from bb-mcp itself.

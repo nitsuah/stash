@@ -4,6 +4,7 @@ title: "nitsuah-io · PLAYWRIGHT_FIXES"
 source: https://github.com/Nitsuah-Labs/nitsuah-io/blob/main/docs/archive/PLAYWRIGHT_FIXES.md
 kind: repo-doc
 repo: nitsuah-io
+status: archived
 ---
 
 # Playwright Stability Notes

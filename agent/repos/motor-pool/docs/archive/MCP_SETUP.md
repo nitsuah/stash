@@ -4,6 +4,7 @@ title: "motor-pool · MCP_SETUP"
 source: https://github.com/nitsuah/motor-pool/blob/master/docs/archive/MCP_SETUP.md
 kind: repo-doc
 repo: motor-pool
+status: archived
 ---
 
 # Model Context Protocol (MCP) Setup Guide

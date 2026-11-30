@@ -30,7 +30,7 @@ Track every application on a board from draft to offer, import past applications
 Practice for interviews with questions generated for the specific job.
 Optional AI drafting and resume parsing use your own free Google Gemini key. Without a key, filling, tracking, search and analytics all still work.
 
-How to use it: accept the privacy notice, upload your resume and check the parsed details, fill in your preferences, then open an application page and press Fill. Review the form and submit it yourself. ats-fill never submits for you.
+How to use it: accept the privacy notice, upload your resume and check the parsed details, fill in your preferences, then open an application page and press Fill. Review the form and submit it yourself. ats-fill does not submit unless you turn on the optional Full auto submit setting (off by default), which only submits on a recognized job site after a 5-second countdown you can cancel, and never when anything needs review or a CAPTCHA is present.
 
 Privacy: everything is stored only in your browser on your device. There is no account, no server and no analytics. Data leaves your device only when you start a job search, an AI request with your own key, or an optional profile import, and when you submit an application yourself (the employer's site then receives the answers filled in and any resume attached). Sensitive demographic fields are off by default and never sent to AI.
 
@@ -67,7 +67,7 @@ Built and validated from each release tag by the release workflow (see [docs/CHR
 | `alarms` | permissions | When the user has turned on AI assistant access, checks about once a minute for tracker changes their AI assistant queued on this computer. Does nothing while that setting is off. |
 | `nativeMessaging` | optional permissions | Requested only when the user turns on Settings → "AI assistant access". Lets ats-fill exchange messages with one local helper program the user installs, so an AI assistant on the same computer can add or update tracker entries (never delete). No data goes online, and the helper can't reach any other part of the browser. |
 | `cookies` | optional permissions | Requested only if the user turns on LinkedIn job search, so searches can use the LinkedIn session they're already signed in to. Never requested otherwise. |
-| `https://*/*`, `http://*/*` | optional host permissions | Requested one site at a time, only when the user adds a custom job feed (for example a state workforce board or a company careers feed), so ats-fill can read that one feed. |
+| `https://*/*`, `http://*/*` | optional host permissions | Requested one site at a time, only when the user adds a custom job feed (for example a state workforce board or a company careers feed), so ats-fill can read that one feed. Feeds must use https; local-network feeds are refused unless the user turns on an off-by-default setting. |
 | `https://generativelanguage.googleapis.com/*` | host_permissions | Sends the user's own AI requests (resume parsing, answer drafts, job summaries, interview questions) to Google Gemini with the user's own API key. |
 | `https://remotive.com/*`, `https://www.arbeitnow.com/*`, `https://www.themuse.com/*`, `https://remoteok.com/*`, `https://jobicy.com/*`, `https://www.workingnomads.com/*`, `https://hn.algolia.com/*`, `https://weworkremotely.com/*`, `https://remote.co/*` | host_permissions | Job search across these public boards when the user runs a search. Only the search query is sent. |
 | `https://api.adzuna.com/*`, `https://data.usajobs.gov/*`, `https://www.reed.co.uk/*`, `https://jooble.org/*` | host_permissions | Job search on these boards with the user's own API keys, entered in Settings, when the user runs a search. |
@@ -126,6 +126,7 @@ https://nitsuah.github.io/ats-fill/
 
 | Version | Date | Changes | Status |
 |---------|------|---------|--------|
+| 1.0.5 | 2026-11-22 | Answers captured from application pages now wait in Memory for your approval before they are reused, and never override your profile. Security and privacy hardening across sign-in, AI requests and form filling. | Draft |
 | 1.0.4 | 2026-10-16 | Attaches your saved resume to the application's resume upload (can be turned off in Profile; the file only reaches the employer when you press submit). Answers Ashby Yes/No buttons and type-ahead dropdowns (Greenhouse location, country, demographic questions); filled values now stick on React forms. Fill no longer reuses AI non-answers or untouched autofill. Tracker: "Remove duplicates" button, one row per application form embedded in a career page, and cleaner company names. Job search: Remotive results match the query. | Draft |
 | 1.0.3 | 2026-10-14 | Optional "AI assistant access" setting: a local AI assistant can add and update tracker entries through a helper program on the user's computer (new `alarms` permission; optional `nativeMessaging`, requested only from that setting). Tracker entries capture the real company name on Ashby, Workday and generic apply pages instead of the page title; "My Application –" prefixes are dropped from job titles. | In review |
 | 1.0.2 | 2026-10-05 | See [CHANGELOG](docs/CHANGELOG.md). | Published |

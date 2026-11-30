@@ -17,6 +17,54 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- CI: nightly journeys use the shared kit revision that runs tests and issue filing in separate jobs (nitsuah/.github#466). The live crawl tracks its own harness issue (`suite: live-crawl`).
+
+### Fixed (Flappy and screenshots)
+
+- Flappy Bird runs again: the animation loop was never attached, so the canvas stayed black. Its start button is clickable (#438).
+- Asteroid pointer hint and the embedded games clear the pause button and marquee; README and gameplay screenshots recaptured (#439).
+
+### Fixed (arcade review, 2026-11)
+
+- Flappy, Memory Match and Dodge Blocks get a full-height game area, a How to Play panel and working pause menus; Space Invaders pause can resume again (#438).
+- Memory Match shows the win message in the page and keeps the best score when embedded (#438).
+- Branded 404 page; decorative cabinet controls are no longer in the tab order (#438).
+
+### CI
+
+- CI: adopt the shared risk guard workflow (#429).
+
+### Added (2026-11)
+
+- Emulated-phone spec for the standalone games (#426).
+- Dodge Blocks on-screen move buttons (#425).
+- Memory Match now displays and persists the best score (fewest moves, then time) in localStorage (#406).
+- Dodge Blocks supports tap-to-steer on touch screens (#407).
+- Added keyboard-focus coverage for the game selection grid (#408).
+- Memory Match best-score helper (`app/public/games/memory-match/score.js`, `MemoryScore`): loads and saves the best result to localStorage (fewer moves, then lower time) and never throws on bad or blocked storage; wiring into the game follows in #406 (#405).
+- Nightly journeys (`.github/workflows/journeys.yml`, `app/playwright.journeys.config.js`, `npm run test:journeys`): the Breakout, Pong and Snake start-and-play specs run against the production build in the pinned Playwright image, tagged `@feature:<id>`; failures become deduplicated `bot:journey` issues. No screenshot baselines (the canvases are not pixel-stable). `promo/spots.json` records the feature map for the showcase standard.
+- Start-and-play e2e journeys for Breakout, Pong and Snake (`app/e2e/{breakout,pong,snake}.spec.js`, shared `helpers.js`): each starts the game, sends a key press, asserts an outcome (score, lives or GAME OVER, never fixed timing) with no page errors, and checks the pause menu Home control returns to `/` (#401).
+- Nightly live crawl of arcade.nitsuah.io (`.github/workflows/live-crawl.yml`, `app/e2e-live/crawl.spec.js`, `app/playwright.live.config.js`): all 10 routes must return 200 with no console or page errors and an unknown path must 404; failures file deduplicated `bot:journey` issues (#399).
+- Unit tests for the FPS `HealthVignette` overlay (#415).
+- Unit tests for FPS `ShootingHandler` cooldown, rapid-fire, and cleanup behavior (#416).
+- The Lighthouse parse scripts expose their extractors (CLI behaviour unchanged) and have unit tests (#419).
+- `prebuild-check.js` exposes `collectErrors` (CLI behaviour unchanged) and has unit tests (#418).
+- `contrast-check.js` exports its pure WCAG helpers (CLI behaviour unchanged) and has unit tests (#417).
+
+### Changed (2026-11)
+
+- Home game tiles are real `<a href>` links (`ArcadeCard` takes an `href`), so crawlers can find the games and users can open them in a new tab; added `robots.txt` and `sitemap.xml`; removed the stray `app/e2e/debug-space-invaders.js` (#394).
+
+### Fixed (2026-11)
+
+- Snake now renders in the fullscreen layout like Pong and Breakout: the cabinet no longer covers the pause button and the canvas no longer collapses to 150px high with the snake drawn off-canvas (#401).
+- Snake and Breakout pass `paused` to the shared game controls so the pause menu (Resume, Restart, Home) actually appears; Breakout's render loop now survives a pause so Resume continues the game instead of freezing it (#401).
+- FPS `HillyFloor` no longer throws a ReferenceError once its EXR heightmap loads: the lost `PlaneGeometry`/position/color setup is restored in an exported `buildHillyGeometry` helper with unit tests (#391). CI now runs `npm run lint` so `no-undef` errors like this fail the build; the remaining lint errors (unused vars, useless regex escapes) are fixed.
+
+### Maintenance (2026-11)
+
+- `/app` dependency refresh: next / eslint-config-next 16.4.6, prettier 3.10.1, @testing-library/user-event 14.6.10, @typescript-eslint/parser 8.72.2, baseline-browser-mapping 2.11.37. Added a `glob` 14.0.6 override for GHSA-3g3m-2fjr-6pw4 (moderate, dev-only via jest/lighthouse); `npm audit` now reports only the unpatched low-severity `deepmerge` advisory pulled in by jest-config.
+
 ### Maintenance (2026-10)
 
 - Dependabot ignores eslint major-version bumps in `/app` until `eslint-plugin-react` supports eslint 10, so it stops opening an eslint 10 PR that fails `npm ci` with ERESOLVE (#333).
@@ -82,6 +130,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- CI: repo-health shared kit pinned to `nitsuah/.github@a0df883` (was `7d3c243`), which no longer ships the stale `msgpack` advisory row.
 - Agent instructions (`.github/copilot-instructions.md`) now require closing tracked work in the same PR: update `docs/TASKS.md`, `docs/ROADMAP.md` and this changelog before the last push, and confirm `git diff origin/main...HEAD --stat` includes them before merge; added `.github/pull_request_template.md` with a "Closes TASKS item(s)" checklist.
 - Documentation audit pass (2026-08-22): corrected game count (9, not 7), unit test count (482, not 218), coverage (95.41%), and dependency versions across README.md, FEATURES.md, ROADMAP.md, TASKS.md, METRICS.md, docs/API.md
 - **Memory Match**: documented existing vanilla JS card-matching game served via iframe at `/memory-match` (existing route, not a new addition)

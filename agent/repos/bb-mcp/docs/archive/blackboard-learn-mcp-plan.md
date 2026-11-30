@@ -4,6 +4,7 @@ title: "bb-mcp · blackboard-learn-mcp-plan"
 source: https://github.com/nitsuah/bb-mcp/blob/main/docs/archive/blackboard-learn-mcp-plan.md
 kind: repo-doc
 repo: bb-mcp
+status: archived
 ---
 
 # Blackboard Learn — MCP Server & Agent-Board Integration

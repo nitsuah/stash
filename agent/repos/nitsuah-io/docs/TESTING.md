@@ -86,8 +86,18 @@ npm run test:e2e:docker
 - `security-scan`: npm audit
 - `lighthouse-check`: PR performance audit
 
+- `static-export`: builds the `STATIC_EXPORT=1` export and runs `tests/pages` against `wrangler pages dev out`
+
+### Pages checks (`tests/pages`)
+
+- `npm run test:pages:build` builds `out/` and runs them locally; `npm run test:pages` reuses an existing `out/`
+- Set `BASE_URL=https://nitsuah.io` to run them against the live site (read-only), which also checks the `www` redirect
+- `.github/workflows/post-deploy.yml` does that after each successful Cloudflare Pages deploy of `main`, and on manual dispatch
+- These checks block third-party requests. Next.js link prefetches can show up as aborted `HEAD` requests; don't count aborted requests as failures
+
 ### Journeys (`.github/workflows/journeys.yml`)
 
+- Journeys build the static export and serve it with `wrangler pages dev`, the same artifact production serves
 - Replaces `playwright-nightly.yml`. Nightly and manual runs of `tests/journeys` in the Playwright 1.64 noble image; PRs touching `src/`, `public/` or the journeys run them read-only
 - Eight visitor journeys, each step checked against a Linux baseline under `tests/journeys/__screenshots__` (`maxDiffPixels: 20`)
 - Nightly failures are filed as deduplicated `bot:journey` issues and close themselves after 3 green runs; `BUGS.md` lives on the `bot/journeys` branch

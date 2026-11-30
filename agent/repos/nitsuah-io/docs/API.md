@@ -25,7 +25,12 @@ The site runs as Next.js SSR on Netlify (Node version pinned in `.nvmrc`). There
 | `GET /sitemap.xml` | `src/app/sitemap.ts` | Static pages, the Labs pages, and the blog and client-project indexes, stamped with the build date. |
 | Every page | `src/proxy.ts` | Middleware adding `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff` and `Referrer-Policy: strict-origin-when-cross-origin` outside development. It skips `_next/static`, `_next/image` and `favicon.ico`. |
 
-The Content-Security-Policy and long-lived cache headers are set by Netlify (`netlify.toml` `[[headers]]`), not by the app. Any new third-party origin the browser calls (RPCs, wallet SDKs, CDNs) must be added to `connect-src` there, or it's blocked on the deployed site but works locally.
+Production (Cloudflare Pages) sets the Content-Security-Policy in two places:
+
+- A `<meta>` tag in every exported page, added at the end of a `STATIC_EXPORT=1` build by `scripts/inject-csp.js`. `script-src` allows same-origin files, the SHA-256 of that page's own inline scripts, `'wasm-unsafe-eval'` and a short list of script hosts (only the Cloudflare analytics beacon on `/tools`). There is no `'unsafe-inline'` or `'unsafe-eval'`. A new third-party script host goes in `SCRIPT_HOSTS` there, or it's blocked on the deployed site but works under `next dev`. App pages don't restrict `connect-src`, `frame-src` or `img-src`; `/tools` pages are otherwise limited to their own origin.
+- `public/_headers`, for what `<meta>` can't set (`frame-ancestors`) and for the responses of workers and static files. It must not set `default-src` or `script-src` on pages, which would block the hashed inline scripts.
+
+Long-lived cache headers are in `public/_headers` too. `netlify.toml` is the rollback config and builds the same static export.
 
 Covered by `src/__tests__/server-runtime.test.ts` (unit) and `tests/runtime.spec.ts` (against `next start`).
 
@@ -60,7 +65,7 @@ Most pages are client components, which can't export metadata, so each route dir
 | Connector | When |
 | --- | --- |
 | `injected()` | Always (browser wallets such as MetaMask's extension). |
-| `walletConnect({ projectId, showQrModal: true })`, `metaMask({ dapp })`, `safe()` | Browser only, outside test mode. WalletConnect/Reown AppKit calls `*.walletconnect.org`, `*.walletconnect.com` and `*.web3modal.org`, all allowed in the CSP. |
+| `walletConnect({ projectId, showQrModal: true })`, `metaMask({ dapp })`, `safe()` | Browser only, outside test mode. WalletConnect/Reown AppKit calls `*.walletconnect.org`, `*.walletconnect.com` and `*.web3modal.org`. |
 | `mock({ accounts: ["0x1234…5678"] })` | Browser only, in test mode: `NEXT_PUBLIC_TEST_HELPERS=1` at build time, or `?testHelpers=1` in the URL at runtime. Lets connect → account → disconnect flows run without a real wallet. |
 
 No live connectors are created during SSR, which avoids initialising WalletConnect on the server.

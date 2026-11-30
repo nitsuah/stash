@@ -4,6 +4,7 @@ title: "skyview · SESSION_SUMMARY"
 source: https://github.com/nitsuah/skyview/blob/main/docs/archive/SESSION_SUMMARY.md
 kind: repo-doc
 repo: skyview
+status: archived
 ---
 
 # Session Summary: WebP Optimization & Performance Enhancement

@@ -120,8 +120,11 @@ basic local use — the one exception is `FIRE_API_KEY` (or its explicit
 | `PORT` | Server port (default `3001`) |
 | `FIRE_API_KEY` | **Required by default.** All `/api/*` routes require `X-Api-Key: <value>`. The server refuses to start unless this or `FIRE_AUTH_DISABLED` is set |
 | `FIRE_AUTH_DISABLED` | Set to `true` to run with no API auth at all (local-only use). Leave unset if anyone else could reach the server — see security-hardening.md |
+| `FIRE_BIND_HOST` | Interface the server listens on. Defaults to `127.0.0.1`; the container images set `0.0.0.0` (compose publishes the port on loopback only). Set it explicitly only if you need LAN access and have `FIRE_API_KEY` set |
+| `FIRE_TRUST_PROXY` | Express `trust proxy` value for a reverse proxy in front of the app (hop count like `1`, or `loopback`/an address list). Compose sets `1` for Caddy. Leave unset when clients connect directly, so rate limits key on the real socket address |
 | `FIRE_ADMIN_KEY` | **Required in production.** Gates `POST /api/admin/rotate-key` via `X-Admin-Key` header |
 | `SYNC_MASTER_KEY` | 64-hex-char key to encrypt `db.json` at rest with AES-256-GCM |
+| `FIRE_ALLOW_LEGACY_BACKUP_RESTORE` | Set to `1` to allow restoring older Google Drive backups that are not bound to an account. Off by default |
 | `SESSION_SECRET` | Secret for signing session cookies (random string; server exits in production if unset) |
 | `EBAY_CLIENT_ID` / `EBAY_CLIENT_SECRET` | eBay Developer app credentials for Order API sync |
 | `EBAY_ENVIRONMENT` | `sandbox` (default) or `production` |
@@ -196,6 +199,17 @@ Connect Claude Code to your live financial data. The project ships a `.mcp.json`
 
 `simulate_rebalance` is a what-if: it reports allocation and diversification score before/after moving money between asset classes, and never trades or saves anything. With `chaos: true` it sweeps every single-leg move across liquid classes and your top positions at several sizes, scores each under bear/base/bull return assumptions you supply (defaults are placeholders) net of estimated capital-gains tax, and ranks the rows by a metric you pick. It reports a table, never a recommendation.
 
+### Hosted app (fire.nitsuah.io)
+
+On the hosted app your data lives only in your browser, so a remote assistant (for example a Claude connector added by URL) connects through a short-lived relay to **your open fire tab**:
+
+- The MCP URL will be `https://fire.nitsuah.io/mcp` (OAuth is handled automatically by the client). The relay is built but not deployed yet, tracked in the bridge parent issue (#341) and its deploy child.
+- **The tab must stay open.** Approve the request on the consent page, then leave that tab (or any fire tab) open: if it closes or reloads, the session ends and you consent again.
+- **Session limits:** 15, 30 (default) or 60 minutes, 10 minutes idle, 30 calls per minute, 256 KB per result, read-only tools only. Transactions are unticked by default on the consent page.
+- The relay holds each call in memory only and stores nothing; see [the design](docs/hosted-mcp-browser-bridge.md) and [privacy policy](docs/privacy-policy.md#6a-hosted-mcp-browser-bridge-fire-nitsuahio) for exactly what it can see.
+
+The self-hosted `/mcp` (behind your own API key) and the stdio server above are unchanged.
+
 **Claude skill:** [`skills/fire-coach`](skills/README.md) makes Claude a FIRE coach for this app. It maps questions to the right MCP tools, applies a FIRE playbook (the 4% rule, savings rate, order of operations, taxes, sequence risk, what to do when income stops) and points to the exact tab and button. Install it with `mkdir -p ~/.claude/skills && cp -r skills/fire-coach ~/.claude/skills/`.
 
 **Money-maker skills:** [`skills/reseller-autopilot`](skills/README.md#reseller-autopilot) prices items and drafts listings, with net-after-fees on eBay, Etsy, Mercari, Poshmark and FB Marketplace and runs a weekly low-touch selling routine. [`skills/passive-income-lab`](skills/README.md#passive-income-lab) sizes low-touch income streams against your runway and shows how far each moves your FIRE date.
@@ -203,6 +217,28 @@ Connect Claude Code to your live financial data. The project ships a `.mcp.json`
 Smoke-test locally:
 ```bash
 docker compose exec fire node scripts/test-mcp.mjs
+```
+
+### Remote (self-hosted HTTP)
+
+The same read-only tools are available over stateless Streamable HTTP at:
+
+```
+POST https://<your-host>/mcp
+Authorization: Bearer $FIRE_API_KEY
+Accept: application/json, text/event-stream
+```
+
+- Requires `FIRE_API_KEY` set in the server environment. Returns `503` if unset.
+- Uses the same `FIRE_API_KEY` as the REST API but **only** accepts `Authorization: Bearer` (the `x-api-key` header is not accepted on `/mcp`).
+- Stateless: a new `Server` + `Transport` is created per request.
+- Tools are identical to the stdio server (all 20 read-only tools).
+- The hosted Netlify deploy has **no `/mcp` endpoint**; this is self-hosted only.
+
+Add to Claude:
+
+```bash
+claude mcp add --transport http fire https://<your-host>/mcp --header "Authorization: Bearer $FIRE_API_KEY"
 ```
 
 ---
@@ -339,7 +375,7 @@ fire/
 │       └── cointracker.js      # /api/sync/cointracker/* (authorize, callback, sync, inspect, disconnect)
 ├── netlify/
 │   ├── functions/              # Hosted (lifefire.netlify.app) API: fire-api (metals, ENS lookup, crypto refresh),
-│   │                           #   ebay-*, etsy, cointracker share the Express handlers; plaid still duplicates them
+│   │                           #   ebay-*, etsy, cointracker, plaid share the Express handlers/services
 │   └── lib/http.mjs            # Shared Function helpers
 ├── config/
 │   ├── docker-compose.yml      # fire + Caddy (HTTPS)
@@ -469,7 +505,7 @@ The system is being productionized toward real-time, API-driven data in four pha
 | Google Drive encrypted backup | Phase 1 | Implemented self-hosted and on the hosted deploy (`netlify/functions/gdrive-backup.mjs`) via Google OAuth; success reported only after a verified read-back (#215); live round trip verified on the hosted deploy (2026-10-14) and self-hosted (2026-10-15) |
 | Vehicle value API (NHTSA VIN free; paid providers via `VEHICLE_VALUE_PROVIDER`) | Phase 1 | Live |
 | Fidelity / Plaid positions + balance sync | Phase 2 | Live (user-provided credentials; sandbox ready) |
-| Plaid on Netlify (hosted) | Phase 2 | **Hosted only** — endpoints route to `netlify/functions/plaid.mjs` at `/api/sync/plaid/*` (see [docs/integrations.md](docs/integrations.md#browser-only-deploy-netlify-function)); unit- and route-tested, live Link → sync run against the hosted deploy still pending |
+| Plaid on Netlify (hosted) | Phase 2 | **Hosted only** — endpoints route to `netlify/functions/plaid.mjs` at `/api/sync/plaid/*` (see [docs/integrations.md](docs/integrations.md#browser-only-deploy-netlify-function)); shares `app/lib/plaid-service.js` with Express; contract-tested on both; a live run needs the Netlify env vars |
 | Stable stock quote API (Alpha Vantage / Polygon.io) | Phase 2 | Live (fallback: Yahoo Finance) |
 | Rate limiting (300/min general, 30/min sync) | Phase 3 | Live |
 | Security headers (CSP, X-Frame-Options, Referrer-Policy) | Phase 3 | Live |
