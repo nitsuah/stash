@@ -7,7 +7,56 @@ import {
     localDate, isoWeek, parseScope, guardVerdict, isMergeCandidate, ciState, gateDecision, onlyCodeRabbitBlocks,
     parseStaleHubs, openWorkItems, isFutureQuarter, tasksSection, activitySection, buildHandoff, parseSyncOutput,
     parseCli, runDaily, NOT_AUTOMATED, findLeaks, splitByVisibility, openPr, maskPrivate, worktreeSummary,
+    impAgeHours, worktreeSweep,
 } from './daily-run.mjs';
+
+test('impAgeHours reads the UTC run stamp from imp branch names only', () => {
+    const now = new Date(Date.UTC(2026, 10, 29, 18, 43));
+    assert.equal(impAgeHours('imp/670-2611271843', now), 48);
+    assert.equal(impAgeHours('imp/5-2611291843', now), 0);
+    assert.equal(impAgeHours('fix/tool-server-restart', now), null);
+    assert.equal(impAgeHours('imp/670', now), null);
+    assert.equal(impAgeHours(undefined, now), null);
+});
+
+test('worktreeSweep removes disposable imp worktrees and keeps ones a PR or a person still needs', () => {
+    const repoPath = mkdtempSync(join(tmpdir(), 'wts-'));
+    const wt = (n) => join(repoPath, '..', n);
+    const trees = {
+        [wt('merged-dirty')]: 'imp/1-2611290000',   // merged PR, has debris -> remove
+        [wt('running')]: 'imp/5-2611291130',        // clean, no commits yet (ancestry) = a live run -> keep
+        [wt('stale-none')]: 'imp/2-2611250000',     // 4+ days, no open PR -> remove
+        [wt('stale-open')]: 'imp/3-2611250000',     // 4+ days, open PR (fix rounds reuse it) -> keep
+        [wt('fresh')]: 'imp/4-2611291000',          // a few hours old, unmerged -> keep
+        [wt('manual-dirty')]: 'fix/manual',         // merged non-imp with changes -> flag only
+    };
+    const porcelain = [`worktree ${repoPath}\nbranch refs/heads/main`,
+        ...Object.entries(trees).map(([p, b]) => `worktree ${p}\nbranch refs/heads/${b}`)].join('\n\n');
+    const removed = [];
+    const ctx = {
+        apply: true, root: '/elsewhere', now: new Date(Date.UTC(2026, 10, 29, 12, 0)),
+        git: (a, o) => {
+            if (a[0] === 'worktree' && a[1] === 'list') return { code: 0, stdout: porcelain };
+            if (a[0] === 'worktree' && a[1] === 'remove') { removed.push(a.at(-1)); return { code: 0, stdout: '' }; }
+            if (a[0] === 'symbolic-ref') return { code: 0, stdout: 'origin/main' };
+            if (a[0] === 'merge-base') return { code: ['imp/5-2611291130', 'fix/manual'].includes(a[2]) ? 0 : 1, stdout: '' };
+            if (a[0] === 'status') return { code: 0, stdout: /fresh|running/.test(o.cwd) ? '' : '?? junk.txt' };
+            if (a[0] === 'log') return { code: 0, stdout: String(Math.floor(Date.UTC(2026, 10, 25) / 1000)) };
+            return { code: 0, stdout: '' };
+        },
+        gh: (a) => {
+            const head = a[a.indexOf('--head') + 1], state = a[a.indexOf('--state') + 1];
+            if (state === 'merged') return { code: 0, stdout: head === 'imp/1-2611290000' ? '[{"number":7}]' : '[]' };
+            return { code: 0, stdout: state === 'open' && head === 'imp/3-2611250000' ? '[{"number":9}]' : '[]' };
+        },
+    };
+    const res = worktreeSweep(ctx, [{ name: 'alpha', path: repoPath, slug: 'acme/alpha' }]);
+    assert.deepEqual(removed.sort(), [wt('merged-dirty'), wt('stale-none')].sort());
+    assert.ok(res.actions.some((x) => /REMOVED alpha imp\/2-2611250000 \(stale imp, \d+h, no open PR\)/.test(x)));
+    assert.ok(res.actions.some((x) => x.includes('REMOVED alpha imp/1-2611290000 (merged PR #7)')));
+    assert.ok(!res.actions.some((x) => x.includes('imp/5-')), 'a live run with no commits yet is never removed');
+    assert.deepEqual(res.flagged, ['alpha fix/manual: merged (ancestry) but has uncommitted changes']);
+});
 
 const SCOPE = [
     '# Scope',

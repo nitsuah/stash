@@ -23,7 +23,7 @@ For each repo:
 4. If the pull would not fast-forward (diverged history): SKIP and record SKIPPED_DIVERGED — this needs a human.
 5. Never force anything, never discard local work, never resolve conflicts yourself.
 
-Also run a stale-worktree pass: for each repo, `git -C <path> worktree list`; prune broken refs (`git -C <path> worktree prune`); delete worktrees whose branch is already merged into the default branch; flag (list only, don't delete) worktrees older than 30 days that are NOT merged.
+Also run a stale-worktree pass: for each repo, `git -C <path> worktree list`; prune broken refs (`git -C <path> worktree prune`); delete worktrees whose branch is already merged into the default branch; flag (list only, don't delete) worktrees older than 30 days that are NOT merged. Imp worktrees (`imp/<issue>-<yymmddHHMM>` branches) are disposable and removed even with leftover files, once their PR is merged or once the run is over 48 hours old with no open PR (fix rounds reuse the worktree while the PR is open). Branches are never deleted.
 
 Append two new dated sections (do not overwrite prior history) to:
 - `C:\Users\<user>\code\stash\agent\logs\daily-git-sync.log` — table: `| repo | result | commits | note |`
