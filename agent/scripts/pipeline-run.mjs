@@ -146,7 +146,11 @@ function runSotu(o) {
         let note = quiet ? 'No change since last run.' : null;
         if (!quiet && !o.noModel) {
             const m = routineRun(wt, 'sotu');
-            if (m.code) note = `Model step failed (${m.out.trim().split('\n').pop() || m.err.trim()}); review the hinted items by hand.`;
+            if (m.code) {
+                // The raw output is often a cut-off tool call: log it, keep the published note plain.
+                log(o.root, `sotu: model step failed: ${m.out.trim().split('\n').pop() || m.err.trim()}`);
+                note = `Model step failed (exit ${m.code}); rerun \`pipeline-run.mjs sotu\` or review the hinted items by hand.`;
+            }
         } else if (!quiet) {
             note = 'Model step skipped (--no-model); review the hinted items by hand.';
         }

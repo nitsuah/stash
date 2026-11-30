@@ -1601,5 +1601,5 @@
   },
   "empty": false
  },
- "focus": "Model step failed (  Bash {\"command\":\"gh pr view 93 -R nitsuah/vhs --json title,body,mergedAt,state 2>&1 | head -80\",\"description\":\"Chec); review the hinted items by hand."
+ "focus": "Model step failed; review the hinted items by hand."
 }
