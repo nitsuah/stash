@@ -12,7 +12,35 @@ repo: fire
 
 updated: 2026-10-30
 
+- [x] Hosted privacy modal loads the policy (#631).
+- [x] Hosted deploy skips the self-hosted Stripe status route (#632).
+- [x] Relay Wrangler config added; deploy stays with the owner (#515/#633).
+
+- [x] Self-hosted Drive reconnect-required case covered (#262/#630).
+
 ---
+
+## Stripe for the Side-Hustle Hub (#261)
+
+- [x] Evaluation: [stripe-side-hustle-eval.md](./stripe-side-hustle-eval.md). Keep Stripe read-only and do not integrate payments.
+- [x] Pure Stripe-vs-manual duplicate-candidate finder (#596).
+- [x] Optional account-scoped `canonicalKey` in the mapper (#597).
+- [ ] Owner decision on hosted read-only Stripe (#598).
+- [ ] Live-provider acceptance with the owner's restricted key (manual).
+- [x] Plaid endpoint and product list pinned by a test (#263).
+
+## Hosted MCP browser bridge
+
+- [x] Bridge protocol module with test vectors (child 2, #509): frame schemas, PROVE signing string, seq/id/deadline/size checks, replay and tampering vectors.
+- [x] Relay: browser sessions over a non-hibernating WebSocket (child 3, #510): `relay/` session core (HELLO/CHALLENGE/PROVE, approved scope and expiry checks, ping, grace, idle and hard expiry, END), Durable Object adapter and Worker entry; memory only, with a storage-API guard (known modules and API names) and no-payload-logging tests.
+- [x] Relay: Streamable HTTP `/mcp` (child 4, #511): `relay/mcp.mjs` with initialize, ping, `tools/list` filtered to the approved scope, `tools/call` forwarded as CALL, 15 s deadline, 4 in flight, 30 calls/min, 256 KB cap, §6 error mapping, GET/DELETE 405; tool groups in `app/bridge-scope.mjs`, checked-in tool catalog with a drift test.
+- [x] Relay: stateless OAuth authorization server (child 5, #512): protected-resource and AS metadata, signed `client_id` registrations (24 h), signed pending authorizations (5 min) in the consent URL fragment, `/authorize`, `/authorize/complete`, `/token` with PKCE S256, `<sid>.<random>` codes (60 s, single use) and tokens, token scope is the approved scope, no refresh tokens, revocation on session end. Nothing stored.
+- [x] Hosted MCP consent page (child 7, #514), UI and handshake: `#/mcp-connect` shows the unverified client name, redirect host, tool groups (transactions unticked), session length (15/30/60) and a "no fire data" state, becomes the bridge host under a Web Locks lock, offers the return link, and the relay host is added to `connect-src`. Playwright covers approve and deny against a fake relay. The tool core ships to the browser as `app/lib/mcp-tools.browser.mjs` (7b), and Playwright covers approve serving one `tools/call` on demo data.
+- [x] Browser tool core and approve path (child 7b, #514): `app/lib/mcp-tools.browser.mjs` re-exports `handleTool`, so approving on the consent page no longer fails closed; the Playwright spec drives approve against a fake relay and checks one `tools/call` answered from demo data on the real tool core.
+- [x] Tool core as native ES modules (child 7a, #514): `finance-calcs`, `aggregates`, `side-gig-tax`, `rebalance-sweep`, `net-worth-history`, `cointracker-merge`, `data-freshness`, `recurring-charges` and `daily-snapshot` are now `.mjs` (no bundler, no build step; Node 22 `require(esm)` keeps the server and vitest working). `net-worth-history` imports the aggregates directly instead of `finance-core`. The page loads them as module scripts with temporary `window.X` bridges, and the classic scripts after them are `defer`red so they still run in order. Shipped to the browser by 7b.
+- [x] Browser bridge host (child 6, #513): `app/bridge-host.mjs` with Web Locks leader election, a non-extractable ECDSA session key held in tab memory only, the WebSocket client, independent scope/expiry/idle/grace/rate/seq checks, READY-mismatch and reload ends, get_transactions trimming to the 256 KB cap (`truncated`, `nextOffset`, bounded `byCategory` with `otherCategories`), a metadata-only activity log and the "Connected agent" banner renderer. Wiring it into the page (loading the tool core in the browser) is part of the consent page child (#514).
+- [x] Sealed mode core and shim (child 10, #517): `app/bridge-sealed.mjs` and `app/fire-bridge.mjs` with tests for a key-swapping relay, a relay without the pairing secret, replay, reordering and reflection. Relay carrier, consent-page pairing and BridgeHost glue are #600.
+- [x] Docs for the hosted bridge (child 9, #516): privacy policy section with the plaintext-in-memory disclosure, README hosted section (tab must stay open, session limits) and security-hardening checklist rows.
 
 ## Priority product/reliability pass — Sep 27, 2026
 
@@ -47,21 +75,27 @@ These items came from the current browser/production pass. **P0** items are corr
 
 ### P1 — Integration & workflow improvements
 
-- [ ] **Serve Plaid on the Netlify deploy (lifefire.netlify.app)**
+- [x] **Serve Plaid on the Netlify deploy (lifefire.netlify.app)**
   - Priority: P1. Hosted browser deployment must support the same Plaid Link → exchange → accounts → positions → transactions workflow as Express; a JSON-safe 404/status stub is not sufficient.
   - Scope: split Plaid from app/routes/sync.js, extract transport-agnostic Plaid operations, expose the required Netlify Functions/rewrites, preserve encrypted browser/local-first token handling, and keep Express behavior unchanged.
   - Acceptance Criteria: Link, public-token exchange, account/position refresh, and transaction sync all work on lifefire.netlify.app; each hosted function has unit coverage; browser smoke coverage exercises the hosted routes; no /api/sync/plaid/* request can fall through to an HTML Netlify 404.
   - Progress 2026-09-30 (PR #146): `netlify/functions/plaid.mjs` serves all `/api/sync/plaid/*` routes, with unit coverage and the toml routing test; status is verified on the deploy preview. Remaining: a live Link → sync run on lifefire.netlify.app (set `PLAID_HOSTED_ACCESS_KEY` if `PLAID_ENV` isn't sandbox) and browser smoke coverage.
   - Rule going forward (from the PR #111 follow-up, merged here on 2026-10-01): any new `/api/*` route the SPA calls needs a Netlify Function, or a documented browser-only fallback, in the same PR.
   - `docs/integrations.md` already documents the hosted function (`netlify.toml` rewrite, browser-held AES-256-GCM token, `PLAID_HOSTED_ACCESS_KEY`). The privacy policy now covers Plaid and Etsy (#314).
+  - Done 2026-11-23: the function now runs the shared `app/lib/plaid-service.js` (see the item below), so hosted and self-hosted share one Link → exchange → accounts → positions → transactions flow. `tests/unit/plaid-contract.test.mjs` runs it against both adapters, and `tests/e2e-ui/plaid-card.spec.js` covers the card's connect/re-link/empty/not-configured states on both. Not verifiable from CI: a live sandbox run on lifefire.netlify.app needs `PLAID_CLIENT_ID`, `PLAID_SECRET`, `PLAID_ENV` and `SYNC_MASTER_KEY` set in Netlify (plus `PLAID_HOSTED_ACCESS_KEY` outside sandbox).
+
+- [ ] **Live Plaid sandbox run on the hosted deploy**
+  - Priority: P1. Blocked on the owner setting `PLAID_CLIENT_ID`, `PLAID_SECRET`, `PLAID_ENV` and `SYNC_MASTER_KEY` in Netlify (plus `PLAID_HOSTED_ACCESS_KEY` outside sandbox).
+  - Acceptance Criteria: on lifefire.netlify.app, Link → exchange → accounts → positions → transactions succeeds against the Plaid sandbox, and a forced `ITEM_LOGIN_REQUIRED` (sandbox `/sandbox/item/reset_login`) recovers through the Re-link (update mode) button.
 
 - [x] **Split app/routes/sync.js (942 LOC): separate eBay and Plaid routes, extract the transactions handler (F-20260916-05)**
   - Done 2026-09-30 in fire#146: split into `app/routes/ebay.js` and `app/routes/plaid.js`, with token helpers in `app/lib/token-store.js`; `app/routes/sync.js` is now ~300 LOC. Paths and cursor semantics are unchanged and the tests pass. Accounts/positions responses gained `syncedItemIds`/`warning`.
   - Findings ledger: F-20260916-05 · BV 5 · TC 3 · RR 5 · size 3.
 
-- [ ] **Share Plaid operations between Express and the hosted Netlify function**
+- [x] **Share Plaid operations between Express and the hosted Netlify function**
   - Priority: P2. Left over from the sync.js split (F-20260916-05, fire#146): `netlify/functions/plaid.mjs` still duplicates the Plaid operations instead of importing a transport-agnostic module.
   - Acceptance Criteria: Express and Netlify share one Plaid operations module with no Express router import; existing route contracts and unit tests stay unchanged.
+  - Done 2026-11-23: `app/lib/plaid-service.js` holds every Plaid operation (no Express or Netlify import); `app/routes/plaid.js` and `netlify/functions/plaid.mjs` are thin adapters. The existing route and function tests pass unchanged.
 
 - [ ] **CoinTracker MCP integration for wallet discovery/investigation** _(blocked on CoinTracker: the test account isn't enrolled in MCP early access)_
   - Priority: P1.
@@ -116,6 +150,9 @@ These items came from the current browser/production pass. **P0** items are corr
   - Shipped: follow-up chains (parent care → funeral → inheritance/house, wedding → child → daycare ends, job loss → new job), 7 new positive events, real-terms escalation linked to the inflation setting, promotions as bumps or 5–6 years of extra savings.
 - [x] **🛡️ Mitigation tips that offset chaos events (e.g. pet insurance)**
   - Shipped: 10 mitigations in Insights → Portfolio Insights that shrink covered hits and charge premiums in the chaos projection, with per-life saves vs. costs.
+- [x] **Chaos Mode mitigation as a personalized life-event decision path (#221)**
+  - Shipped (children #337, #339, #338/#399/#479, #340/#480, #408): the optional 👤 household panel (pets, children, housing; every question skippable, changeable, clearable) saves `state.chaosProfile`, drops ruled-out events from the timeline with an "Excluded by profile" note, hides inapplicable mitigations in Insights and prunes stale picks. Unanswered questions change nothing. Verified end to end in the browser on the demo seed (pets none + children no + rent: 21 events, "Excluded by profile: pet events, child events, homeowner events", pet-insurance and water-rider hidden).
+  - Not built, by design: relationship, employment and caregiving questions from the original proposal; add them as their own children if a mitigation or event depends on them.
 
 ### Narrated brags + money-maker skills — Oct 7, 2026
 
@@ -170,10 +207,13 @@ These items came from the current browser/production pass. **P0** items are corr
 - [ ] **Add provider-contract tests for all price/balance integrations**
   - Priority: P1. A common failure mode is a provider returning HTML/plain text while the browser assumes JSON.
   - Acceptance Criteria: shared fetch helper tests assert content-type/body diagnostics; route tests assert JSON error envelopes; provider adapters never leak raw HTML into user-facing errors.
+  - eBay connector slice: exchangeCodeForTokens, refreshAccessToken, fetchCompletedOrders wrap `res.json()` with `readJson` that throws a 502 on non-JSON replies (#744).
+  - Multichain slice: getJson wraps res.json() in try/catch; unreadable provider replies become a fixed message instead of raw HTML (#743).
 
-- [ ] **Add sync-health state to the Side Hustle Hub**
+- [x] **Add sync-health state to the Side Hustle Hub**
   - Priority: P1. Pair the eBay move with the roadmap's broader connector-health direction: connected/disconnected, last attempt, last success, and actionable failure.
   - Acceptance Criteria: eBay exposes last sync state in the hub; architecture can later extend the same component to Plaid, wallets, and Drive.
+  - Done: `syncHealthText` in `app/lib/ebay-status.js` shows last success and last attempt on the eBay hub card; reusable for Plaid, wallets and Drive.
 
 ---
 
@@ -181,9 +221,9 @@ These items came from the current browser/production pass. **P0** items are corr
 
 - [x] **Nightly "AI user" journeys (pilot for the cross-repo loop)**
   - Done 2026-10-09: 7 journeys, 19 baselines, nightly caller on the shared nitsuah/.github harness. nitsuah/.github#19 is merged, the manual `journeys.yml` run completed successfully, `bot/journeys` exists, and the nightly schedule is running.
-- [ ] **Fix the review-pass findings** (label `bot:review`). Fixing one may change a baseline: regenerate it in Docker in the same PR.
+- [x] **Fix the review-pass findings** (label `bot:review`). Fixing one may change a baseline: regenerate it in Docker in the same PR.
   - Priority: P1: ~~#169 insights equity % counts crypto~~ (fixed in #236), ~~#170 single-stock warning on broad ETFs (wrong advice)~~ (fixed in #230). ~~#178 MCP fire_status_summary disagrees with the dashboard~~ (Done 2026-10-28: both use `FireAggregates.fireStatus`; demo seed metals now carry the mocked payout).
-  - Priority: P2: ~~#166 privacy-modal nav links 404~~ (fixed in #229), ~~#167 allocation legend clipped~~ (fixed in #233), #168 expense label/hint collisions, ~~#171 settings toggles misaligned~~ (fixed in #245), #172 truncated selects, #173 ledger add-row on phones (with "Normalize Side Gig Ledger form controls" above).
+  - Priority: P2: ~~#166 privacy-modal nav links 404~~ (fixed in #229), ~~#167 allocation legend clipped~~ (fixed in #233), ~~#168 expense label/hint collisions~~ (fixed in #427), ~~#171 settings toggles misaligned~~ (fixed in #245), ~~#172 truncated selects~~ (fixed in #477), ~~#173 ledger add-row on phones~~ (fixed in #428).
   - Promo: #174 seed history dropped, #175 `vitalik.eth` in the demo seed. Done 2026-10-09 in the /promo refresh (#176): `capture.js` pre-writes the seed's history, and the demo wallet is now the unregistered `fire-demo-wallet.eth`.
 - [x] **/promo refresh (2026-10-09)**
   - Done: spots.json culled (38 of 95 `"visual": "none"`), 13 docs screenshots from the journeys (`npm run capture:screenshots`, `visual-docs.yml`), published spots re-captured with the fixed seed.
@@ -215,25 +255,27 @@ for shipped capabilities. Its follow-up items are below._
   - Priority: P3 (maintainability) — deferred from PR #111 review (CodeRabbit, `fetch-utils.js` thread).
   - Context: the SPA loads ~40 plain `<script>` files that share one global scope, so any helper is a cross-file global by design. Fixing just `fetchJson` would mean converting every consumer to `import`; doing it properly means moving the frontend to ES modules with a bundler (or native `type="module"`) as one migration.
   - Acceptance Criteria: decision recorded (native modules vs. bundler), helpers exported/imported explicitly, `no-undef` lint enforced for cross-file references, and the Playwright suite still green.
+  - [x] Native-module migration step 2: `ens-lookup.js` imports `fetchJson` directly (#634).
 
 ---
 
 ### PROD Phase 1 — Real-Time Data Connectors ✅ (open items in ROADMAP.md 2027 Q1)
 
-- [ ] Model real eBay fee brackets in `calculateEbayFeesTotal` (`app/lib/side-gig.js`), not just a flat rate + order fee.
+- [x] Model real eBay fee brackets in `calculateEbayFeesTotal` (`app/lib/side-gig.js`), not just a flat rate + order fee.
   - Priority: P1
+  - Done: part 1 (#566) added `EBAY_FEE_RULES` and `calculateEbayFeesByRule` in `app/lib/finance-platforms.js`; part 2 (#569) made `#ebay-category-rate` hold rule ids and `calculateEbayFeesTotal` resolve their tiers (the page loads `finance-platforms.js` as `FireFinancePlatforms`). Acceptance criteria met; the `/ebay/refresh` route test is now added (#745).
   - Context: flagged by CodeRabbit on PR #103 (2026-09-10) — the calculator (pre-existing, not introduced by that PR) applies one percentage across the whole transaction value with the pre-#103-corrected $0.30 order fee. Real eBay fee structure has marginal percentage tiers above each category's sale cap, and several categories' effective rate changes at that cap. The $0.30-vs-$0.40 order-fee threshold was fixed directly (order value ≤$10 vs. >$10); the marginal-bracket-per-category modeling was not — it needs each category's actual cap/tier data (not currently captured anywhere in this codebase) and a real per-category fee-rule schema, not a scalar percentage dropdown.
   - Acceptance Criteria: `ebay-category-rate` stores a fee-rule identifier (not a bare percentage), and `calculateEbayFeesTotal` resolves that rule's tiers/caps rather than multiplying one flat rate across the full transaction value.
-  - Also covers: `/ebay/refresh` remains the one eBay sync route without a route-level (HTTP) test.
 
 ---
 
 ### PROD Phase 2 — Financial Institution Integration ✅ (see ROADMAP.md 2027 Q2)
 
 Plaid transaction sync implementation detail (cursor handling, category
-resolution, partial-failure edge cases) moved to `CHANGELOG.md`. Known gaps:
-`/plaid/create-link-token`, `/plaid/exchange`, `/plaid/positions`, and
-`/plaid/accounts` remain without route-level (HTTP) tests; no automated e2e
+resolution, partial-failure edge cases) moved to `CHANGELOG.md`. Route-level
+coverage for `/plaid/create-link-token`, `/plaid/exchange`, `/plaid/positions`
+and `/plaid/accounts` landed in `tests/unit/plaid-contract.test.mjs`
+(2026-11-23). Known gap: no automated e2e
 test confirms the disabled Fidelity CSV drop-zone is actually inert while
 Plaid sync is active (only the underlying status the gate reads is covered).
 

@@ -10,7 +10,7 @@ repo: darkmoon
 
 > 🧭 [darkmoon](../README.md) · [Features](./FEATURES.md) · [Roadmap](./ROADMAP.md) · **Tasks** · [Changelog](./CHANGELOG.md) · [Metrics](./METRICS.md) <!-- nav -->
 
-Last Updated: 2026-10-01
+Last Updated: 2026-11-24
 
 ## In Progress
 
@@ -18,11 +18,19 @@ _None._
 
 ## Done
 
+- [x] Reticle-aligned shot origin (#578): standard shots begin on the camera ray through the centre reticle; mobile aim assist, probe aim and grenades retain their muzzle origin.
+- [x] Deterministic playable E2E with bot-driven gameplay assertions (#481, 2026-11-24): movement (#496), aim/fire/damage (#497), reticle vs firing ray (#482) and now kill-and-score (`e2e/kill-score.spec.ts`), all through the dev-only probe with frozen bots and outcome assertions; the movement diagonal check compares speeds so it no longer depends on frame rate. Seeded RNG was not needed: the probe places the target and freezes bot AI, so no scenario depends on a random spawn. Still manual (needs a human): real pointer-lock feel on desktop and mobile (#482). Aiming behaviour documented (#573).
+- [x] Nightly live crawl of darkmoon.dev (status, HSTS/nosniff headers, real 404, JSON `/health`, immutable assets, clean landing load) — `.github/workflows/live-crawl.yml` + `tests/live/crawl.spec.ts` (#543, 2026-11-24).
+
 _Shipped work is condensed into `docs/FEATURES.md`
 (gameplay/server capabilities), and `docs/CHANGELOG.md` (change-by-change history) —
 see those files rather than a duplicated narrative here._
 
 ## Todo
+
+- [ ] Showcase media (#587): add a gameplay hero visual to the README linked to darkmoon.dev, re-shoot `solo-practice` on a live match with debug and FPS hidden, refresh `public/og-image.jpg` for the solo-first copy, capture the features in `promo/spots.json` that still have no visual, and render a 12-21 s launch spot (title; one click into a match; Deathmatch combat; grenade arc and blast; CTF grab and Gallery streak; end card "Solo vs bots today", no multiplayer), then reuse it for the `hero` reel. Needs `/promo` and `/brag`.
+
+- [ ] Retire Netlify leftovers after the Netlify site is deleted: remove `netlify.toml`, and the `darkmoon-dev.netlify.app` entries from `render.yaml` `ALLOWED_ORIGINS`. (P3 · Tech Debt) Owner-side: add a Cloudflare zone Single Redirect `www.darkmoon.dev` → `darkmoon.dev` (301, keep path/query). Source: #535.
 
 - [ ] Revisit the eslint 10 bump (issue #446, closed-unmerged PR #445) once `eslint-plugin-jsx-a11y` supports it. (P3 · Tech Debt · Confidence: High) Blocked externally: as of the 2026-09-24 PMO audit, `npm view eslint-plugin-jsx-a11y peerDependencies` still caps `eslint` at `^9`. Acceptance Criteria: when a jsx-a11y release allows eslint 10, remove the `eslint` semver-major `ignore` rule from `.github/dependabot.yml`, bump both, `npm run lint` passes in Docker, and #446 is closed. Canonical tracker: nitsuah/vigil#212.
 
@@ -56,6 +64,7 @@ see those files rather than a duplicated narrative here._
 - [ ] Ship the first validated multiplayer-capable experience now that the readiness gate and server-side tag parity are both done — remaining work is a shipped client experience driving the existing socket events. See `docs/ROADMAP.md` 2027 Q1.
   - Priority: P1
   - Type: Feature
+  - Checked 2026-11-24 (PMO sweep): not done. Merged PRs cover the server gate (#418), tag parity (#448) and wallet sign-in (#478/#479), but there is no hosted socket server (`VITE_SOCKET_SERVER_URL` unset, see the `WALLET_AUTH_SECRET` item below) and `docs/FEATURES.md` still lists Multiplayer Tag as `[planned]`.
 
 - [ ] **Set `WALLET_AUTH_SECRET` on the hosted multiplayer socket server** — wallet sign-in tokens are signed with this secret, and without it sessions reset on every server restart.
   - Priority: P2

@@ -10,7 +10,7 @@ repo: stash
 
 > 🧭 [stash](../README.md) · [Features](./FEATURES.md) · [Roadmap](./ROADMAP.md) · **Tasks** · [Changelog](./CHANGELOG.md) · [Metrics](./METRICS.md) <!-- nav -->
 
-Last Updated: 2026-10-30
+Last Updated: 2026-11-28
 
 ## In Progress
 
@@ -44,15 +44,23 @@ Plan: move every routine that is mostly data gathering to GitHub Actions or a ze
 
 - [x] `week-obn-import` to a weekly stash workflow (`.github/workflows/obn-health.yml`, `agent/scripts/obn_health.py`); it keeps one open issue while red instead of a report PR each week.
   - Priority: P1 · Owner: stash · Done 2026-10-29; first dispatch ran green and the cloud routine is disabled (2026-10-30).
+  - 2026-11-24 (#402): monthly reports are aged from month end, which clears a false RED for `usage-report`/`rsi-report`. Still RED and needing the owner: no daily note since 2026-11-04, and no `pmo-audit` since 2026-10-01 (decide to restart the routine or drop it from `CADENCE`).
 - [x] Slim `agent/prompts/DAILY.md` (32 KB to about 16 KB re-sent every turn): history trimmed, repo-sync prose points at the wrapper and `sync-repos.ps1`, step 2 gated on changed or stale mirrors, model tiers stated, failed-run lookup and Showcase publish made weekly.
   - Priority: P1 · Owner: stash · Done 2026-10-30.
-- [ ] Pre-extract the Saturday week-review Coverage and Wins by script (a `week-review` mode that lists the Mon-Fri notes present and their `## Repo Activity` lines), so the review reads script output instead of five notes. `suggest-links.py` and the other scripts don't do this today, so DAILY step 4 still reads the notes' `## Repo Activity`/`## Tasks`.
+- [x] Pre-extract the Saturday week-review Coverage and Wins by script (a `week-review` mode that lists the Mon-Fri notes present and their `## Repo Activity` lines), so the review reads script output instead of five notes. `suggest-links.py` and the other scripts don't do this today, so DAILY step 4 still reads the notes' `## Repo Activity`/`## Tasks`.
   - Priority: P2 · Owner: stash (script) + routine (DAILY.md)
-- [ ] `week-vuln`, `week-eng-loc`, `week-eng-mini`: reusable `repo-health` workflow shipped in nitsuah/.github (#123) and piloting in stash (#363). Caller PRs are open in the 16 other tracked repos; remaining: merge them, confirm one run each, then disable the three cloud routines.
+  - Script done: `agent/scripts/week_review.py` (#452); DAILY step 4 now calls it.
+- [x] `week-vuln`, `week-eng-loc`, `week-eng-mini`: reusable `repo-health` workflow shipped in nitsuah/.github (#123) and piloting in stash (#363).
+  - Done 2026-11-24 (verified): the shared workflow is merged (nitsuah/.github#123 and follow-ups), the `Repo health` caller is on main in 15 repos (stash plus 14 others), each ran green on schedule 2026-11-19, and the cloud routines are disabled (2026-10-30). The two repos without a caller are tracked in the next item.
   - Done 2026-10-30: TIRE, SOTU, USAGE, RSI, CATCHUP and PMO specs point at `bot:repo-health` issues and the `obn-health`/`repo-health` Actions instead of the retired cloud reports.
   - Priority: P1 · Owner: routine
+- [x] `repo-health` coverage for `deployer` (private) and `nitsuah-io` (outside the nitsuah org): neither has a `Repo health` caller, so TIRE and SOTU see no advisories or LOC for them. Add the caller there, or record why equivalent coverage exists.
+  - Priority: P2 · Owner: routine
+  - Done 2026-11-28 (verified): both Nitsuah-Labs repos have `.github/workflows/repo-health.yml`, and each ran green on schedule 2026-11-26.
 - [ ] Local model-driven routines on 9router: `agent/scripts/routine-run.mjs` (lock, zero-model `--pre` skip gate, 9router probe, `claude -p` through the imps kit runner) and zero-model `agent/scripts/local-audit.mjs` shipped with tests; see [ROUTINE-RUN](https://github.com/nitsuah/stash/blob/main/agent/prompts/ROUTINE-RUN.md). Open: register Task Scheduler jobs per routine and point each at a `--pre` gate.
   - Priority: P2 · Owner: routine
+  - Checked 2026-11-24: scripts and tests are on main (#367), but no Task Scheduler job is registered, so this stays open (owner's machine).
+  - Checked 2026-11-28: the owner's machine has `routine-daily-run`, `routine-sotu`, `routine-tire`, `routine-pmo` and `routine-fin-checkin` registered. `daily-run` push failed 2026-11-21 to 11-27, and `sotu` on 11-23: the imps kit's push lock leaked into the main checkout (fix: nitsuah/.github#443).
 - [x] `daily-repo-sync` as code: `agent/scripts/daily-run.mjs` does DAILY's deterministic steps (guard, merge gate, repo sync, logs, note skeleton, indexes, PR) and calls the model only through `routine-run.mjs` with `agent/prompts/DAILY-MODEL.md` when `skip_model` is false. Tests in CI. Open: register the Task Scheduler job (command in [ROUTINE-RUN](https://github.com/nitsuah/stash/blob/main/agent/prompts/ROUTINE-RUN.md)), run it once with `--apply`, then disable the Claude-plan task; Monday cloud-run lookup and Showcase publish stay manual (`NOT AUTOMATED`).
   - Priority: P1 · Owner: stash · Done 2026-10-30.
 - [ ] `daily-brief`: move the PR search and vigil open-work call to a cron job; keep Calendar and Gmail triage in the routine and drop the daily report PR.
@@ -79,13 +87,17 @@ Contract: [nitsuah/.github journeys/STANDARD.md](https://github.com/nitsuah/.git
 - [ ] vigil: journeys on top of the existing visual-docs mocks; fold `e2e.yml` failures into the reporter.
   - Priority: P2
   - Progress 2026-10-09: review pass filed vigil#275–#279 and #281; 6 journeys, 12 baselines, soak 54/54 in nitsuah/vigil#282. Remaining: merge it (after nitsuah/.github#21 if you want the updated rules first), one `workflow_dispatch` run, then fold `e2e.yml` failures into the reporter.
+  - Checked 2026-11-28: nitsuah/vigil#282 merged 2026-10-09 and the 2026-11-28 nightly passed. Remaining: `e2e.yml` still uploads only a Playwright report.
 - [x] ats-fill and nitsuah-io: replace their artifact-only `playwright-nightly.yml` with the journeys caller.
   - Priority: P2
   - Check first that Nitsuah-Labs GitHub Actions may call `nitsuah/.github`'s reusable workflow.
   - Done 2026-10-15: both run `.github/workflows/journeys.yml` (ats-fill#143, nitsuah-io#570); neither has `playwright-nightly.yml` any more.
-- [ ] skyview, then vhs, darkmoon, games once each has `promo/spots.json`.
+- [x] stash itself: the Pages site (`pages/`, the only UI in this repo) gets the journeys caller and two journeys (tour and link/asset check, phone-width overflow), `tests/journeys/`, soaked 5/5.
+  - Done 2026-11-24.
+- [x] skyview, then vhs, darkmoon, games once each has `promo/spots.json`.
   - Progress 2026-10-16: skyview (skyview#191) and vhs (vhs#80) run the journeys caller; darkmoon and games are left.
   - Priority: P3
+  - Done 2026-11-28 (verified): darkmoon and games run the journeys caller too; both nightly runs passed on 2026-11-28.
 - [ ] First monthly metrics row (RSI, 2026-11-02): flaky rate, reopen rate, time-to-fix, coverage.
   - Priority: P2
 
@@ -138,17 +150,17 @@ Contract: [nitsuah/.github journeys/STANDARD.md](https://github.com/nitsuah/.git
   - Acceptance: Ruff, PSScriptAnalyzer, shellcheck locally
   - Source: unsourced, added by PR #160 (2026-09-29) without a request. Confirm or drop.
 
-- [ ] Add dependabot/renovate
+- [x] Add dependabot/renovate
   - Priority: P3
   - Type: CI
   - Acceptance: Auto-update GitHub Actions, Python deps
-  - Source: unsourced, added by PR #160 (2026-09-29) without a request. Confirm or drop.
+  - Done 2026-11-24: `.github/dependabot.yml` covers GitHub Actions weekly, the Express backend and the seven product actors (npm), grouped minor/patch updates; the repo has no pip manifest with dependencies.
 
-- [ ] Add CodeQL / SAST scanning
+- [x] Add CodeQL / SAST scanning
   - Priority: P3
   - Type: CI
   - Acceptance: GitHub Advanced Security or OSS equivalent
-  - Source: unsourced, added by PR #160 (2026-09-29) without a request. Confirm or drop.
+  - Done 2026-11-24: GitHub code scanning default setup is enabled on the repo (verified via the code-scanning API), and gitleaks runs in the pre-commit hook and CI.
 
 - [ ] Add changelog automation
   - Priority: P3
@@ -244,6 +256,7 @@ Done 2026-09-25 (stash #139-#144): flat INDEX files retired for generated hub li
   - Type: Vault
 
 - [ ] Richer properties: add `status` (active/archived/superseded) where it is cheap to derive (e.g. `docs/archive/` → archived), and a Bases view that hides archived docs.
+  - Done: archived status from docs/archive/ (#479). Remaining: the Bases view that hides archived docs (needs a look in Obsidian).
   - Priority: P3
   - Type: Vault
 
@@ -288,7 +301,7 @@ Done 2026-09-25 (stash #139-#144): flat INDEX files retired for generated hub li
   - Type: Privacy / human decision
   - Acceptance: names replaced with roles (or kept with a note that the people agreed), city kept or reduced to state/country.
 
-- [ ] Drop the stale "agent/reports/ is gitignored" line from the week-eng-mini and week-eng-loc cloud prompts (reports have been tracked since 2026-09-24), then refresh `agent/routines/routine-cloud-week-eng-*.md`.
+- [x] Drop the stale "agent/reports/ is gitignored" line from the week-eng-mini and week-eng-loc cloud prompts (reports have been tracked since 2026-09-24), then refresh `agent/routines/routine-cloud-week-eng-*.md`. Obsolete: the week-eng routines were retired 2026-10-30 and archived under `agent/routines/archive/`; nothing live to refresh (#454).
   - Priority: P3
   - Type: Routine
 
@@ -297,8 +310,9 @@ Done 2026-09-25 (stash #139-#144): flat INDEX files retired for generated hub li
 Each item names its owner. **vigil**: app feature, tracked in nitsuah/vigil. **routine**: prompt change in `agent/prompts/` or a cloud routine. **stash**: scripts or vault. Items already listed above are referenced, not repeated.
 
 **Semantic layer (7.5 → 9)**
-- [ ] Embedding freshness: `suggest-links.py` reports notes missing a Smart Connections embedding, or embedded before their last edit, so suggestions aren't built on stale vectors.
+- [x] Embedding freshness: `suggest-links.py` reports notes missing a Smart Connections embedding, or embedded before their last edit, so suggestions aren't built on stale vectors.
   - Priority: P3 · Owner: stash
+  - Done: missing embeddings (#480) and notes edited after their last embedding (#500) are reported.
 - [x] Close the loop on suggestions: the PMO audit reads the latest `reports/link-suggestions-*.md`, adds the links that reflect a real dependency (in the note body), and records accepted/ignored counts in its report. See also "Review the first weekly link-suggestions" and "Tune topic hubs" above.
   - Priority: P3 · Owner: routine (PMO.md) · Done 2026-09-26: PMO step 7 adds the real-dependency links and records accepted/ignored counts.
 

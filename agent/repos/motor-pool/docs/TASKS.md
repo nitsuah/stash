@@ -10,7 +10,7 @@ repo: motor-pool
 
 > 🧭 [motor-pool](../README.md) · [Features](./FEATURES.md) · [Roadmap](./ROADMAP.md) · **Tasks** · [Changelog](./CHANGELOG.md) · [Metrics](./METRICS.md) <!-- nav -->
 
-Last Updated: 2026-10-28
+Last Updated: 2026-11-23
 
 ## Todo
 
@@ -27,8 +27,9 @@ Last Updated: 2026-10-28
 
 **Imps (build plan: [IMPS-PLAN.md](./IMPS-PLAN.md)).** Each PR updates this list.
 
-- [ ] **Principals & API tokens**: `principals`/`api_tokens` tables, bootstrap superadmin, `requireAuth` on exec/worktree/admin/imps routes, per-principal WebSocket event filtering.
+- [x] **Principals & API tokens**: `principals`/`api_tokens` tables, bootstrap superadmin, `requireAuth` on exec/worktree/admin/imps routes, per-principal WebSocket event filtering.
   - Acceptance Criteria: unauthenticated `/api/workspace/exec` returns 401; a dispatcher cannot see another principal's job events over WS.
+  - Done 2026-11-23: `dashboard/modules/principals.js`, `principal-auth.js`, `visibility.js`, `routes/admin.js`, CLI `dashboard/scripts/mp-auth.mjs`; tests `principals-service.js`, `principals-api.js`, `principals-pg.js`. See CHANGELOG.
 - [ ] **Durable job queue**: `jobs`/`job_events` in Postgres, claim/lease/heartbeat/reaper/cancel/hold with fencing, `/api/imps` CRUD.
   - Acceptance Criteria: Postgres-backed tests for claim exclusivity, lease-expiry requeue, attempts cap, cancel and stale-complete fencing.
 - [ ] **Imp runner**: `imp-runner` service + `imp-docker` DinD sidecar, repo mirrors/worktrees, `claude -p` via 9router, stream → events, time/cost limits, pre-push gate (deny paths, diff cap, gitleaks), runner-side push and PR via GitHub App.
@@ -42,7 +43,7 @@ and `ROADMAP.md` 2027 Q1 for the condensed record._
 
 ### P2 - Medium
 
-- [ ] **Measure dashboard startup and assess UI bundle splitting** — the three-sample local Ollama comparison for Developer, Research, and Website is recorded in `docs/METRICS.md`; it reduced visible first-token latency by 45.6–62.6%. The production build reports one 934.07 KB minified JS chunk (249.11 KB gzipped) and warns above its 500 KB chunk threshold. Collect a browser startup baseline before splitting heavy panels ([#116](https://github.com/nitsuah/motor-pool/issues/116)).
+- [ ] **Measure dashboard startup and assess UI bundle splitting** — Partial 2026-11-18: three.js now lazy-loads as a separate chunk; the browser startup baseline is still not collected. The three-sample local Ollama comparison for Developer, Research, and Website is recorded in `docs/METRICS.md`; it reduced visible first-token latency by 45.6–62.6%. The production build reports one 934.07 KB minified JS chunk (249.11 KB gzipped) and warns above its 500 KB chunk threshold. Collect a browser startup baseline before splitting heavy panels ([#116](https://github.com/nitsuah/motor-pool/issues/116)).
 - [ ] **Dashboard decomposition follow-up** — scope a staged refactor of `dashboard/src/App.jsx`, `dashboard/src/LiminalDashboard.jsx`, and `dashboard/server.js`; keep behavior-preserving extractions separate from feature work and define tests before implementation.
   - Context: the 2026-10-08 TIRE LOC report flagged these high-LOC files for deeper review. This TIRE-kick records the finding; it does not attempt a broad architectural rewrite.
 

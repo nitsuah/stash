@@ -4,6 +4,7 @@ title: "motor-pool · README"
 source: https://github.com/nitsuah/motor-pool/blob/master/docs/archive/README.md
 kind: repo-doc
 repo: motor-pool
+status: archived
 ---
 
 # Historical documentation

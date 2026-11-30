@@ -4,6 +4,7 @@ title: "bb-mcp · blackboard-mcp-full-plan"
 source: https://github.com/nitsuah/bb-mcp/blob/main/docs/archive/blackboard-mcp-full-plan.md
 kind: repo-doc
 repo: bb-mcp
+status: archived
 ---
 
 # Project: blackboard-learn-mcp + agent-board Edtech Integration

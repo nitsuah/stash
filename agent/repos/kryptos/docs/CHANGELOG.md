@@ -18,7 +18,42 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Added `promo/spots.json`: one id per FEATURES.md entry, with the seven user-visible ones left to capture and the rest marked `"visual": "none"` (#360).
+
 ### Added
+
+- Candidate gate: pure length, crib and reproduction checks for K4 hypotheses (#346).
+- Added `kryptos.k4.rescore_candidates` to re-score pre-2026-09-28 candidates with real n-gram tables (#347).
+
+- Added direct edge-case tests for K4 segmentation helpers (#337).
+
+- Added a typed frontend client for `POST /api/k4/hypothesis` (#338).
+- Added rate-limited `POST /api/k4/hypothesis` for keyed Vigenère and Beaufort checks against K4 (#334).
+
+- Added a pure K4 hypothesis checker for keyed Vigenère and Beaufort decryption with positional crib verdicts (#333).
+
+- Dashboard browser journeys (#328): `frontend/e2e/journeys.spec.ts` + `frontend/playwright.config.ts` (`npm run test:e2e`) cover the K4 grid (97 cell buttons, 24 labelled known-plaintext cells), module deep links (`#k4 #ledger #attacks #lab #system`, legacy aliases) and the next arrow, and the API-down state, with all `/api` calls stubbed through `page.route()`. A new `frontend-e2e` job in `ci-fast.yml` runs them in the Playwright 1.65.1 image.
+- Cold-start banner: shows "Waking the server… (free instance cold start)" with `role="status"` when the first `/api/status` request exceeds 3000 ms; clears on first success; keeps existing offline UI on failure.
+
+### Security
+
+- Mutating and compute-heavy API routes (attack runs, RAG reindex, ad-hoc decrypt, all vault routes) now require `KRYPTOS_API_TOKEN` (`Authorization: Bearer` or `X-Kryptos-Token`; this includes attack job output), are rate limited with separate buckets for anonymous callers (`KRYPTOS_RATE_LIMIT_PER_MIN`, default 60), failed token checks (`KRYPTOS_FAILED_AUTH_LIMIT_PER_MIN`, default 10) and valid callers (`KRYPTOS_AUTH_RATE_LIMIT_PER_MIN`, default 300); `KRYPTOS_TRUST_PROXY=1` reads the client from the right-most `X-Forwarded-For` entry and attack jobs are capped (`KRYPTOS_MAX_ATTACK_JOBS`, default 3). With no token the routes are closed; `KRYPTOS_API_AUTH=off` opts out for loopback requests outside production only. The dashboard reads the token from `localStorage["kryptos.apiToken"]`.
+- `kryptos serve` now binds `127.0.0.1` by default and refuses a non-loopback `--host` unless `KRYPTOS_API_TOKEN` is set. The container image binds `0.0.0.0` internally and the compose file publishes the port on `127.0.0.1` only.
+- The vault keeps its keyed-alphabet Vigenère cipher (it is a puzzle feature, not a secrets manager) but now stores a salted scrypt verifier instead of a bare plaintext hash (older rows upgrade on their next successful unseal), locks a payload after 5 wrong keys, and caps plaintext and key length. Run `kryptos db-init` (or let the boot-time migration run) to add the `failed_attempts` column.
+- The vault keeps its keyed-alphabet Vigenère cipher (it is a puzzle feature, not a secrets manager) but now stores a salted scrypt verifier instead of a bare plaintext hash (older rows upgrade on their next successful unseal), locks a payload after 5 wrong keys (it unlocks by itself after `KRYPTOS_VAULT_LOCK_HOURS`, default 1; malformed keys are rejected without counting an attempt), and caps plaintext and key length. Run `kryptos db-init` (or let the boot-time migration run) to add the `failed_attempts` and `last_failed_at` columns; the boot-time migration now logs a warning when skipped and an error when it fails.
+- The public `/api/stream/logs` tail now serves anonymous visitors a redacted one-line view (no tracebacks, exception text reduced to its class name, credentials masked). `KRYPTOS_LOG_TOKEN` unlocks the full view; `KRYPTOS_LOG_STREAM_PUBLIC=off` refuses anonymous access. Unhandled API errors return a generic 500 body, and attack-job and decrypt errors no longer echo raw exception text (#309).
+- Vault tokens are no longer written to logs (a short hash reference is logged instead). The log stream now requires `KRYPTOS_LOG_TOKEN` by default (`KRYPTOS_LOG_STREAM_PUBLIC=redacted` opts in to the anonymous view, which also masks bare UUIDs and never includes vault records), and open streams are capped (`KRYPTOS_MAX_LOG_STREAMS`, default 5).
+- The `/api/stream/logs` tail gained a redacted one-line view (no tracebacks, exception text reduced to its class name, credentials masked) alongside the full view that `KRYPTOS_LOG_TOKEN` unlocks. Superseded: anonymous access is now refused by default and the redacted view is opt-in (see above). Unhandled API errors return a generic 500 body, and attack-job and decrypt errors no longer echo raw exception text (#309).
+
+### Fixed
+
+- K4 matrix letters are announced as buttons again: each one is a button inside a list item instead of a button overriding its own role.
+- The frontend ships a favicon, a canonical link, and real `robots.txt` / `sitemap.xml` files instead of returning the SPA shell for them (#311).
+- The API now applies the idempotent `db_schema.py` DDL at boot when `DATABASE_URL` is set (`KRYPTOS_DB_AUTO_MIGRATE=0` opts out), so new tables such as `k4_constraint_runs`, `k4_attack_jobs` and `vault_payloads` reach production without a manual `kryptos db-init` (#309).
+
+### Added
+
+- **Cloudflare Pages edge config** — `frontend/public/_headers` adds HSTS and `X-Content-Type-Options` everywhere and serves hashed `/assets/*` as `public, max-age=31536000, immutable`; `frontend/public/404.html` makes unknown paths a real 404 instead of the SPA shell; `frontend/functions/api/[[path]].js` answers same-origin `/api/*` with a JSON 404 naming the missing `VITE_API_BASE_URL` instead of `index.html`. Config checks in `tests/smoke/test_pages_config.py` (#309, #314).
 
 - Added an attributed, provisional 2017 top/bottom Weltzeituhr face transcription with ordered-label helpers and tests. Unknown faces remain unknown, confirmed blanks remain blank, and documentation explicitly separates the 2017 snapshot from the unresolved 1990 state. See `docs/analysis/K4_WORLD_CLOCK_FACE_TRANSCRIPTION.md`.
 - Removed the duplicate first-letter lookup transform from the Open5 stream defaults so the same candidate stream is not counted twice.
@@ -29,6 +64,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Dependencies: dashboard frontend moved to React 19.3 / react-dom 19.3 (with `@types/react*` 19), TypeScript 7.0, Vite 8.3.8 and `@vitejs/plugin-react` 6.3 (`npm run build` and `tsc --noEmit` clean); Python requirements picked up filelock 4.2.9, `openai>=3.46.0` and `anthropic>=2.6.0` (#296, #297, #298). `pip-audit` and `npm audit` report no known vulnerabilities.
+- Dependencies (2026-11-18): Python requirements now `anthropic>=2.8.0`, `openai>=3.50.0`, `transformers>=5.22.2`, `sentence-transformers>=6.3.0`, `fastapi>=0.162.5`, filelock 4.2.10, and build-system `setuptools>=84.2.1` (#300–#306).
+- Dependencies: `config/requirements.txt` floors the transitive `certifi` at >=2026.10.18 (PYSEC-2026-4320), and the repo-health workflow uses the shared kit at `a0df883`, whose own lockfile no longer carries the stale `msgpack` advisory (#294).
 - Removed the unused `SECRET_KEY`, `JWT_SECRET_KEY`, `SECURITY_PASSWORD_SALT` and `API_KEY_EXAMPLE` entries from `.env.example`; nothing in the repo reads them (the project has no auth code).
 - Agent instructions (`.github/copilot-instructions.md`) now require closing tracked work in the same PR: update `docs/TASKS.md`, `docs/ROADMAP.md` and this changelog before the last push, and confirm `git diff origin/main...HEAD --stat` includes them before merge; extended `.github/pull_request_template.md` with a "Closes TASKS item(s)" checklist.
 - `docs/analysis/K4_KEYSTREAM_ANALYSIS.md` section 9 heading changed from "all resolved" to "all investigated" (#235). The intro now says Q8 is still open for masking that inserts or drops letters inside words, and Q9 is only partly covered (three-layer composites sampled, not exhaustive; two non-periodic layers together still open). Null results and tested scope are unchanged.

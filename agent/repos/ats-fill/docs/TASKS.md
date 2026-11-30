@@ -17,6 +17,9 @@ _None._
 
 ## Todo
 
+- [ ] Refresh showcase media (#312): re-render the feature tour from the updated `video/storyboard.mjs` (its audio and captions still say ats-fill never submits), recreate a launch-video source, recapture the site stills (including `site/assets/dashboard.webp`), and add visuals for the AI writing tools.
+- [ ] Owner: the in-extension terms text says ats-fill never submits for you; update the consent wording to mention the opt-in Full auto submit setting.
+
 - [x] Fix the home masthead at phone width (journeys review, #142). Done 2026-10-15: standalone masthead stacks under 640px.
   - Priority: P2
   - Problem: at 390px the standalone home masthead (`popup/popup.css:894-902`) keeps its two-column grid, so the intro text is squeezed to one word per line and the stats bar overlaps it.
@@ -47,23 +50,25 @@ _None._
   - Acceptance Criteria: a decision recorded here (or in `docs/release/chrome-web-store.md`); the release workflow publishes at most one pending review at a time, or only on the chosen schedule; a dispatch from `main` ships a release end to end without a review collision.
   - Found in the 2026-10-14 cross-repo auth audit.
 
-- [ ] Show the detected ATS when the application form is embedded in an iframe. _(fix shipped; e2e fixture still missing)_
+- [x] Show the detected ATS when the application form is embedded in an iframe.
   - Priority: P3
   - Type: Bug · Confidence: High
   - Problem: on company career pages that embed a Greenhouse form (e.g. databricks.com with `job-boards.greenhouse.io/embed/job_app`), Fill works in the iframe but the popup's readiness card says "DETECTED ATS: No job page", because `DETECT_ATS` is answered from the top frame.
   - Same root cause in the tracker: filling the embedded form logged split rows ("Databricks — (no title)" from the iframe and "— Delivery Solutions Architect - Digital Native Business" from the parent page) instead of one entry, so the inbox sync could not tell which Databricks job a confirmation belongs to.
   - Acceptance Criteria: the readiness card names the ATS from the frame that owns the form; an e2e fixture with an embedded Greenhouse iframe covers it, and filling it logs exactly one tracker entry with both company and title.
   - Done 2026-10-16: the host page defers `DETECT_ATS`, `GET_JOB_INFO` and `FILL_FORM` to an embedded ATS form iframe; the embed reads its title from its Remix data and the company from `for`, and records the parent job page as the tracker URL, so a fill logs one entry. Covered by jsdom tests only.
-  - Remaining: the e2e fixture with an embedded Greenhouse iframe from the acceptance criteria. Close this when it passes.
+  - Done 2026-11-24: `tests/e2e/embedded-ats.spec.mjs` covers a cross-origin (Greenhouse-hosted) and a same-origin iframe: the readiness card names Greenhouse, Fill fills the iframe fields, and the tracker gets exactly one entry with company and title (#268).
   - Found 2026-10-16 while battle-testing fill on live forms.
 
-- [ ] Add an opt-in "Full auto" fill mode (attach, fill, then submit) behind its own toggle.
+- [x] Add an opt-in "Full auto" fill mode (attach, fill, then submit) behind its own toggle.
   - Priority: P2
   - Type: Feature · Confidence: Medium
   - Problem: Fill now attaches the saved resume and answers Ashby Yes/No questions, but the user still has to review and press Submit on every application. The owner wants a separate, clearly labelled toggle, off by default, that submits once nothing needs review.
   - Approach: build on the fill report. Submit only when `unresolved` is empty, the resume is attached, the page's required fields are all set, and no legal/attestation or demographic question was answered by ats-fill; otherwise stop and show what needs review. Log every auto-submit to the tracker with the filled answers so it can be audited.
   - Also: keep more than one resume version (today one saved PDF is attached) and pick the version per application.
   - Acceptance Criteria: toggle in Settings, off by default, with a plain warning; journeys cover a form that auto-submits and one that stops for review; the store listing and CHROMEWEBSTORE.md stop saying ats-fill never submits only once this ships.
+  - Done 2026-11-23: Settings → "Full auto submit" (off by default, plain warning). After a normal Fill it submits only when the host is a known ATS, no CAPTCHA is present, nothing is unresolved or required-empty, the form validates, the resume is attached, no legal/demographic question was answered by ats-fill and exactly one Submit button exists; then a 5 s banner with Cancel (any keystroke or click also cancels) and a re-check before the click. Each auto-submit marks the tracker entry submitted with an `auto_submit` audit record. No new permissions or network calls. Covered by unit tests and a Playwright e2e on a fixture form (journeys not added). Done 2026-11-24: the Settings journey baselines were refreshed for the new card (#243).
+  - Remaining: keeping several resume versions and picking one per application (split out of this item); LinkedIn Easy Apply stays excluded.
   - Found 2026-10-16 while battle-testing fill on live Ashby forms (Supabase, Deepgram).
 
 _Other planned work is in `docs/ROADMAP.md` 2027 Q1: OAuth/sign-in for personalized job search (blocked on

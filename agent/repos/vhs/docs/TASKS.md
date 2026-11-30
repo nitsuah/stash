@@ -10,15 +10,21 @@ repo: vhs
 
 > 🧭 [vhs](../README.md) · [Features](./FEATURES.md) · [Roadmap](./ROADMAP.md) · **Tasks** · [Changelog](./CHANGELOG.md) · [Metrics](./METRICS.md) <!-- nav -->
 
-Last Updated: 2026-10-14
+Last Updated: 2026-11-26
 
 ## In Progress
 
-- _None yet._
+- [x] **Fill proposals: separate provider and AI candidates, correct source/confidence** ([#231](https://github.com/nitsuah/vhs/issues/231)) — provider fields (`title`, `year`, `label`, `imdb_id`) from OMDb/TMDb as `verified`, AI fields (`format`, `value_low`, `value_high`) from Ollama as `low`. Provider `year` takes precedence over AI `year`. Fixes source misattribution that allowed low-confidence AI values to be bulk-accepted.
 
 ## Todo
 
-- [ ] **Confirmed review tapes don't appear in the Collection until it re-renders** ([#79](https://github.com/nitsuah/vhs/issues/79)) — ~~`setActiveTab()` never calls `renderInv()`~~ (fixed in #91); still to do: restore the 19-card check in `tests/journeys/review.spec.js`
+- [x] **Metadata Fill: find missing cover/spine art from the Fill review** ([#85](https://github.com/nitsuah/vhs/issues/85)) — Fill cards list tapes missing cover/spine art and search licensed Commons candidates on demand; link-only, local photos preserved (`tests_playwright/fill-review.spec.js`)
+  - Priority: P2
+  - Type: Feature
+- [ ] **Retire Netlify leftovers** — delete `netlify.toml` and `netlify/` once the Netlify site is cancelled, and drop the `netlify/functions/server.js` entry from `docs/FEATURES.md` (README already rewritten in #199). Source: #197.
+  - Priority: P3
+  - Type: Owner + code
+- [x] **Confirmed review tapes don't appear in the Collection until it re-renders** ([#79](https://github.com/nitsuah/vhs/issues/79)) — ~~`setActiveTab()` never calls `renderInv()`~~ (fixed in #91); the 19-card check is back in `tests/journeys/review.spec.js`
   - Priority: P1
   - Type: Bug
 - [x] **Tape count, value total and clickable stats chips are gone** ([#77](https://github.com/nitsuah/vhs/issues/77)) — `updateCount()` writes to a missing `#count` since #36; `quickFilter` was dropped
@@ -30,7 +36,7 @@ Last Updated: 2026-10-14
 - [ ] **Review `scripts/audit-metadata.js` dry-run output against the real collection before any `--apply`** — PR #55 added the tool (dry-run by default, OMDb comparison, high-confidence-only corrections) but its own test plan left this unchecked: `--apply` was only ever dry-run against local test data because no `OMDB_API_KEY` was configured. Acceptance: a dry run over the ~500-title collection is reviewed by a human, then `--apply` is run (or specific corrections rejected with reasons).
   - Priority: P2
   - Type: Tech debt
-- [ ] **Finish PR #55's remaining priorities** — P6 (mobile Easter eggs) and P7 (polish) were marked in progress on that branch when it merged; confirm what shipped and either close them out or re-scope.
+- [x] **Finish PR #55's remaining priorities** — closed 2026-11-28: the P6 Easter eggs are on main (genre CSS eggs and title-triggered eggs in `public/js/modules/title-eggs.js`, with a touch equivalent of hover in `public/js/modules/selection.js`). P7 (polish) had no defined scope; file specific items if any come up.
   - Priority: P3 (triage)
   - Type: Tech debt
 
@@ -51,7 +57,7 @@ Last Updated: 2026-10-14
 
 ### Tech Debt / Cleanup
 
-- [ ] **Delete orphaned `src/modules/routes/jobs.js` and `routes/lookup.js`** — confirmed unused: `server.js` implements `/api/jobs*` and `/api/lookup*` inline and never `require()`s either file (verified 2026-09-02: zero references anywhere in `src/` or `tests/`). Currently excluded from `jest.config.js` `collectCoverageFrom` with a comment rather than deleted, to keep the 2026-09 cleanup PR reviewable. Delete both files in a follow-up, or wire `server.js` to use them instead of the inline duplicates (bigger refactor, same net effect).
+- [x] **Delete orphaned `src/modules/routes/jobs.js` and `routes/lookup.js`** (done: both files are gone) — confirmed unused: `server.js` implements `/api/jobs*` and `/api/lookup*` inline and never `require()`s either file (verified 2026-09-02: zero references anywhere in `src/` or `tests/`). Currently excluded from `jest.config.js` `collectCoverageFrom` with a comment rather than deleted, to keep the 2026-09 cleanup PR reviewable. Delete both files in a follow-up, or wire `server.js` to use them instead of the inline duplicates (bigger refactor, same net effect).
   - Priority: P3
   - Type: Tech debt
 

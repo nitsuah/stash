@@ -11,8 +11,19 @@ repo: fire
 > 🧭 [fire](../README.md) · [Features](./FEATURES.md) · [Roadmap](./ROADMAP.md) · [Tasks](./TASKS.md) · [Changelog](./CHANGELOG.md) · [Metrics](./METRICS.md) <!-- nav -->
 
 **Effective Date:** September 2026  
-**Application:** fire (`lifefire.netlify.app` / self-hosted)  
+**Application:** fire (`fire.nitsuah.io` / self-hosted)  
 **Repository:** [github.com/nitsuah/fire](https://github.com/nitsuah/fire)
+
+---
+
+## Summary
+
+Sentences taken word for word from the full policy below, which is what applies.
+
+- No financial data you enter is transmitted to any remote server operated by this application unless you opt into a listed integration.
+- Clearing your browser data, switching browsers, or using a private/incognito session **will erase your data**. Use the Export JSON Backup feature regularly.
+- When you invoke an AI assistant with the MCP server enabled, the tool responses (your financial data) are sent to the AI provider's API.
+- This application operates no server-side account or database of its own, so there is no account to close or app-held data to request deletion of.
 
 ---
 
@@ -24,17 +35,17 @@ fire is a **local-first, privacy-by-design** personal finance tool. It is not a 
 
 ## 2. Data Storage
 
-### 2a. Browser-Only Mode (lifefire.netlify.app)
+### 2a. Browser-Only Mode (fire.nitsuah.io)
 
 When you use the hosted Netlify deployment:
 
 - **Your data lives in your browser's `localStorage`**, keyed to `fire_tracker_state`. The only copies that can exist elsewhere are ones you create by opting into an integration below (Google Drive backup, eBay order sync, CoinTracker wallet sync, Plaid account sync, Etsy order sync).
 - Data does not leave your device through this application unless you opt into an integration described below. Without an opt-in, it is not sent to Netlify servers, cloud databases, or any third party by this app.
 - Clearing your browser data, switching browsers, or using a private/incognito session **will erase your data**. Use the Export JSON Backup feature regularly.
-- **Optional Google Drive backup.** If you connect Google Drive, the backup flow runs through this site's Netlify Function (`/api/backup/drive/*`). Your state is sent to that Function, encrypted there with a server-held key (`SYNC_MASTER_KEY`) using AES-256-GCM, and uploaded to **your own** Google Drive. The Drive OAuth token comes back to your browser sealed with the same key and is kept under the separate `localStorage` key `fire_tracker_gdrive_token`, which your browser can't decrypt. A restore sends the chosen backup back to the Function, which decrypts it server-side and returns your plaintext state to the browser. Because the key lives on the server, a backup can't be decrypted without this deployment, and losing `SYNC_MASTER_KEY` makes existing backups unreadable.
-- **Optional eBay order sync and CoinTracker wallet sync are the exceptions.** CoinTracker works like eBay below: its requests go through `/api/sync/cointracker/*`, nothing is kept server-side, and the encrypted token is stored under the separate `localStorage` key `fire_cointracker_token` (see Section 4). If you click *Connect eBay*, the connect and sync requests go through this site's Netlify Functions (`/api/sync/ebay/*`) to eBay. The Functions keep nothing: your eBay tokens come back to your browser encrypted with a server-held key (stored under the separate `localStorage` key `fire_tracker_ebay_token`, which your browser can't decrypt), and orders pulled during a sync are returned straight to your browser. They never log your eBay username or user ID.
+- **Optional Google Drive backup.** If you connect Google Drive, the backup flow runs through this site's Netlify Function (`/api/backup/drive/*`). Your state is sent to that Function, encrypted there with a server-held key (`SYNC_MASTER_KEY`) using AES-256-GCM, and uploaded to **your own** Google Drive. The Drive OAuth token, sealed with the same key, is kept in an HttpOnly cookie that only `/api/backup/drive` receives and that page scripts can't read; `localStorage` keeps only a connected marker under `fire_tracker_gdrive_token`. A restore sends the chosen backup back to the Function, which decrypts it server-side and returns your plaintext state to the browser. Because the key lives on the server, a backup can't be decrypted without this deployment, and losing `SYNC_MASTER_KEY` makes existing backups unreadable.
+- **Optional eBay order sync and CoinTracker wallet sync are the exceptions.** CoinTracker works like eBay below: its requests go through `/api/sync/cointracker/*`, nothing is kept server-side, and the encrypted token is kept in an HttpOnly cookie that only `/api/sync/cointracker` receives (see Section 4). If you click *Connect eBay*, the connect and sync requests go through this site's Netlify Functions (`/api/sync/ebay/*`) to eBay. The Functions keep nothing: your eBay tokens are encrypted with a server-held key and kept in an HttpOnly cookie that only `/api/sync/ebay` receives and page scripts can't read, and orders pulled during a sync are returned straight to your browser. They never log your eBay username or user ID.
 - **If you revoke this app's eBay access or close your eBay account**, the next sync gets an `invalid_grant` rejection from eBay. The app then deletes the eBay token and the sales it synced from eBay through the API from this browser and tells you. Sales you logged by hand and uploaded CSV reports are yours and are kept. eBay's account-deletion notifications reach the server, but the server holds no eBay data for you and can't reach your browser, so this cleanup happens the next time you open the app and sync.
-- **Optional Plaid and Etsy sync.** Both are opt-in; nothing is fetched until you connect. For Plaid, you sign in only in Plaid's Link window; this app never receives your bank or brokerage login. On the hosted site, requests go through the Netlify Functions (`/api/sync/plaid/*`), which call Plaid for account balances, investment holdings and transactions. The access token is returned to your browser sealed with `SYNC_MASTER_KEY` and stored under `fire_plaid_hosted_token` in `localStorage`; the browser cannot decrypt it. The token expires after 180 days without use. Etsy is read-only: OAuth with PKCE and scopes `transactions_r` and `shops_r` fetches your shop's paid receipts through `/api/sync/etsy/*`. Its sealed token is stored under `fire_tracker_etsy_token` in `localStorage`; receipts are returned straight to your browser. Neither hosted Function retains a copy of the integration data or tokens.
+- **Optional Plaid and Etsy sync.** Both are opt-in; nothing is fetched until you connect. For Plaid, you sign in only in Plaid's Link window; this app never receives your bank or brokerage login. On the hosted site, requests go through the Netlify Functions (`/api/sync/plaid/*`), which call Plaid for account balances, investment holdings and transactions. The access token is sealed with `SYNC_MASTER_KEY` and kept in an HttpOnly cookie that only `/api/sync/plaid` receives and page scripts can't read. The token expires after 180 days without use. Etsy is read-only: OAuth with PKCE and scopes `transactions_r` and `shops_r` fetches your shop's paid receipts through `/api/sync/etsy/*`. Its sealed token is kept in an HttpOnly cookie that only `/api/sync/etsy` receives; receipts are returned straight to your browser. Neither hosted Function retains a copy of the integration data or tokens.
 - The Netlify platform itself may log standard HTTP access metadata (IP address, timestamp, URL path) as part of normal CDN operation — this is governed by [Netlify's Privacy Policy](https://www.netlify.com/privacy/), not this document.
 
 ### 2b. Self-Hosted / Local Docker Mode
@@ -141,6 +152,20 @@ fire includes an optional **MCP (Model Context Protocol) server** (`app/mcp-serv
 
 **Important:** When you invoke an AI assistant with the MCP server enabled, the tool responses (your financial data) are sent to the AI provider's API. Only enable this integration if you are comfortable with this and have reviewed your AI provider's data handling policies.
 
+### 6a. Hosted MCP browser bridge (fire.nitsuah.io)
+
+> Status: designed and built in stages ([design](https://github.com/nitsuah/fire/blob/main/docs/hosted-mcp-browser-bridge.md)); the relay is not deployed yet, so this section describes what happens once it is. The hosted app keeps your data only in your browser, so a remote assistant can reach it only through an open fire tab.
+
+When you choose **Connect an agent** on the hosted app and approve a request, a small **relay** forwards the assistant's read-only tool calls to your open browser tab and carries the answers back.
+
+- **Plaintext in memory, per call (accepted trade-off).** A standard MCP connector added by URL expects plain JSON back, so the relay necessarily handles each tool call and result as plaintext, in memory, only while that call is in flight. It writes nothing to disk, keeps no database and no copy of your data, and does not log request or result bodies, tokens or session ids.
+- **What a compromised relay could do.** An attacker who controlled the relay could read the results of calls made during an active session, could invent its own read-only calls within the scope you approved until the session ends, and could return made-up or altered results to the assistant, which you could not detect in this mode. It could not read your data when no session is active, change your data (there are no write tools) or widen what you approved. A stricter sealed mode (end-to-end encrypted, with a local shim) is designed but not built.
+- **You choose the scope and the length.** The consent page lists tool groups; transactions start unticked. A session lasts 15, 30 (default) or 60 minutes, ends after 10 idle minutes, and ends when you press **Disconnect**, close or reload the tab, or the connection stays down for 30 seconds. The browser enforces these limits itself, not only the relay.
+- **What the relay and the hosting provider can see.** Metadata: the assistant's self-declared client name and redirect host, timing, call counts and sizes, tool names, and network addresses in the provider's request logs.
+- **Your side.** A local activity log (time, tool, size, outcome; never arguments or results) is kept in your browser and is not included in backups.
+
+Only connect assistants you trust, and treat the client name on the consent page as unverified text the client chose.
+
 ---
 
 ## 7. Webhook Integration (Optional)
@@ -157,7 +182,7 @@ The optional webhook feature allows external services to push data updates into 
 ## 8. Data Backup & Deletion
 
 - **Export:** Use "Export JSON Backup" in the sidebar to download a complete copy of your data at any time.
-- **Delete (browser mode):** Clear `localStorage` in your browser (DevTools → Application → Storage → Clear Site Data). This also removes the encrypted eBay, CoinTracker, Plaid and Etsy tokens, if you connected them. To revoke CoinTracker's grant itself, use *Disconnect* in Settings or remove the connection in your CoinTracker settings.
+- **Delete (browser mode):** Clear this site's data in your browser (DevTools → Application → Storage → Clear Site Data). This removes `localStorage` and cookies, including the encrypted eBay, CoinTracker, Google Drive, Plaid and Etsy tokens, if you connected them. To revoke CoinTracker's grant itself, use *Disconnect* in Settings or remove the connection in your CoinTracker settings.
 - **Delete (local server mode):** Delete `data/db.json` (and `data/tokens-gdrive.json`, `data/tokens-ebay.json`, `data/tokens-plaid.json` or `data/tokens-etsy.json`, for the integrations you connected) from your machine.
 - **Delete (Google Drive backups):** delete the `fire-backup-*.json` files from your backup folder in Google Drive (`fire-tracker-backups` by default, or the folder set in `GDRIVE_BACKUP_FOLDER_ID`), and revoke this app's access in your Google Account settings.
 - **Revoke Plaid or Etsy access.** Use *Disconnect* on the Etsy card in Settings, or remove the app in your Etsy account settings. For Plaid, revoke the connection through Plaid or your financial institution; deleting the stored token as described above stops this app from syncing.

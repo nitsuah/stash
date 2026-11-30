@@ -13,7 +13,8 @@ repo: games
 > Browser arcade collection built with Next.js, Three.js, and React Three Fiber. Nine games are live at [arcade.nitsuah.io](https://arcade.nitsuah.io); the current work is release-path reliability and runtime cleanup.
 
 [![CI](https://github.com/nitsuah/games/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/nitsuah/games/actions)
-[![Netlify Status](https://api.netlify.com/api/v1/badges/25a0a90d-195b-4e53-9d94-9a4107321939/deploy-status)](https://app.netlify.com/projects/nitsuah-arcade/deploys)
+
+**[▶ Play now at arcade.nitsuah.io](https://arcade.nitsuah.io)** — nine free browser games, no sign-up.
 
 ## 🎮 Games
 
@@ -27,20 +28,19 @@ repo: games
 - **Features**: Wave system, multiple weapon types, power-up system, high score tracking
 - **Goal**: Destroy targets, survive waves, achieve high score
 
-### 🎮 FPS Tank Commander
+### 🎮 Tank Battle
 
 **Status**: ✅ Complete | **Playable**: `/fps`
 
-- **Controls**: `W A S D` to move, Mouse to aim/shoot, Shift for speed boost
-- **Features**: First-person shooter, destructible targets, power-ups, dynamic terrain, health system
-- **Physics**: Tokyo drift inertia, realistic projectile ballistics
-- **Goal**: Destroy targets, survive, collect power-ups
+- **Controls**: `W A S D` or arrows to drive, mouse to aim, click or Space to shoot; joystick and FIRE button on touch devices
+- **Features**: Top-down tank combat, enemy tanks, power-ups, minimap, health system
+- **Goal**: Destroy enemy tanks, collect power-ups, survive
 
 ### 🧱 Breakout Classic
 
 **Status**: ✅ Complete | **Playable**: `/breakout`
 
-- **Controls**: Mouse to move paddle, Click to launch ball, Space to restart
+- **Controls**: Arrow keys, mouse or touch to move the paddle
 - **Features**: Classic brick-breaking gameplay, power-ups, score tracking, lives system
 - **Mechanics**: Wave management, brick patterns, paddle physics
 - **Goal**: Clear all bricks, progress through waves, set high scores
@@ -59,15 +59,15 @@ repo: games
 **Status**: ✅ Complete | **Playable**: `/pong`
 
 - **Controls**: Arrow keys or Mouse to move paddle
-- **Features**: AI opponent with adjustable difficulty, score tracking, classic arcade feel
+- **Features**: AI opponent, score tracking, classic arcade feel
 - **Mechanics**: Ball physics with paddle spin, progressive difficulty
-- **Goal**: First to 11 points wins
+- **Goal**: First to 5 points wins
 
 ### 🐍 Snake
 
 **Status**: ✅ Complete | **Playable**: `/snake`
 
-- **Controls**: Arrow keys to change direction
+- **Controls**: Arrow keys or WASD; joystick on touch devices
 - **Features**: Classic snake mechanics, high score tracking, progressive difficulty
 - **Mechanics**: Grid-based movement, growth system, collision detection
 - **Goal**: Eat food, grow longer, avoid walls and self
@@ -105,9 +105,10 @@ repo: games
 
 | | | |
 |---|---|---|
-| <img src="screenshots/home.png" alt="Home" width="280"><br>Home | <img src="screenshots/asteroid-game.png" alt="Asteroid" width="280"><br>Asteroid | <img src="screenshots/tank-game.png" alt="Tank Commander" width="280"><br>Tank Commander |
+| <img src="screenshots/home.png" alt="Home" width="280"><br>Home | <img src="screenshots/asteroid-game.png" alt="Asteroid" width="280"><br>Asteroid | <img src="screenshots/tank-game.png" alt="Tank Battle" width="280"><br>Tank Battle |
 | <img src="screenshots/breakout-game.png" alt="Breakout" width="280"><br>Breakout | <img src="screenshots/flappy-game.png" alt="Flappy Bird" width="280"><br>Flappy Bird | <img src="screenshots/pong-game.png" alt="Pong" width="280"><br>Pong |
 | <img src="screenshots/snake-game.png" alt="Snake" width="280"><br>Snake | <img src="screenshots/invaders-game.png" alt="Space Invaders" width="280"><br>Space Invaders | <img src="docs/screenshots/memory-match-gameplay-screenshot.png" alt="Memory Match" width="280"><br>Memory Match |
+| <img src="docs/screenshots/dodge-blocks-gameplay-screenshot.png" alt="Dodge Blocks" width="280"><br>Dodge Blocks | | |
 
 ## 🛠️ Development
 
@@ -123,11 +124,10 @@ Open `http://localhost:3000`
 
 ### Deployment & Hosting
 
-This project is currently deployed as a **Next.js runtime build on Netlify**, not a static export.
+This project is deployed as a **Next.js runtime build on Vercel**, not a static export.
 
-- **Local Production Check**: Use `npm run build && npm start` from `app/` to verify the current runtime deployment path locally.
-- **Hosting Provider**: `netlify.toml` uses `@netlify/plugin-nextjs`, publishes `.next`, and pins Node 22 for the deployed build.
-- **CI Model**: GitHub Actions validates tests, build, E2E, Lighthouse, and Docker smoke checks; production deployment is handled by Netlify.
+- **Production**: Next.js runtime build on **Vercel** (project root `app/`, config `app/vercel.json`), deployed from `main` (the `ignoreCommand` in `app/vercel.json` skips builds when only tests or docs changed).
+- **CI Model**: GitHub Actions runs tests, build, E2E, Lighthouse and Docker smoke checks.
 
 ### Key Commands
 
@@ -228,7 +228,7 @@ app/
 - 📝 Documentation updates and consolidation
 - 🔧 Tech debt management (see CONTRIBUTING.md for current guidelines; TECH_DEBT.md retained for legacy reference)
 - 🎨 Performance monitoring and optimization
-- 🚀 Continuous deployment to Netlify
+- 🚀 Continuous deployment to Vercel
 
 ## 🛡️ Security & Dependencies
 

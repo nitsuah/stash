@@ -17,9 +17,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- CI: nightly journeys use the shared kit revision that runs tests and issue filing in separate jobs (nitsuah/.github#466).
+
+### Fixed (site review, 2026-11)
+
+- Journeys follow the Quick Start and the named Save button; refreshed the difficulty screen baseline and README image (#465, #466).
+- Text is readable again: the header animation no longer recolors headings and paragraphs, and `dark:` styles follow the theme toggle (#461).
+- Home page says what the game is and has "Watch a demo", which leaves save slots untouched; visible 404 page, labelled mobile nav, theme toggle clear of the links, robots, sitemap and favicon (#461).
+- RTS: first-game Quick Start, desktop-only notice on touch devices, menu screens that scroll on phones, repaired emoji text, camera centres on the barn and on idle workers, Combat Log no longer shifts the layout, delete asks first, and the HUD says when a save is on this device only (#461).
+
+### CI
+
+- CI: adopt the shared risk guard workflow (#450).
+
 ### Added
 
+- Unit tests for formation partial rows, even-count line centering, and far-edge target clamping (#445).
+- Unit tests for RTS local save readers, legacy slot migration, and slot metadata.
+- **Nightly journeys** — `.github/workflows/journeys.yml` runs `tests/journeys` (RTS landing → save-slot picker → difficulty → game, and save → reload → continue) nightly in the pinned Playwright image against `next start` of the production build, with DOM-screen baselines; failures become deduplicated `bot:journey` issues. `promo/spots.json` records the feature map for the showcase standard.
 - Unit tests for core helpers (`tileDist`, `tileToSvg`, A* pathfinding): exact values, grid corners, contiguous/optimal paths, no-path fallback (`components/rts/game/__tests__/coreHelpers.test.ts`).
+- **Formation offset helper** — `getFormationOffsets(kind, count)` returns distinct tile offsets for `line`, `wedge`, and `box` formations with unit tests (`components/rts/game/formations.ts`, `components/rts/game/__tests__/formations.test.ts`); not yet wired into move orders.
+- **Formation target tiles** — `getFormationTargets(kind, anchor, count, gridSize)` converts offsets to clamped in-grid TilePoint targets with edge clamping (`components/rts/game/formations.ts`, `components/rts/game/__tests__/formations.test.ts`); not yet wired into move orders.
+- Unit tests for achievements module (`ALL_ACHIEVEMENTS`, `getEarnedAchievements`, `unlockAchievement`) covering uniqueness, storage round-trip, corrupt JSON handling, and idempotent unlock (`components/rts/game/__tests__/achievements.test.ts`).
 
 ### Security
 
@@ -51,7 +70,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- ROADMAP: marked the core-helper unit tests (tileDist, tileToSvg, A*) as done; they already exist.
+- CI: repo-health shared kit pinned to `nitsuah/.github@a0df883` (was `7d3c243`), which no longer ships the stale `msgpack` advisory row.
 - **Changed:** `.nvmrc` is now `22`, matching CI and the Dockerfile (both already Node 22). Netlify builds read `.nvmrc`, so the production server handler was still being built and run on Node 20, which is end-of-life.
+- **Changed:** Dependency refresh: vitest / @vitest/* 5.1, @hookform/resolvers 7 (supersedes #419; the package isn't imported anywhere yet), next + eslint-config-next 16.4.6, jsdom 31.0.1, prettier 3.10.1, typescript-eslint 8.72.2, tailwindcss 4.3.5, plus minor bumps (geist, lucide-react, react-hook-form, react-resizable-panels, vite, @vitejs/plugin-react, user-event).
 - **Changed:** Dependabot now groups minor and patch updates per ecosystem (`minor-and-patch`), so a week of bumps is one PR and one production deploy instead of one per package. Major updates stay separate PRs.
 - Agent instructions (`.github/copilot-instructions.md`) now require closing tracked work in the same PR: update `docs/TASKS.md`, `docs/ROADMAP.md` and this changelog before the last push, and confirm `git diff origin/main...HEAD --stat` includes them before merge; extended `.github/pull_request_template.md` with a "Closes TASKS item(s)" checklist.
 - **Feature cards** (homepage) — `<div onClick>` replaced with `<button aria-expanded aria-controls>`; content div always mounted (hidden when collapsed) so `aria-controls` target is always present; animated children still unmount inside to stop timers

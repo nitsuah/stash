@@ -12,7 +12,6 @@ repo: vhs
 
 [![CI](https://github.com/nitsuah/vhs/actions/workflows/ci.yml/badge.svg)](https://github.com/nitsuah/vhs/actions/workflows/ci.yml)
 [![Pages](https://github.com/nitsuah/vhs/actions/workflows/pages.yml/badge.svg)](https://nitsuah.github.io/vhs/)
-[![Netlify Status](https://api.netlify.com/api/v1/badges/9cf148ef-31d4-4edc-9862-a72a4ca6e0ff/deploy-status)](https://app.netlify.com/projects/vhsbox/deploys)
 [![Live](https://img.shields.io/badge/live-vhs.nitsuah.io-e84040)](https://vhs.nitsuah.io/)
 
 A personal tool to catalog a VHS collection — capturing what each tape is, what it might be worth, and building a record you can actually use (sell, store, share). Live at [vhs.nitsuah.io](https://vhs.nitsuah.io/). Backed by PostgreSQL, served by Express, containerized with Docker.
@@ -27,7 +26,8 @@ A personal tool to catalog a VHS collection — capturing what each tape is, wha
 
 ### Capture & Scanning
 - **Barcode Scanning** — webcam-based barcode scanning with auto-confirm and staging flow
-- **AI Photo Scanning** — batch upload, AI title recognition via Ollama (llava:7b) or Claude Vision API, accuracy checking
+- **AI Photo Scanning** — batch upload, AI title recognition via Cloudflare Workers AI (`@cf/meta/llama-3.2-11b-vision-instruct` on vhs.nitsuah.io) or local Ollama (`llava:7b`), accuracy checking
+- **Fair daily limits** — on a signed-in deployment each user gets 20 Workers AI photo scans and 200 lookups per day (UTC), set with `USER_DAILY_SCAN_CAP` and `USER_DAILY_LOOKUP_CAP`
 - **Capture Queue** — Space stages webcam frames; Enter sends all to AI at once
 - **UPC Lookup** — UPCitemdb.com auto-fills title on barcode scan
 - **Zoom Slider** — adjustable zoom for photo capture
@@ -59,7 +59,7 @@ A personal tool to catalog a VHS collection — capturing what each tape is, wha
 - **Printable HTML List** — clean table sorted by ID with Print button
 
 ### Auth & Sharing
-- **Google OAuth** — optional; leave `GOOGLE_CLIENT_ID` blank to run as single-user
+- **Google OAuth** — required for hosted/production deployments; local single-user mode is an explicit development-only opt-in
 - **Public Collection Sharing** — toggle a shareable `/c/<uuid>` URL per user
 - **Write-gate UI** — Add/Import buttons hidden when auth is enabled and user is not logged in
 
@@ -74,7 +74,7 @@ A personal tool to catalog a VHS collection — capturing what each tape is, wha
 - **Jest Unit Tests** — server-side logic; 8 test files, ≥ 85% whole-tree line coverage (`src/server.js` + `src/modules/**`)
 - **CI** — Hadolint, Shellcheck, HTMLHint, ESLint, `node --check` syntax, dep-install check, Jest unit tests, Docker build smoke test
 - **Project Site** — GitHub Pages landing page with a launch video and a narrated 20 s vertical short, served from `site/` at [nitsuah.github.io/vhs](https://nitsuah.github.io/vhs/)
-- **Netlify Serverless** — Express app also deployable as a Netlify Function (`netlify/functions/server.js`, `serverless-http`)
+- **Cloudflare Workers** — production at [vhs.nitsuah.io](https://vhs.nitsuah.io): `worker/index.js` plus static assets from `public/` (`wrangler.jsonc`), with the Workers AI binding for photo scanning
 
 ---
 
@@ -149,42 +149,41 @@ A personal tool to catalog a VHS collection — capturing what each tape is, wha
 ## Running the app
 
 ```bash
-cp .env.example .env   # fill in DATABASE_URL and HOST_IP at minimum
-docker compose -f config/docker-compose.yml up -d --build
+cp .env.example .env   # set DATABASE_URL, POSTGRES_PASSWORD and HOST_IP
+docker compose --env-file .env -f config/docker-compose.yml up -d --build
 ```
+
+Ports listen on `127.0.0.1` only. `DATABASE_URL` can point at Neon or at the bundled `db` service (see `.env.example`).
 
 App at `http://localhost:8080` (or whatever `APP_PORT` you set in `.env`).
 HTTPS at `https://localhost:8443`.
 
-### Netlify deployment (alternative)
+### Cloudflare Workers (production)
 
-The Express app can also run as a Netlify Function. The `serverless-http` package wraps it as a Lambda-compatible handler. Static files are served from `public/`; all `/api/*` and `/auth/*` routes are proxied to the function via `netlify.toml`.
+`wrangler.jsonc` points at `worker/index.js`; static assets come from `public/` with SPA fallback; `/api/*`, `/auth/*` and `/health` run in the Worker first; AI scanning uses the Workers AI binding `AI` (`@cf/meta/llama-3.2-11b-vision-instruct`); pushes to `main` deploy automatically through `.github/workflows/deploy.yml` after the unit tests pass (`production` environment secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (the deploy skips with a warning until the token is set)), or deploy by hand with `npx wrangler deploy`; set secrets with `npx wrangler secret put <NAME>` (the names are listed in the comment in `wrangler.jsonc`), never in the file.
 
-```bash
-# Deploy via Netlify CLI
-netlify deploy --prod
-```
+The `netlify/` function and `netlify.toml` are legacy and no longer deployed.
 
-Migrations run automatically on each cold start (idempotent). Set the same `.env` variables (especially `DATABASE_URL`) as Netlify environment variables.
+### Authentication
 
-> **Note:** The Ollama proxy and local HTTPS cert generation are Docker-only features. The Netlify path assumes Claude Vision API (`ANTHROPIC_API_KEY`) for AI scanning.
+Hosted and production deployments must use Google OAuth. Without OAuth, protected routes return `503 auth not configured`; the app does not silently become an open shared collection.
 
-### Auth (optional)
+**Configure Google OAuth for production:**
 
-Auth is disabled by default — the app runs as a single-user tool with no login required.
+1. Create an OAuth 2.0 Client ID of type **Web application** in [Google Cloud Console](https://console.cloud.google.com) → APIs & Services → Credentials.
+2. Add the exact authorized redirect URI `https://<your-host>/auth/google/callback` (for the live site: `https://vhs.nitsuah.io/auth/google/callback`).
+3. Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `JWT_SECRET`, and `APP_BASE_URL=https://<your-host>` in the deployment's secret/environment settings. Generate `JWT_SECRET` with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`. Never commit credentials or generated secrets.
+4. Restart/redeploy. Users sign in with Google; each account's tapes are scoped to its Google account ID.
 
-To enable Google OAuth:
+**Local single-user development only:**
 
-1. Create an OAuth 2.0 Client ID at [Google Cloud Console](https://console.cloud.google.com) → APIs & Services → Credentials
-2. Add Authorized redirect URI: `http://localhost:8080/auth/google/callback` (or your `APP_BASE_URL`)
-3. Set in `.env`:
-   ```
-   GOOGLE_CLIENT_ID=...
-   GOOGLE_CLIENT_SECRET=...
-   JWT_SECRET=<run: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))">
-   APP_BASE_URL=http://localhost:8080
-   ```
-4. Restart the container. A "Sign in with Google" button appears in the top bar.
+1. Keep Google OAuth variables unset and set `AUTH_DISABLED=1` in your local `.env`.
+2. Keep `NODE_ENV` non-production. Use the Docker Compose setup below: its published ports bind to `127.0.0.1` by default. Do not set `BIND_ADDR=0.0.0.0` while using open mode.
+3. Start the local Docker stack. Open mode is refused for requests arriving through Cloudflare's edge/tunnel headers and is ignored in production.
+
+**Network binding warning:** the direct `node src/server.js` path is different: Express listens on `0.0.0.0` (all interfaces), not localhost. Do not use `AUTH_DISABLED=1` with a direct run on a network-connected machine. If you must run it directly, first enforce host-firewall rules that block the app's HTTP/HTTPS ports from every external network; prefer Docker Compose's loopback-only published ports for local open mode.
+
+Do not set `AUTH_DISABLED=1` on a hosted deployment or expose an open-mode instance to the internet.
 
 To migrate existing un-owned tapes to your Google account on first login:
 
@@ -194,17 +193,30 @@ LEGACY_OWNER_EMAIL=you@gmail.com
 
 ---
 
+### Public tunnel (opt-in)
+
+The compose file also has a Cloudflare quick tunnel that is **off by default**. It puts your instance on the public internet, so set up Google sign-in (above) first; requests through the tunnel are refused when sign-in is off.
+
+```bash
+docker compose --env-file .env -f config/docker-compose.yml --profile tunnel up -d
+docker compose --env-file .env -f config/docker-compose.yml logs cloudflared | grep trycloudflare
+```
+
+**Sign-in through the quick tunnel is not supported.** Google sends you back to `APP_BASE_URL/auth/google/callback`, and a quick-tunnel URL changes every run, so it can't be registered as a redirect URI; a remote visitor would land on their own `localhost`. A session from `localhost` does not carry over either (the sign-in cookie belongs to one hostname), so anything that needs sign-in is unavailable on a quick tunnel. For authenticated remote access, use a named Cloudflare tunnel with a stable hostname: set `APP_BASE_URL=https://<that-host>` and add `https://<that-host>/auth/google/callback` as an authorized redirect URI.
+
+---
+
 ## Mobile / HTTPS setup
 
 Mobile browsers block camera access on plain HTTP. The app auto-generates a self-signed TLS cert on first boot and serves it for easy installation.
 
 **One-time setup per device:**
 
-1. Set `HOST_IP=<your LAN IP>` in `.env` (e.g. `HOST_IP=192.168.1.171`)
-2. Start the app: `docker compose -f config/docker-compose.yml up -d --build`
+1. Set `HOST_IP=<your LAN IP>` in `.env` (e.g. `HOST_IP=192.168.1.171`) and `BIND_ADDR=0.0.0.0` so your phone can reach the app
+2. Start the app: `docker compose --env-file .env -f config/docker-compose.yml up -d --build`
 3. On the host, print the CA's SHA-256 fingerprint and keep it handy:
    ```bash
-   docker compose -f config/docker-compose.yml exec web openssl x509 -in /app/certs/ca.crt -noout -fingerprint -sha256
+   docker compose --env-file .env -f config/docker-compose.yml exec web openssl x509 -in /app/certs/ca.crt -noout -fingerprint -sha256
    ```
 4. On your phone, open: `http://192.168.1.171:8080/api/ca-cert`
 5. **Verify before trusting.** The download is plain HTTP, so anyone on the same network could swap the file. Open the downloaded certificate's details on the phone and check that its SHA-256 fingerprint matches step 3 exactly. If it doesn't match, delete it and don't install it.
@@ -285,8 +297,8 @@ Immutable IDs: once a tape gets a `VHS-XXXX` ID, it keeps it forever. If a barco
 ## Decisions made
 
 - **PostgreSQL over flat JSON** — migrated from `tapes.json` when multi-user auth arrived. PostgreSQL via Neon handles concurrent writes, upserts, and user-scoped queries cleanly. The ID scheme (`VHS-XXXX`) is still immutable. (`data/tapes.json` remains in the repo as an empty legacy file from the initial version.)
-- **Two deployment modes** — Docker/Express (primary; see `config/docker-compose.yml`) and Netlify Functions (see `netlify/functions/server.js` and `netlify.toml`). The `serverless-http` package wraps the Express app as a Lambda-compatible handler.
-- **Single-user mode** — auth is optional. If `GOOGLE_CLIENT_ID` is not set, the app runs with no login wall and all tapes are global.
+- **Two deployment modes** — Docker/Express (self-hosted; `config/docker-compose.yml`) and Cloudflare Workers (vhs.nitsuah.io; `wrangler.jsonc`, `worker/index.js`).
+- **Local single-user mode** — available only when OAuth is unset, `AUTH_DISABLED=1`, and `NODE_ENV` is not `production`; hosted deployments require Google OAuth.
 - **Condition** — defaults to `"great"`. Notes field for anything specific.
 - **Sold tapes** — stay in the database. `status` field handles everything: `in_collection`, `for_sale`, `sold`, `donated`. No archive table needed.
 - **AI for the tedious parts** — photo scanning, title recognition, valuation lookups. Not for the data model.

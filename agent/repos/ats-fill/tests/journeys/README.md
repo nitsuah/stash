@@ -19,7 +19,7 @@ Nightly "AI user" journeys: the happy paths a job seeker takes in the extension,
 The extension needs a display, and baselines are Linux-only. Always use the Playwright image (same version as `@playwright/test`):
 
 ```sh
-docker run --rm -v "$PWD:/w" -w /w mcr.microsoft.com/playwright:v1.64.0-jammy \
+docker run --rm -v "$PWD:/w" -w /w mcr.microsoft.com/playwright:v1.65.0-jammy \
   sh -c "npm ci && npm run test:journeys -- --update-snapshots"
 ```
 

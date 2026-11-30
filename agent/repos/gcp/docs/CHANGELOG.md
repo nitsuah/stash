@@ -17,9 +17,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- CI: enforce the risk guard from the trusted base-branch workflow after bootstrap.
+
+### Changed
+
+- CI: pull requests now run the shared risk guard check (`.github/workflows/risk-guard.yml`) (#118).
+- Extracted the allowed-host check from server.js into apps/lib/host-allowlist.js with unit tests; no behaviour change.
+- Extracted the login failure limiter from server.js into apps/lib/login-limiter.js with unit tests; no behaviour change.
+- Extracted cookie parsing and constant-time comparison from server.js into apps/lib/http-utils.js with unit tests; no behaviour change.
+- Dependencies: `requirements.txt` sets floors on the transitive `certifi` (>=2026.10.18), `protobuf` (>=5.29.6) and `idna` (>=3.15) so no resolver picks a release with PYSEC-2026-4320, PYSEC-2026-1805 or PYSEC-2026-215; the repo-health workflow uses the shared kit at `a0df883`, whose own lockfile no longer carries the stale `msgpack` advisory.
+- Dependencies: `pandas` 3.1.1 on Python 3.11+ (Python 3.10 stays on 2.3.3 through an environment marker, since pandas 3 needs 3.11) and `google-api-python-client` 2.202.0. In `apps/`, `express` 4 → 5.3, `dotenv` 16 → 18 (loaded with `quiet: true` to keep startup output unchanged) and `googleapis` 189 → 190. `pip-audit` and `npm audit` report no known vulnerabilities.
+- Retry backoff jitter and generated project-ID suffixes use `secrets.SystemRandom` (same API, same ranges); `tests/test_retry.py` covers the jitter range and the backoff cap.
+
+### Fixed
+
+- `POST /api/gemini/query` no longer throws `TypeError` when `prompt` is missing or non-string: demo branch uses empty string fallback, real branch keeps default greeting; numeric `prompt` values are handled gracefully.
+
 ### Security
 
+- The Google sign-in flow now sends a random `state` (bound to the browser with an HttpOnly cookie, single use, 10 minute lifetime) and a PKCE `S256` challenge; `/oauth2callback` rejects requests whose state is missing, reused or does not match, and passes the code verifier on the token exchange.
+- `apps/server.js` now binds to `127.0.0.1` by default (`HOST` to change it) and requires an access token (`APP_AUTH_TOKEN`, or a one-time token printed at startup) for `/api/*`, `/connect-google` and `/oauth2callback`; the dashboard asks for it and keeps it in an HttpOnly session cookie. A non-loopback `HOST` without `APP_AUTH_TOKEN` is refused at startup, `APP_AUTH_DISABLED=1` is a loopback-only local-dev opt-out, and requests with an unexpected `Host` header are rejected. The container image sets `HOST=0.0.0.0`, so pass `APP_AUTH_TOKEN` and publish the port to loopback (`-p 127.0.0.1:3000:3000`).
+- The dashboard (`apps/public/app.js`) HTML-escapes account emails, message headers and snippets, Gemini output and console messages before rendering them (shared `escapeHtml` helper in `apps/public/escape.js`).
+- `apps/Dockerfile` no longer copies `.env` into the image (configuration is passed at runtime, e.g. `docker run --env-file .env`), and `apps/.dockerignore` excludes `.env*` and `client_secret*.json` (including in subdirectories) from the build context; `ENCRYPTION_KEY` is documented as a runtime variable. `apps/test/docker.test.js` checks both.
+- The token store in `apps/server.js` now uses AES-256-GCM (authenticated) with a per-write random salt and a scrypt-derived key; the 16-byte tag length is enforced. Existing `tokens.json` files written in the previous AES-256-CBC format are read and re-written in the new format automatically on first load, so no re-authorization is needed. After that, the old format is refused (marker file `tokens.json.v2`), and writes are atomic (temp file + rename) and report failures. The token directory can be moved with `DATA_DIR` (default unchanged: `apps/data`), which the tests use for isolated stores.
+- The demo sign-in code and `demo-` account shortcuts in `apps/server.js` only apply while demo mode is active (no OAuth credentials); with real credentials they are ignored. Demo tokens always go to `data/tokens.demo.json`, even when `ENCRYPTION_KEY` is set (the store is chosen per call from the credentials currently found). `DATA_DIR` can relocate the data directory.
 - `apps/server.js` no longer falls back to a hard-coded token-encryption key: `ENCRYPTION_KEY` is required and the server exits at startup if it is missing (demo mode, with no OAuth credentials, uses a clearly marked dev-only key). Tokens encrypted with the old default key cannot be read with a new key, so linked accounts must be re-authorized. Demo mode now stores its mock tokens in `data/tokens.demo.json`, leaving `data/tokens.json` untouched.
+
+### Changed
+
+- gcp_setup runs gcloud with argument lists instead of shell strings.
 
 ### 2026-09 — Hardening & coverage
 
@@ -30,6 +56,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added (Q4 2026)
 
+- **Tests for accounts-config endpoints** (`apps/test/accounts-config.test.js`): covers `POST /api/config/drive-logging` (enable/disable, missing body), `POST /api/accounts/disconnect` (404 for unknown, remove linked demo account, idempotent second disconnect), and auth requirement on both routes.
 - **Duplicate-detection report** (`--duplicate-report`): recursively scans the source and
   destination folder trees and writes `outputs/duplicate-report.csv` listing files with
   identical name and byte size found in both — useful for spotting redundant copies before
@@ -73,6 +100,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Tests for the dashboard sign-in retry wrapper.
 - Documentation compliance updates for Overseer standards
 - FEATURES.md with comprehensive feature documentation
 - CHANGELOG.md to track version history

@@ -17,12 +17,67 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- CI: nightly journeys use the shared kit revision that runs tests and issue filing in separate jobs (nitsuah/.github#466). The live crawl tracks its own harness issue (`suite: live-crawl`).
+
+### Changed
+
+- Tests: an end-to-end spec drags the movement joystick on a phone viewport and checks that the player moves (#598).
+- Tests: an end-to-end spec covers keyboard movement when pointer lock is unavailable (#599).
+
+- `docs/FEATURES.md` has Deathmatch and Capture the Flag entries, and `promo/spots.json` lists every shipped gameplay feature (#587).
+
+### Fixed
+
+- Phone controls: a held joystick no longer releases itself when the game screen re-renders (#598).
+- Shooting Gallery starts with you at spawn facing the targets, and the first target rises straight ahead (#593).
+- Solo no longer shows a chat button or Alt+C shortcut; there is nobody to chat with until multiplayer is playable (#594).
+- The loading screen shows elapsed time after 5 seconds and offers a reload after 20, and records a `darkmoon:route-load` performance measure (#595).
+
+- **Live site review (#586):** the tutorial and Help panel describe solo play and the current controls (with touch wording on phones), are labelled dialogs, and Esc closes them without opening Pause. **Controls** is in the pause and mode menus. Each mode shows its goal, rounds open with an objective banner, and Deathmatch and CTF give 5 seconds of protection. **Main Menu** and **Quit to Menu** return to the mode menu (**Back to home** leaves). Debug buttons and the FPS counter need `?debug=1`. Fixed the phone overlay covering the game, the landing overflow, the light-theme card and the uncaught pointer-lock error; landing copy now leads with solo play.
+
+- CI: run the risk guard from the trusted base-branch workflow after bootstrap.
+
+- CI: pull requests now run the shared risk guard check (`.github/workflows/risk-guard.yml`) (#577).
+### Fixed
+
+- **Reticle-aimed shots** — normal shots now start on the camera ray through the viewport-centre reticle, so hit detection follows the aim line instead of a parallel line above it (#578).
+
+- **Movement E2E flake** — the WASD speed check keeps the last moving speed when the player stalls against cover before two sample windows match, instead of reading 0.
+
+### Changed
+
+- **HUD format helpers extracted** — `formatTime` and `toMapCoord` move from `GameStatusPanel` and `MinimapRadar` into `src/components/GameUI/uiFormat.ts`, with unit tests (#565).
+
+### Docs
+
+- **Aiming behaviour documented** — README, FEATURES.md, and TASKS.md now describe centre-ray firing from the fixed viewport reticle with pointer-lock, no-pointer-lock, and mobile aim-assist (20° cone) semantics (#573).
+
 ### Added
 
+- Unit tests for createOscillatorWithGain.
+- Unit tests for useRockPositions.
+- **Unit tests for `useMobileDetection`** — covers touch capability, the 1024px breakpoint, resize updates, and listener cleanup (#555).
+- **Unit tests for the bot AI presets** — `src/lib/__tests__/botConfigs.test.ts` covers `ZERO_ROTATION`, `BOT_CONFIGS` length and identity, labels, roles, speed/range validation, and unique initial positions (#556).
+- **Unit tests for the `HitDirectionIndicator` and `BonusRoundOverlay` HUD overlays** — `src/components/GameUI/components/__tests__/overlays.test.tsx` covers null/angle rendering, rotation, visibility, text content, and font-size variants (#554).
+- **Unit tests for `KillFeed`** — `src/components/GameUI/components/__tests__/KillFeed.test.tsx` covers empty kills, weapon kills with display name from `WEAPONS`, tag kills, unknown weapon fallback, multiple entries, and distinct keys without React warnings (#553).
+- **Unit tests for `useQualitySettings`** — `src/lib/__tests__/useQualitySettings.test.ts` covers auto/low/medium/high quality levels and FPS-based scaling (#549, refs #481).
+- **Unit tests for `gameInput` reset helpers** — `src/lib/__tests__/gameInput.test.ts` covers `resetTransientInput` and `resetTestControl` (#548, refs #481).
+- **Unit tests for `server/validation.js`** — `src/__tests__/server.validation.test.ts` covers position, rotation, chat message and game-mode validators (#552).
+- **Kill-and-score E2E** — `e2e/kill-score.spec.ts` plays a deathmatch round through the dev-only probe: a lethal burst at a placed, frozen bot awards the player exactly one kill. Assertions are on outcomes (score, ammo), never on fixed waits or a damage table; target health after the kill is not asserted because the 3 s respawn is wall-clock (#481).
+- **Movement E2E measures speed, not displacement** — the diagonal-normalization check in `e2e/movement.spec.ts` now compares page-timestamped speeds (units/s) instead of distance after a fixed 1.4 s hold, which flaked when the software-GL runner dropped frames (#481).
+- **Nightly live crawl** — `.github/workflows/live-crawl.yml` runs `tests/live/crawl.spec.ts` (config `config/playwright.live.config.ts`, `BASE_URL` overridable) against https://darkmoon.dev through the shared journeys harness: `/` 200 with HSTS and nosniff, `/qa-junk-path` a real 404, `/health` JSON, hashed `/assets/*.js` immutable, and a clean landing load. Failures become deduplicated `bot:journey` issues (#543).
+- **Cloudflare Pages edge config** — `public/_headers` adds HSTS and `X-Content-Type-Options` everywhere and serves hashed `/assets/*` as `public, max-age=31536000, immutable`; `public/404.html` plus `public/_redirects` (`/play`, `/solo`) make unknown paths a real 404 instead of the SPA shell; `functions/health.js` answers `GET /health` with JSON instead of `index.html`. Covered by `src/__tests__/pagesConfig.test.ts` (nitsuah/darkmoon#535).
+- **Nightly journeys** — `.github/workflows/journeys.yml` runs `tests/journeys` (landing → solo start, shooting gallery, theme persistence) nightly in the pinned Playwright image against `vite preview` of the production build, with DOM-step baselines; failures become deduplicated `bot:journey` issues. `promo/spots.json` records the feature map for the showcase standard.
+- **SEO basics** — `index.html` declares `https://darkmoon.dev/` as canonical, and `public/robots.txt` plus `public/sitemap.xml` point crawlers at it; the stale Netlify status badge is gone from the README (#536).
+- **CI e2e runs every spec** — the `e2e` job now runs the `e2e/` directory instead of naming `smoke` and `movement`, so new `e2e/*.spec.ts` files run without a workflow edit.
+- **Darkmoon dev test probe** — exposes other players/bots with finite positions and health for deterministic aim/fire E2E assertions; remains development-only (#532).
+- **Reticle vs firing-ray E2E** — `e2e/aim-reticle.spec.ts` asserts the on-screen reticle centre and the camera ray through NDC (0, 0) are the same ray after the mouse moves, the camera rotates and the viewport resizes, and that a shot along that ray hits while one off it misses, with no aim override. The dev-only probe gains `getAimRays()` (the weapon publishes the camera in dev builds only) and the reticle has a `data-testid`. Real-mouse feel under pointer lock still needs a human (#482, #481).
+- **Aim/fire/damage E2E** — `e2e/aim-fire.spec.ts` starts deathmatch and checks a hit (1 ammo, SMG damage), a miss 90° off (1 ammo, no damage) and an empty magazine (no damage). The dev-only test probe gains `aimAt`, `aimAtPoint`, `clearAim`, `setLoadout`, `fire`, `freezeBots`, `disablePickups` and `placeTarget`; shots still go through the real weapon and hit path, and the probe stays out of production builds (#497).
 - **Mobile wallet sign-in via WalletConnect** — when `VITE_WALLETCONNECT_PROJECT_ID` is set, the `/play` sign-in gate also offers phone wallets through a QR code. The provider loads only when chosen.
 - **Wallet sign-in for multiplayer** — the `/play` lobby asks the player to sign a one-time message with any injected browser wallet (EIP-6963 or `window.ethereum`). The server verifies the signature (`viem`) and issues a session token, and refuses any socket without one. Endpoints: `POST /auth/nonce`, `POST /auth/verify`; optional `WALLET_AUTH_SECRET`. See `docs/API.md` → Wallet sign-in. Covered by `server/walletAuth.js` and `src/lib/wallet/walletAuth.ts` tests.
 - **Multiplayer readiness gate** (PR #418) — `server/logger.js` (structured JSON logging), `server/cors.js` (shared HTTP/WebSocket origin allowlist), `server/health.js`, `server/port.js`, and `server/tagAuthorization.js`; SIGTERM graceful shutdown; 96 new server tests. See `docs/projects/multi/MULTIPLAYER_GATE.md`.
 - **Mobile controls overhaul** (PR #417) — reworked touch joystick, aim assist, and responsive HUD; mobile input verified functional via browser emulation.
+- **E2E how-to in README** — README documents running a single Playwright scenario in the `solo` container, reading `test-results/e2e-report.json`, opening traces, and downloading the `darkmoon-e2e-diagnostics` CI artifact (#498).
 - **Dependabot grouping** — `minor`/`patch` npm updates and GitHub Actions updates now group into single PRs instead of one-per-dependency.
 
 ### Removed
@@ -51,12 +106,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- CI: repo-health shared kit pinned to `nitsuah/.github@a0df883` (was `7d3c243`), which no longer ships the stale `msgpack` advisory row.
 - **Changed:** `netlify.toml` gains a production-only `ignore` command, so a push to `main` deploys only when something outside docs, tests, CI config or promo assets changed. Each production deploy costs 15 Netlify credits, and docs/test-only merges no longer spend them. Deploy previews are unaffected, and a missing `CACHED_COMMIT_REF` makes the check fail open so the build still runs.
 - Solo mode runs offline and no longer connects to the multiplayer server, so the server's wallet gate cannot be bypassed by connecting as solo.
 - Agent instructions (`.github/copilot-instructions.md`) now require closing tracked work in the same PR: update `docs/TASKS.md`, `docs/ROADMAP.md` and this changelog before the last push, and confirm `git diff origin/main...HEAD --stat` includes them before merge; added `.github/pull_request_template.md` with a "Closes TASKS item(s)" checklist.
 - Test coverage raised from ~74% to ~96% lines (#456).
 - Dependabot now ignores `eslint` semver-major updates until `eslint-plugin-jsx-a11y` supports eslint 10 (#446); stops the recurring eslint 10 PR that fails `npm ci` with ERESOLVE.
 - Dependency bumps: vitest 5.0 (#441) and grouped minor/patch updates (#444, #450, #453).
+- Dependency bumps: jsdom 31 (supersedes #526), grouped minor/patch updates (supersedes #525), typescript-eslint 8.72.2, prettier 3.10.1, viem 2.57.19; lockfile regenerated so `npm ci` is in sync again. The `three` override now references the direct dependency (`"$three"`) so Dependabot can bump it instead of failing with "Override for three conflicts with direct dependency".
+- three 0.180 → 0.187 (supersedes #528, whose Dependabot lockfile dropped nested `typescript@5.9.3` / `@noble/hashes@2.4.0` entries and broke `npm ci`); lockfile regenerated, typecheck/lint/843 tests/build pass. The e2e WASD diagonal check now presses/releases chord keys concurrently: sequential key round-trips let W move alone for ~1 frame, and three 0.187's ~10% slower software-GL frames pushed the diagonal/cardinal ratio past 1.05 in CI.
 - `CHANGELOG.md` and `FEATURES.md` moved into `docs/` (#460); multiplayer planning docs live under `docs/projects/multi/`.
 
 ### Docs

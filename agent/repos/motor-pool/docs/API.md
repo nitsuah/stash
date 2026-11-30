@@ -20,7 +20,42 @@ http://localhost:3000/api
 
 ## Authentication
 
-No authentication required in the current release.
+Two layers:
+
+1. **Dashboard gate.** Every route except `/login`, `POST /auth/login` and `/health` needs the dashboard token (`DASHBOARD_TOKEN`, as `Authorization: Bearer` or the session cookie from `/login`), or a valid API token. Exceptions for local development only, both off by default and ignored in production: `DASHBOARD_ALLOW_LOOPBACK_NOAUTH=1`, and `MP_AUTH_DEV_MODE=1` (below), which admit plain loopback requests without a token.
+2. **Principals.** Some routes also need an API token belonging to a principal with the right role. Send `Authorization: Bearer mp_<id>_<secret>`, or sign in at `/login` with the API token (the session then acts as that principal until the token is revoked or expires).
+
+| Routes | Roles |
+| --- | --- |
+| `POST /api/workspace/exec`, `/api/worktrees*` | `superadmin`, `operator` |
+| `/api/admin/*` | `superadmin` |
+| `/api/imps*` | `superadmin`, `operator`, `dispatcher` |
+| `/api/runner/*` | `runner` |
+| `GET /api/me` | any principal |
+
+A missing or invalid token returns `401 {"success": false, "error": "Unauthorized"}` with `WWW-Authenticate: Bearer`; a valid token with the wrong role returns `403 {"success": false, "error": "Forbidden"}`; if the token store itself fails, the request is refused with `503`.
+
+**Bootstrap.** Set `MP_BOOTSTRAP_TOKEN` (at least 32 characters; `node dashboard/scripts/mp-auth.mjs gen-bootstrap` prints one) before the first start. With no principals yet, it becomes the token of a `superadmin` principal. Mint your own tokens with it, then revoke it (`DELETE /api/admin/tokens/<id>`; `GET /api/admin/tokens?principal=superadmin` shows the id, which is `bootstrap` unless the value was in `mp_…` form).
+
+**Local development.** `MP_AUTH_DEV_MODE=1` makes plain loopback requests (loopback socket and Host, no proxy headers) act as the `dev` superadmin. Off by default; ignored under `NODE_ENV=production`.
+
+### Principals and tokens (superadmin)
+
+| Method | Path | Body / query | Result |
+| --- | --- | --- | --- |
+| GET | `/api/admin/principals` | | `{ principals: [...] }` |
+| POST | `/api/admin/principals` | `{ id, role, name?, tenant? }` | `201 { principal }`; 409 if the id exists |
+| DELETE | `/api/admin/principals/:id` | | disables it and revokes its tokens; 409 for the last active superadmin |
+| GET | `/api/admin/tokens` | `?principal=<id>` | `{ tokens: [...] }` (never the token or its hash) |
+| POST | `/api/admin/tokens` | `{ principalId, label?, expiresInDays? (1-3650, default 90), scopes? }` | `201 { token: { id, token, expiresAt, ... } }`; the plaintext `token` is shown only here |
+| DELETE | `/api/admin/tokens/:id` | | revokes it at once |
+| GET | `/api/me` | | `{ principal: { id, name, role, tenant, via } }` |
+
+Admin responses carry `Cache-Control: no-store`. From a shell: `MP_TOKEN=<superadmin token> node dashboard/scripts/mp-auth.mjs mint austin-cc --label laptop` (see the script header for every command; in Compose run it with `docker exec -e MP_TOKEN agent-dashboard node scripts/mp-auth.mjs …`).
+
+### WebSocket `/ws/events`
+
+The socket is attributed to a principal from the upgrade's `Authorization` header or a token-bound session cookie, or later by sending `{ "type": "auth", "token": "mp_…" }` (reply `authenticated` or `auth_failed`; five failures close the socket with 1008). Job events (`event_type` starting with `job_`, carrying `metadata.job = { id, owner_id, tenant, visibility }`) are delivered only to the job's owner, to superadmins, and to the same tenant when `visibility` is `tenant`. A socket without a principal receives no job events. A socket that has neither a principal nor the dashboard credential is upgraded only so it can send `auth`: it gets no events and cannot subscribe until then, and it is closed after 10 seconds without authenticating. Clients cannot publish `job_*` event types to channels.
 
 ## Common Response Format
 
@@ -727,7 +762,9 @@ Content-Type: application/json
 
 ## Workspace File I/O
 
-The workspace routes require `WORKSPACE_PATH` to be set in `.env` and the `docker-compose.workspace.yml` overlay to be applied. Paths are sandboxed to `WORKSPACE_ROOT` — attempts to escape via `..` are rejected.
+The workspace routes require `WORKSPACE_PATH` to be set in `.env` and the `docker-compose.workspace.yml` overlay to be applied. Paths are sandboxed to `WORKSPACE_ROOT` — attempts to escape via `..` are rejected. Opened files and parent directories are also verified against the real workspace root before data is read or written (via `/proc/self/fd` on Linux; real-path and inode comparison on Windows and macOS), and a path that fails the check returns `400 Invalid path`. Workspace file operations require descriptor pinning (`/proc` on Linux) and are refused on every platform where it is unavailable. `WORKSPACE_REQUIRE_PINNED_FS=0` (also `false`, `no`, `off`) selects an unpinned best-effort check instead; it is ignored when `NODE_ENV` is `production` or `HOST` is not a loopback address, and a single startup warning is logged while it is active. Under the opt-out, a read, write, delete, mkdir or rename can reach or change files outside the workspace during a directory swap, and a delete, mkdir or rename can already have taken effect when the request fails, and a directory swapped and restored during a listing is not detected; it is for local development only. Writes through a file with more than one hard link are refused. Setting `WORKSPACE_REQUIRE_PINNED_FS=1` (or leaving it unset) requires pinning on every platform and refuses operations only where pinning is unavailable; behaviour is unchanged where it is available.
+
+Shell execution (`POST /api/workspace/exec` and the agent `bash` tool) is off by default and returns `403` until `WORKSPACE_EXEC=1` (or `true`) is set; public demo mode always returns `403`. Responses include `stdout`, `stderr`, `exitCode` (`124` on timeout), `timedOut` and `truncated`. When `WORKSPACE_EXEC_URL` is set (the base Compose file sets it), enabled commands run in the `exec-worker` sidecar; the URL never enables exec by itself. Then an unreachable or failing worker returns `502` (`503` when the worker token is unavailable, `504` when it does not answer within `EXEC_TIMEOUT_MS` plus 10 s) — the command is never run in the dashboard instead. Without `WORKSPACE_EXEC_URL`, enabled commands run in the dashboard process with the same `EXEC_TIMEOUT_MS` and `EXEC_MAX_OUTPUT_BYTES` limits.
 
 ### Status
 
@@ -1024,8 +1061,19 @@ Valid `event` values: `ci_pass`, `ci_fail`, `deploy`, `deploy_fail`, `alert`, `r
 
 ## TokenEconomizer Plugin
 
-The TokenEconomizer plugin exposes Microsoft's TokenEconomizer CLI as HTTP tools.
+The TokenEconomizer plugin exposes a **read-only** subset of Microsoft's TokenEconomizer CLI as HTTP tools.
 Requires the `tool-tokeneconomizer` service running (enable with `--profile tools`).
+
+The wrapper publishes no host port and listens only on the private `tokeneconomizer-network`, which
+only the dashboard joins. Outside a container it binds to `127.0.0.1` unless `TOKEN_ECONOMIZER_HOST`
+is set. The wrapper is disabled by default; enable it with `TOKEN_ECONOMIZER_HTTP_ENABLED=true` and
+a `TOKEN_ECONOMIZER_TOKEN` (24+ characters). Every route requires `Authorization: Bearer <TOKEN>`;
+the dashboard plugin sends it from `TOKEN_ECONOMIZER_TOKEN` on the server side only (never exposed to
+browser code). Forwarded headers are ignored unless `TOKEN_ECONOMIZER_TRUSTED_PROXIES` lists the proxy
+IPs/CIDRs. There is no generic `/exec` route; request bodies only select from the enums below and are never
+passed to the CLI. The wrapper answers mutating operations with `403` and other invalid input (including
+unknown properties) with `400`. Through the dashboard invoke route, any non-2xx wrapper response is returned
+as HTTP `502`, with the wrapper's status in the response body's `status` field.
 
 ### TokenEconomizer Tools
 
@@ -1033,13 +1081,16 @@ All endpoints: `POST /api/plugins/tokeneconomizer/tools/<tool>/invoke`
 
 | Tool | Description | Parameters |
 |------|-------------|------------|
-| `status` | Show TE status: learned facts, actions, costs | `{ scope?: "repo" \| "global" \| "none" }` |
-| `microskills` | List injected and forming micro-skill facts | `{ format?: "json" \| "text" }` |
-| `toolprune` | Tool pruning: denied tools, apply/restore/refresh | `{ action?: "measure" \| "apply" \| "restore" \| "refresh-catalog", measure?: object }` |
-| `config` | View or set TE config | `{ operation?: "list" \| "set" \| "unset", key?: string, value?: string }` |
+| `status` | Show TE status: learned facts, actions, costs | `{ json?: boolean }` |
+| `microskills` | List injected and forming micro-skill facts | `{}` |
+| `toolprune` | Show the proposed deny list, or measure it | `{ action?: "show" \| "measure" }` |
 | `repomap` | Show representation map for current repo | `{}` |
-| `repos` | List managed repos or migrate/merge | `{ operation?: "list" \| "migrate" \| "merge" }` |
+| `repos` | List repos with TE state | `{ operation?: "list" }` |
 | `doctor` | Run diagnostics on TE installation | `{}` |
+
+`config` (show) is disabled over HTTP; use the `te` CLI directly.
+`toolprune apply|restore|refresh-catalog` and `repos migrate|merge` are disabled over HTTP
+(wrapper status `403`); run them with the `te` CLI directly.
 
 ### Example Usage
 
@@ -1049,15 +1100,10 @@ curl -X POST http://localhost:3000/api/plugins/tokeneconomizer/tools/status/invo
   -H 'Content-Type: application/json' \
   -d '{"arguments": {}}'
 
-# List micro-skills
-curl -X POST http://localhost:3000/api/plugins/tokeneconomizer/tools/microskills/invoke \
-  -H 'Content-Type: application/json' \
-  -d '{"arguments": {"format": "json"}}'
-
-# Apply tool pruning
+# Show the proposed tool deny list
 curl -X POST http://localhost:3000/api/plugins/tokeneconomizer/tools/toolprune/invoke \
   -H 'Content-Type: application/json' \
-  -d '{"arguments": {"action": "apply"}}'
+  -d '{"arguments": {"action": "show"}}'
 
 # Run diagnostics
 curl -X POST http://localhost:3000/api/plugins/tokeneconomizer/tools/doctor/invoke \
@@ -1070,7 +1116,6 @@ curl -X POST http://localhost:3000/api/plugins/tokeneconomizer/tools/doctor/invo
 The plugin emits events on the `plugins` channel:
 - `tokeneconomizer.invoked` — tool called
 - `tokeneconomizer.failed` — tool failed
-- `tokeneconomizer.toolprune-applied` — tool pruning applied
 
 Subscribe via WebSocket `/ws/events` or query history: `GET /api/channels/plugins/history`.
 | POST | `/api/worktrees` | Launch an agent in a tmux worktree |

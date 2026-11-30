@@ -77,15 +77,19 @@ format caps a site's env vars at 4KB, and lifefire exceeds that.
 | Public path | Function | Notes |
 |---|---|---|
 | `GET /api/sync/ebay/authorize` | `ebay-authorize` | Redirects to eBay; CSRF `state` in a 10-min HttpOnly cookie |
-| `GET /api/sync/ebay/callback` | `ebay-callback` | Exchanges the code, returns the tokens **encrypted with `SYNC_MASTER_KEY`** to the SPA in the URL fragment (`/#ebay-connected=…`). The SPA accepts it only if this tab started the connect (a `sessionStorage` marker set on the Connect click) |
-| `POST /api/sync/ebay/sync` | `ebay-sync` | Body `{tokens: <blob>}`; returns ledger `entries` (+ a new blob if refreshed). The SPA merges them into `localStorage` |
+| `GET /api/sync/ebay/callback` | `ebay-callback` | Exchanges the code, stores the tokens **encrypted with `SYNC_MASTER_KEY`** in HttpOnly grant cookies (`ebay_grant.*`, path `/api/sync/ebay`), and returns `/#ebay-connected=cookie`. The SPA accepts the result only if this tab started the connect (a per-attempt nonce) |
+| `POST /api/sync/ebay/sync` | `ebay-sync` | Reads the grant cookie; returns ledger `entries` and rewrites the cookie when tokens are refreshed. The SPA merges the entries into `localStorage` |
 | `GET/POST /api/sync/ebay/marketplace-account-deletion` | `ebay-marketplace-account-deletion` | See below |
 | `GET /api/sync/ebay/status` | `ebay-status` | Express returns `configured`/`connected`/`lastSyncOutcome`; the Netlify function returns `configured` only. Hosted connection state stays in the sealed browser blob; hosted outcome persistence is pending #326 |
 
-No eBay data is stored server-side. The browser holds an opaque blob
-(`localStorage` key `fire_tracker_ebay_token`, kept out of JSON backups) that
-only the Functions can decrypt. Status and the sync on/off toggle are computed
-in the browser in this mode (`app/lib/side-gig.js`).
+No eBay data is stored server-side. The encrypted grant lives in HttpOnly,
+`SameSite=Strict` cookies scoped to `/api/sync/ebay` (split into chunks when
+large; see `app/lib/grant-cookie.js`), so page scripts never hold it. The
+`localStorage` key `fire_tracker_ebay_token` keeps only the marker `cookie`
+(kept out of JSON backups). A browser that still holds a sealed blob from
+before this change sends it once; the Function moves it into the cookie and
+answers with the marker. Status and the sync on/off toggle are computed in the
+browser in this mode (`app/lib/side-gig.js`).
 
 Netlify environment variables (Site configuration → Environment variables):
 
@@ -183,9 +187,10 @@ SYNC_MASTER_KEY=      # 64 hex chars — seals the PKCE cookie and encrypts the 
 | Path | Self-hosted (`app/routes/etsy.js`) | Browser-only (`netlify/functions/etsy.mjs`) |
 |---|---|---|
 | `GET /api/sync/etsy/authorize` | Redirects to `https://www.etsy.com/oauth/connect` with a PKCE challenge; state + verifier ride in a sealed, 10-minute HttpOnly cookie (`etsy_oauth`, path `/api/sync/etsy`) | Same |
-| `GET /api/sync/etsy/callback` | Checks state, exchanges the code with the verifier, saves the tokens to `tokens-etsy.json` (AES-256-GCM via `app/lib/token-store.js`, like eBay), returns to `/#etsy-connected=stored`. Exempt from the API-key gate; the sealed cookie is its trust boundary | Same exchange; returns the tokens **sealed with `SYNC_MASTER_KEY`** in the fragment (`/#etsy-connected=<blob>`). The browser keeps the blob under `fire_tracker_etsy_token` (not in `fire_tracker_state` or its backups) and can't read it |
-| `POST /api/sync/etsy/sync` | Pulls receipts, merges new ones into the server ledger, records the last sync | Body `{tokens, since?}`; returns `entries` (+ a resealed blob when tokens rotated or the shop id was looked up). The SPA merges them into `localStorage` |
-| `GET /api/sync/etsy/status`, `POST /api/sync/etsy/toggle`, `POST /api/sync/etsy/disconnect` | Server routes | **Browser-only fallback:** computed/stored in the browser (`app/lib/etsy-sync.js`); the Function answers `404` for these |
+| `GET /api/sync/etsy/callback` | Checks state, exchanges the code with the verifier, saves the tokens to `tokens-etsy.json` (AES-256-GCM via `app/lib/token-store.js`, like eBay), returns to `/#etsy-connected=stored`. Exempt from the API-key gate; the sealed cookie is its trust boundary | Same exchange; stores the tokens **sealed with `SYNC_MASTER_KEY`** in HttpOnly grant cookies (`etsy_grant.*`, path `/api/sync/etsy`) and returns `/#etsy-connected=cookie`. The page never holds the grant; `fire_tracker_etsy_token` (not in `fire_tracker_state` or its backups) keeps only the marker |
+| `POST /api/sync/etsy/sync` | Pulls receipts, merges new ones into the server ledger, records the last sync | Body `{since?}`; reads the grant cookie, returns `entries`, and rewrites the cookie when tokens rotated or the shop id was looked up. The SPA merges the entries into `localStorage` |
+| `GET /api/sync/etsy/status`, `POST /api/sync/etsy/toggle` | Server routes | **Browser-only fallback:** computed/stored in the browser (`app/lib/etsy-sync.js`); the Function answers `404` for these |
+| `POST /api/sync/etsy/disconnect` | Server route | Clears the grant cookie |
 
 The SPA only accepts an `#etsy-connected=` / `#etsy-error=` result when this tab started the connect (a `sessionStorage` marker), like eBay and CoinTracker.
 
@@ -260,7 +265,7 @@ The Cloudflare layer in front of CoinTracker rejects the default Node/undici use
 | `POST /api/sync/cointracker/inspect` | Body `{token}`. Returns the MCP tool catalog (names, descriptions, argument names; no portfolio data) and which tool is used for balances |
 | `POST /api/sync/cointracker/disconnect` | Body `{token}`. Revokes the refresh token (best effort) |
 
-Express serves these from `app/routes/cointracker.js`, and the Netlify deploy from `netlify/functions/cointracker.mjs`. Both wrap `app/lib/cointracker-handlers.js` and `app/lib/cointracker-connector.js` (OAuth, a minimal Streamable-HTTP MCP client, and the normalizer). **Nothing is stored server-side** in either runtime. The browser keeps the sealed token in `localStorage` (`fire_cointracker_token`, outside `fire_tracker_state`, so JSON backups never carry it). Rotating `SYNC_MASTER_KEY` disconnects every browser.
+Express serves these from `app/routes/cointracker.js`, and the Netlify deploy from `netlify/functions/cointracker.mjs`. Both wrap `app/lib/cointracker-handlers.js` and `app/lib/cointracker-connector.js` (OAuth, a minimal Streamable-HTTP MCP client, and the normalizer). **Nothing is stored server-side** in either runtime. The sealed token lives in HttpOnly grant cookies (`cointracker_grant.*`, path `/api/sync/cointracker`; plain-http self-hosted installs get them without `Secure`), and `localStorage` (`fire_cointracker_token`, outside `fire_tracker_state`) keeps only the marker `cookie`. Rotating `SYNC_MASTER_KEY` disconnects every browser.
 
 The callback is exempt from the Express `FIRE_API_KEY` gate, because it is a browser redirect from CoinTracker (like the Drive callback). The encrypted state/PKCE cookie is its trust boundary.
 
@@ -520,6 +525,7 @@ GDRIVE_CLIENT_ID=                                    # Google OAuth 2.0 Web appl
 GDRIVE_CLIENT_SECRET=                                # Google OAuth 2.0 Web application client secret
 GDRIVE_REDIRECT_URI=                                  # Optional; defaults to the local callback URL (self-hosted) or the request origin (hosted)
 GDRIVE_BACKUP_FOLDER_ID=                              # Optional: Drive folder ID (auto-created if blank)
+FIRE_ALLOW_LEGACY_BACKUP_RESTORE=                    # Optional: set to 1 to restore older backups that are not bound to a Google account
 SYNC_MASTER_KEY=                                      # Required: 64 hex chars (openssl rand -hex 32); encrypts backups and the Drive token
 ```
 
@@ -527,15 +533,15 @@ SYNC_MASTER_KEY=                                      # Required: 64 hex chars (
 
 `netlify/functions/gdrive-backup.mjs` serves `/api/backup/drive` and `/api/backup/drive/*` (two `netlify.toml` rewrites placed before the `/api/*` catch-all). It reuses the Drive API and AES-256-GCM helpers in `app/lib/gdrive-backup.js`. It is stateless, like the Etsy function:
 
-- **Connect:** `GET /authorize` puts the OAuth state in a sealed HttpOnly cookie and redirects to Google. `GET /callback` exchanges the code and redirects to `/#gdrive-connected=<blob>`, where the blob is the tokens sealed with `SYNC_MASTER_KEY`. Failures redirect to `/#gdrive-error=<code>`. The browser keeps the blob under the `fire_tracker_gdrive_token` localStorage key, which is never part of `fire_tracker_state` or its backups. It only accepts a fragment from a connect that this tab started.
-- **Back up:** `POST /api/backup/drive` with `{tokens, state}`. There is no db.json on this deploy, so the browser sends its own state. The function encrypts it and uploads only ciphertext.
-- **List:** `GET /list` with the blob in an `X-GDrive-Tokens` header.
-- **Restore:** `POST /restore` with `{tokens, fileId}` returns `{state}` decrypted. The browser applies it through `sanitizeState` and `saveState`, then reloads.
+- **Connect:** `GET /authorize` puts the OAuth state in a sealed HttpOnly cookie and redirects to Google. `GET /callback` exchanges the code and stores the tokens sealed with `SYNC_MASTER_KEY` in HttpOnly grant cookies (`gdrive_grant.*`, path `/api/backup/drive`), and redirects to `/#gdrive-connected=cookie`. Failures redirect to `/#gdrive-error=<code>`. The page never holds the grant; the `fire_tracker_gdrive_token` localStorage key, never part of `fire_tracker_state` or its backups, keeps only the marker. It only accepts a fragment from a connect that this tab started.
+- **Back up:** `POST /api/backup/drive` with `{state}` (the grant comes from the cookie). There is no db.json on this deploy, so the browser sends its own state. The function encrypts it and uploads only ciphertext.
+- **List:** `GET /list` (the grant comes from the cookie).
+- **Restore:** `POST /restore` with `{fileId}` returns `{state}` decrypted. The browser applies it through `sanitizeState` and `saveState`, then reloads.
 - **Status:** `GET /status` reports whether the client and key are configured. The browser decides "connected" from its blob.
 - **Token refresh:** when the access token is refreshed, the response carries a resealed `tokens` blob, even if the Drive call then failed.
 - **Errors:** every response is JSON. An unreadable blob returns `401 gdrive_token_invalid` and a revoked grant returns `401 gdrive_revoked`; in both cases the browser drops the blob. A backup encrypted with a different `SYNC_MASTER_KEY`, or a corrupted file, returns `422 gdrive_backup_unreadable`.
 
-Netlify env: `GDRIVE_CLIENT_ID`, `GDRIVE_CLIENT_SECRET` and `SYNC_MASTER_KEY`, plus optional `GDRIVE_REDIRECT_URI` and `GDRIVE_BACKUP_FOLDER_ID`. **Manual step:** add `https://lifefire.netlify.app/api/backup/drive/callback` as an authorized redirect URI on the GCP OAuth client. Without it, Google rejects the connect with `redirect_uri_mismatch`. Backups are encrypted with the deploy's `SYNC_MASTER_KEY`, so a hosted backup can only be restored where that same key is set.
+Netlify env: `GDRIVE_CLIENT_ID`, `GDRIVE_CLIENT_SECRET` and `SYNC_MASTER_KEY`, plus optional `GDRIVE_REDIRECT_URI` and `GDRIVE_BACKUP_FOLDER_ID`. **Manual step:** add `https://lifefire.netlify.app/api/backup/drive/callback` as an authorized redirect URI on the GCP OAuth client. Without it, Google rejects the connect with `redirect_uri_mismatch`. Backups are encrypted with the deploy's `SYNC_MASTER_KEY`, so a hosted backup can only be restored where that same key is set. Backups are also bound to the Google account that wrote them (`v: 2`); backups written before that are refused on restore unless `FIRE_ALLOW_LEGACY_BACKUP_RESTORE=1` is set. The next backup after a legacy restore is written in the bound format.
 
 ### Security Note
 
@@ -568,7 +574,21 @@ SYNC_MASTER_KEY=     # 64 hex chars — required to encrypt stored OAuth tokens
 ### Products Requested
 
 - `investments` — brokerage positions and balances (requires Plaid Partner approval for some institutions)
-- `auth` — bank account balances
+
+### Read-only boundary
+
+The Plaid integration is strictly read-only. The test `tests/unit/plaid-read-only-boundary.test.mjs` pins the six Plaid endpoints the service may call:
+
+- `/link/token/create`
+- `/item/public_token/exchange`
+- `/item/get`
+- `/accounts/balance/get`
+- `/investments/holdings/get`
+- `/transactions/sync`
+
+No `transfer`, `payment`, `processor`, or `signal` endpoints are used. The `products` parameter is only ever set to `['investments']`. The Express routes (`app/routes/plaid.js`) and the Netlify Function (`netlify/functions/plaid.mjs`) never call Plaid directly — all Plaid HTTP goes through the shared `plaidPost` helper in `app/lib/plaid-service.js`.
+
+Manual CSV import remains the fallback when Plaid sync is not available or the institution is not covered.
 
 ### What's Synced
 
@@ -586,16 +606,31 @@ Fidelity's support via Plaid depends on Plaid's institution coverage and Fidelit
 - ✅ Exchange Public Token endpoint: `POST /api/sync/plaid/exchange`
 - ✅ Sync Positions endpoint: `POST /api/sync/plaid/positions`
 - ✅ Sync Accounts endpoint: `POST /api/sync/plaid/accounts`
+- ✅ Transactions endpoint: `POST /api/sync/plaid/transactions` (cursor-based `/transactions/sync`)
 - ✅ Status check endpoint: `GET /api/sync/plaid/status` (returns connected state, item count)
 - ✅ Plaid Link SDK embedded in Settings page (`initPlaidLink()`)
 - ✅ Connection status check (`checkPlaidConnection()`)
 - ⏳ Requires `PLAID_CLIENT_ID`, `PLAID_SECRET`, `SYNC_MASTER_KEY` environment variables to function
 
+### One service, two adapters
+
+Every Plaid call lives in `app/lib/plaid-service.js`: Link token, public-token exchange, accounts, positions and cursor-based transaction sync, plus the merge helpers. It has no Express or Netlify import. `app/routes/plaid.js` (self-hosted) and `netlify/functions/plaid.mjs` (hosted) only decide where tokens and rows are kept, so both deploys run the same flow with the same responses:
+
+- Access tokens never reach the browser. Self-hosted keeps them in the encrypted token store (`app/lib/token-store.js`); hosted seals them into the grant cookie described below.
+- `public_token` must look like `public-<env>-<id>`; anything else gets a 400 before Plaid is called. `toggle` needs a boolean `enabled`.
+- Error bodies are generic. Only Plaid's `error_code` is kept, never its message or payload, and logs carry codes only.
+- Without `PLAID_CLIENT_ID`/`PLAID_SECRET`, status answers `configured: false` and every Plaid call answers 503 (also for Items linked before the credentials were removed), so the card shows "not configured" and hides the Link button. The button reads "Link another account" once one is linked.
+- **Re-link uses Plaid's update mode.** Status lists `reauthItemIds` (ids only). `create-link-token` with `{ itemId }` opens Link for that Item with its server-held grant; afterwards `POST /api/sync/plaid/repair { itemId }` asks Plaid (`/item/get`) whether the grant works and clears the flag, or answers 409 with Plaid's error code. The Item keeps its id, cursor and rows; nothing is exchanged.
+- A transaction sync merges its Item states into the store as it is when the sync finishes, so an Item linked or re-synced meanwhile is kept. A reply missing its `accounts`/`holdings` array, or a malformed transaction page, fails only that Item.
+- Hosted status renews the grant cookie only in its last 30 days (or to move a pre-cookie token into the cookie). Sync and link responses renew it every time, so a slow status response can't roll the cookie back to a pre-sync cursor.
+- Plaid webhooks are not used; sync is pull-based (Sync Now and the Link flow).
+- `tests/unit/plaid-contract.test.mjs` runs the same contract against both adapters with Plaid mocked.
+
 ### Browser-only deploy (Netlify Function)
 
 `netlify.toml` rewrites every `/api/sync/plaid/*` path to `netlify/functions/plaid.mjs`. That rule comes before the generic `/api/*` fallback.
 
-- No access token is stored on the server. The function returns the linked items to the browser in an AES-256-GCM token, sealed with a key derived from `SYNC_MASTER_KEY`. The browser keeps it in `localStorage` (`fire_plaid_hosted_token`). The token also carries the transaction cursor.
+- No access token is stored on the server. The function seals the linked items in an AES-256-GCM token with a key derived from `SYNC_MASTER_KEY`, and keeps it in HttpOnly grant cookies (`plaid_grant.*`, path `/api/sync/plaid`; `app/lib/grant-cookie.js`) that page scripts can't read. `localStorage` (`fire_plaid_hosted_token`) keeps only the marker `cookie`; a browser that still holds a token from before this change sends it once and gets the marker back. The token also carries the transaction cursor.
 - The token has a rolling 180-day expiry that renews on every call.
 - If the token is expired or can't be read, the function returns `401 {"code":"INVALID_TOKEN"}`. The browser then clears the token so the user can link again. A new link doesn't need the old token to be readable.
 - Accounts, positions and transactions return `syncedItemIds`, `failedItems` (`{ itemId, code }`, where `code` is Plaid's `error_code`) and a `warning` when the sync is partial. The browser merges data only for the items that synced.
@@ -607,6 +642,33 @@ The site is public, so the function is locked with an owner key:
 | `PLAID_CLIENT_ID`, `PLAID_SECRET`, `PLAID_ENV` | As for Express |
 | `SYNC_MASTER_KEY` | 64 hex characters. The function returns 503 before calling Plaid if it is missing or malformed. |
 | `PLAID_HOSTED_ACCESS_KEY` | Required whenever `PLAID_ENV` is not `sandbox`. Every request must send it in the `x-fire-plaid-access` header. The browser asks for the key once and stores it in `localStorage`. Without it, anyone could link Items, which are billed per Item, on this deploy's Plaid credentials. |
+
+---
+
+## Stripe (Self-hosted, read-only balance-transaction client)
+
+**Purpose:** Store a restricted Stripe key for a future read-only balance-transaction import.  
+**Status:** Self-hosted credential/status routes are implemented. The read-only client is tracked separately by #346; no sync endpoint, sync outcome, or UI integration is available yet.  
+**Auth type:** Stripe restricted API key (`rk_test_…` or `rk_live_…`); do not use a full secret key (`sk_…`).
+
+### Setup
+
+1. Create a Stripe restricted key with only the balance-transaction read permission needed by the connector.
+2. Set `SYNC_MASTER_KEY` to 64 hexadecimal characters; it is required for encrypted local credential storage.
+3. Keep the existing `FIRE_API_KEY` configured. The self-hosted `/api/sync/*` routes use Fire's API-key boundary.
+
+### Self-hosted API
+
+| Path | Behavior |
+| --- | --- |
+| `GET /api/sync/stripe/status` | Reports local `configured`, `connected`, `webhookConfigured`, and `lastUpdated`; it does not contact Stripe or validate a key with the provider. |
+| `POST /api/sync/stripe/credentials` | Stores `restrictedKey` and optional `webhookSigningSecret`. Only these fields are accepted; the response is status-only and does not return secrets. |
+| `DELETE /api/sync/stripe/disconnect` | Deletes the local encrypted credential record. It does not revoke the key at Stripe; remote revocation is an owner action. |
+| `POST /api/sync/stripe/webhook` | Stripe webhook receiver. Verifies the `Stripe-Signature` header (HMAC-SHA256 over the raw body, timing-safe, 5-minute timestamp tolerance) with the stored `webhookSigningSecret`; answers 503 until `SYNC_MASTER_KEY` and a signing secret are configured and a generic 400 on any verification failure. Exempt from session and API-key auth (the signature is the trust boundary), rate limited. **Replay protection:** after signature verification, the event `id` is looked up in a durable JSON store under the data directory (atomic write via temp file + rename). If present, responds `200 { received: true, duplicate: true }` without reprocessing. Otherwise records `{ id, type, receivedAt }` and processes. Store capped at 10,000 entries; entries older than 30 days are pruned on each write. Concurrency-safe via in-process promise chain. Event ID validated against `^evt_[A-Za-z0-9_]+$`; invalid ID returns 400. (#491) |
+
+Credentials are stored in the self-hosted `tokens-stripe.json` record under the configured data directory through the existing AES-256-GCM token store. The restricted key and optional webhook secret are not placed in browser storage. Hosted Netlify has no Stripe function or credential store; do not configure Stripe secrets there.
+
+`webhookConfigured` is a local presence/format signal only. There is no webhook endpoint or sync outcome in the current implementation.
 
 ---
 
