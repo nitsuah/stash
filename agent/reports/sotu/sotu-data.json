@@ -1,14 +1,14 @@
 {
- "generated_at": "2026-11-23T10:10+00:00",
+ "generated_at": "2026-11-30T10:10+00:00",
  "source": "local TASKS.md",
  "missing_tasks_file": [],
  "stale_refs": [],
  "counts": {
   "P0": 0,
-  "P1": 20,
-  "P2": 23,
-  "P3": 26,
-  "none": 3
+  "P1": 18,
+  "P2": 20,
+  "P3": 24,
+  "none": 7
  },
  "needs_you": [
   {
@@ -25,73 +25,57 @@
  ],
  "kickoff": [
   {
+   "repo": "vigil",
+   "title": "Repository sync stuck at \"Step 1 of 2\" on Cloudflare (vigil#305): code shipped, live verification open.",
+   "ref": "TASKS.md:9",
+   "priority": "P1",
+   "status": "in-progress",
+   "owner": null,
+   "section": "In Progress",
+   "criteria": null,
+   "parked": false,
+   "tier": "1",
+   "initiative": false,
+   "routine_candidate": false,
+   "score": 65,
+   "prompt": "Kick off vigil (C:\\Users\\ajhar\\code\\vigil): \"Repository sync stuck at \"Step 1 of 2\" on Cloudflare (vigil#305): code shipped, live verification open.\" (TASKS.md:9, P1). Read the item and its sub-bullets in TASKS.md, confirm scope with me in 3 bullets, then work on a feature branch with a PR; run tests in Docker."
+  },
+  {
    "repo": "fire",
-   "title": "Serve Plaid on the Netlify deploy (lifefire.netlify.app)",
-   "ref": "docs/TASKS.md:46",
+   "title": "Live Plaid sandbox run on the hosted deploy",
+   "ref": "docs/TASKS.md:79",
    "priority": "P1",
    "status": "todo",
    "owner": null,
    "section": "P1 — Integration & workflow improvements",
-   "criteria": "Link, public-token exchange, account/position refresh, and transaction sync all work on lifefire.netlify.app; each hosted function has unit coverage; browser smoke coverage exercises the hosted routes; no /api/sync/plaid/* request can fall through to an HTML Netlify 404.",
+   "criteria": "on lifefire.netlify.app, Link → exchange → accounts → positions → transactions succeeds against the Plaid sandbox, and a forced `ITEM_LOGIN_REQUIRED` (sandbox `/sandbox/item/reset_login`) recovers through the Re-link (update mode) button.",
    "parked": false,
    "tier": "1",
    "initiative": false,
    "routine_candidate": false,
    "score": 65,
-   "prompt": "Kick off fire (C:\\Users\\ajhar\\code\\fire): \"Serve Plaid on the Netlify deploy (lifefire.netlify.app)\" (docs/TASKS.md:46, P1). Read the item and its sub-bullets in TASKS.md, confirm scope with me in 3 bullets, then work on a feature branch with a PR; run tests in Docker. Acceptance criteria: Link, public-token exchange, account/position refresh, and transaction sync all work on lifefire.netlify.app; each hosted function has unit coverage; browser smoke coverage exercises the hosted routes; no /api/sync/plaid/* request can fall through to an HTML Netlify 404."
+   "prompt": "Kick off fire (C:\\Users\\ajhar\\code\\fire): \"Live Plaid sandbox run on the hosted deploy\" (docs/TASKS.md:79, P1). Read the item and its sub-bullets in TASKS.md, confirm scope with me in 3 bullets, then work on a feature branch with a PR; run tests in Docker. Acceptance criteria: on lifefire.netlify.app, Link → exchange → accounts → positions → transactions succeeds against the Plaid sandbox, and a forced `ITEM_LOGIN_REQUIRED` (sandbox `/sandbox/item/reset_login`) recovers through the Re-link (update mode) button."
   },
   {
    "repo": "motor-pool",
-   "title": "Principals & API tokens: `principals`/`api_tokens` tables, bootstrap superadmin, `requireAuth` on exec/worktree/admin/imps routes, per-principal WebSocket event filtering.",
-   "ref": "docs/TASKS.md:22",
+   "title": "Durable job queue: `jobs`/`job_events` in Postgres, claim/lease/heartbeat/reaper/cancel/hold with fencing, `/api/imps` CRUD.",
+   "ref": "docs/TASKS.md:25",
    "priority": "P1",
    "status": "todo",
    "owner": null,
    "section": "P1 - High",
-   "criteria": "unauthenticated `/api/workspace/exec` returns 401; a dispatcher cannot see another principal's job events over WS.",
+   "criteria": "Postgres-backed tests for claim exclusivity, lease-expiry requeue, attempts cap, cancel and stale-complete fencing.",
    "parked": false,
    "tier": "1",
    "initiative": false,
    "routine_candidate": false,
    "score": 65,
-   "prompt": "Kick off motor-pool (C:\\Users\\ajhar\\code\\motor-pool): \"Principals & API tokens: `principals`/`api_tokens` tables, bootstrap superadmin, `requireAuth` on exec/worktree/admin/imps routes, per-principal WebSocket event filtering.\" (docs/TASKS.md:22, P1). Read the item and its sub-bullets in TASKS.md, confirm scope with me in 3 bullets, then work on a feature branch with a PR; run tests in Docker. Acceptance criteria: unauthenticated `/api/workspace/exec` returns 401; a dispatcher cannot see another principal's job events over WS."
-  },
-  {
-   "repo": "vigil",
-   "title": "Journeys in vigil, beyond detection (see the 2026-10-09 journeys brief).",
-   "ref": "TASKS.md:36",
-   "priority": "P1",
-   "status": "todo",
-   "owner": null,
-   "section": "Epic: Visual best practices (from stash SOTU 2026-W41)",
-   "criteria": "a repo with no journeys can be scaffolded from vigil. Then promote `journeys` out of `INFORMATIONAL_PRACTICES`.",
-   "parked": false,
-   "tier": "1",
-   "initiative": false,
-   "routine_candidate": false,
-   "score": 65,
-   "prompt": "Kick off vigil (C:\\Users\\ajhar\\code\\vigil): \"Journeys in vigil, beyond detection (see the 2026-10-09 journeys brief).\" (TASKS.md:36, P1). Read the item and its sub-bullets in TASKS.md, confirm scope with me in 3 bullets, then work on a feature branch with a PR; run tests in Docker. Acceptance criteria: a repo with no journeys can be scaffolded from vigil. Then promote `journeys` out of `INFORMATIONAL_PRACTICES`."
-  },
-  {
-   "repo": "vhs",
-   "title": "Confirmed review tapes don't appear in the Collection until it re-renders ([#79](https://github.com/nitsuah/vhs/issues/79)) — ~~`setActiveTab()` never calls `renderInv()`~~ (fixed in #91); still to do: restore the 19-card check in `tests/journeys/review.spec.js`",
-   "ref": "docs/TASKS.md:13",
-   "priority": "P1",
-   "status": "todo",
-   "owner": null,
-   "section": "Todo",
-   "criteria": null,
-   "parked": false,
-   "tier": "2",
-   "initiative": false,
-   "routine_candidate": false,
-   "score": 60,
-   "prompt": "Kick off vhs (C:\\Users\\ajhar\\code\\vhs): \"Confirmed review tapes don't appear in the Collection until it re-renders ([#79](https://github.com/nitsuah/vhs/issues/79)) — ~~`setActiveTab()` never calls `renderInv()`~~ (fixed in #91); still to do: restore the 19-card check in `tests/journeys/review.spec.js`\" (docs/TASKS.md:13, P1). Read the item and its sub-bullets in TASKS.md, confirm scope with me in 3 bullets, then work on a feature branch with a PR; run tests in Docker."
+   "prompt": "Kick off motor-pool (C:\\Users\\ajhar\\code\\motor-pool): \"Durable job queue: `jobs`/`job_events` in Postgres, claim/lease/heartbeat/reaper/cancel/hold with fencing, `/api/imps` CRUD.\" (docs/TASKS.md:25, P1). Read the item and its sub-bullets in TASKS.md, confirm scope with me in 3 bullets, then work on a feature branch with a PR; run tests in Docker. Acceptance criteria: Postgres-backed tests for claim exclusivity, lease-expiry requeue, attempts cap, cancel and stale-complete fencing."
   },
   {
    "repo": "ats-fill",
    "title": "Rework how releases reach the Chrome Web Store so they stop queuing behind review.",
-   "ref": "docs/TASKS.md:36",
+   "ref": "docs/TASKS.md:39",
    "priority": "P2",
    "status": "todo",
    "owner": null,
@@ -102,7 +86,23 @@
    "initiative": false,
    "routine_candidate": false,
    "score": 35,
-   "prompt": "Kick off ats-fill (C:\\Users\\ajhar\\code\\ats-fill): \"Rework how releases reach the Chrome Web Store so they stop queuing behind review.\" (docs/TASKS.md:36, P2). Read the item and its sub-bullets in TASKS.md, confirm scope with me in 3 bullets, then work on a feature branch with a PR; run tests in Docker. Acceptance criteria: a decision recorded here (or in `docs/release/chrome-web-store.md`); the release workflow publishes at most one pending review at a time, or only on the chosen schedule; a dispatch from `main` ships a release end to end without a review collision."
+   "prompt": "Kick off ats-fill (C:\\Users\\ajhar\\code\\ats-fill): \"Rework how releases reach the Chrome Web Store so they stop queuing behind review.\" (docs/TASKS.md:39, P2). Read the item and its sub-bullets in TASKS.md, confirm scope with me in 3 bullets, then work on a feature branch with a PR; run tests in Docker. Acceptance criteria: a decision recorded here (or in `docs/release/chrome-web-store.md`); the release workflow publishes at most one pending review at a time, or only on the chosen schedule; a dispatch from `main` ships a release end to end without a review collision."
+  },
+  {
+   "repo": "vhs",
+   "title": "Review `scripts/audit-metadata.js` dry-run output against the real collection before any `--apply` — PR #55 added the tool (dry-run by default, OMDb comparison, high-confidence-only corrections) but its own test plan left this unchecked: `--apply` was only ever dry-run against local test data because no `OMDB_API_KEY` was configured. Acceptance: a dry run over the ~500-title collection is reviewed by a human, then `--apply` is run (or specific corrections rejected with reasons).",
+   "ref": "docs/TASKS.md:28",
+   "priority": "P2",
+   "status": "todo",
+   "owner": null,
+   "section": "Todo",
+   "criteria": null,
+   "parked": false,
+   "tier": "2",
+   "initiative": false,
+   "routine_candidate": false,
+   "score": 30,
+   "prompt": "Kick off vhs (C:\\Users\\ajhar\\code\\vhs): \"Review `scripts/audit-metadata.js` dry-run output against the real collection before any `--apply` — PR #55 added the tool (dry-run by default, OMDb comparison, high-confidence-only corrections) but its own test plan left this unchecked: `--apply` was only ever dry-run against local test data because no `OMDB_API_KEY` was configured. Acceptance: a dry run over the ~500-title collection is reviewed by a human, then `--apply` is run (or specific corrections rejected with reasons).\" (docs/TASKS.md:28, P2). Read the item and its sub-bullets in TASKS.md, confirm scope with me in 3 bullets, then work on a feature branch with a PR; run tests in Docker."
   }
  ],
  "aging": [
@@ -162,7 +162,7 @@
   {
    "repo": "ats-fill",
    "title": "Rework how releases reach the Chrome Web Store so they stop queuing behind review.",
-   "ref": "docs/TASKS.md:36",
+   "ref": "docs/TASKS.md:39",
    "priority": "P2",
    "status": "todo",
    "owner": null,
@@ -176,43 +176,43 @@
   },
   {
    "repo": "ats-fill",
-   "title": "Add an opt-in \"Full auto\" fill mode (attach, fill, then submit) behind its own toggle.",
-   "ref": "docs/TASKS.md:55",
-   "priority": "P2",
+   "title": "Refresh showcase media (#312): re-render the feature tour from the updated `video/storyboard.mjs` (its audio and captions still say ats-fill never submits), recreate a launch-video source, recapture the site stills (including `site/assets/dashboard.webp`), and add visuals for the AI writing tools.",
+   "ref": "docs/TASKS.md:15",
+   "priority": null,
    "status": "todo",
    "owner": null,
    "section": "Todo",
-   "criteria": "toggle in Settings, off by default, with a plain warning; journeys cover a form that auto-submits and one that stops for review; the store listing and CHROMEWEBSTORE.md stop saying ats-fill never submits only once this ships.",
+   "criteria": null,
    "parked": false,
    "tier": "1",
    "initiative": false,
    "routine_candidate": false,
-   "score": 35
+   "score": 10
   },
   {
    "repo": "ats-fill",
-   "title": "Show the detected ATS when the application form is embedded in an iframe. _(fix shipped; e2e fixture still missing)_",
-   "ref": "docs/TASKS.md:45",
-   "priority": "P3",
+   "title": "Owner: the in-extension terms text says ats-fill never submits for you; update the consent wording to mention the opt-in Full auto submit setting.",
+   "ref": "docs/TASKS.md:16",
+   "priority": null,
    "status": "todo",
    "owner": null,
    "section": "Todo",
-   "criteria": "the readiness card names the ATS from the frame that owns the form; an e2e fixture with an embedded Greenhouse iframe covers it, and filling it logs exactly one tracker entry with both company and title.",
+   "criteria": null,
    "parked": false,
    "tier": "1",
    "initiative": false,
    "routine_candidate": false,
-   "score": 15
+   "score": 10
   },
   {
    "repo": "fire",
-   "title": "Serve Plaid on the Netlify deploy (lifefire.netlify.app)",
-   "ref": "docs/TASKS.md:46",
+   "title": "Live Plaid sandbox run on the hosted deploy",
+   "ref": "docs/TASKS.md:79",
    "priority": "P1",
    "status": "todo",
    "owner": null,
    "section": "P1 — Integration & workflow improvements",
-   "criteria": "Link, public-token exchange, account/position refresh, and transaction sync all work on lifefire.netlify.app; each hosted function has unit coverage; browser smoke coverage exercises the hosted routes; no /api/sync/plaid/* request can fall through to an HTML Netlify 404.",
+   "criteria": "on lifefire.netlify.app, Link → exchange → accounts → positions → transactions succeeds against the Plaid sandbox, and a forced `ITEM_LOGIN_REQUIRED` (sandbox `/sandbox/item/reset_login`) recovers through the Re-link (update mode) button.",
    "parked": false,
    "tier": "1",
    "initiative": false,
@@ -222,7 +222,7 @@
   {
    "repo": "fire",
    "title": "CoinTracker MCP integration for wallet discovery/investigation _(blocked on CoinTracker: the test account isn't enrolled in MCP early access)_",
-   "ref": "docs/TASKS.md:62",
+   "ref": "docs/TASKS.md:92",
    "priority": "P1",
    "status": "todo",
    "owner": null,
@@ -237,7 +237,7 @@
   {
    "repo": "fire",
    "title": "Etsy live run against a real shop (self-hosted and lifefire.netlify.app) once an Etsy app keystring is approved; record the result in `docs/integrations.md`.",
-   "ref": "docs/TASKS.md:137",
+   "ref": "docs/TASKS.md:170",
    "priority": "P1",
    "status": "todo",
    "owner": null,
@@ -252,7 +252,7 @@
   {
    "repo": "fire",
    "title": "README feature-parity and product-story refresh",
-   "ref": "docs/TASKS.md:142",
+   "ref": "docs/TASKS.md:175",
    "priority": "P1",
    "status": "todo",
    "owner": null,
@@ -267,7 +267,7 @@
   {
    "repo": "fire",
    "title": "Promo ledger audit",
-   "ref": "docs/TASKS.md:150",
+   "ref": "docs/TASKS.md:183",
    "priority": "P1",
    "status": "todo",
    "owner": null,
@@ -282,7 +282,7 @@
   {
    "repo": "fire",
    "title": "Feature-discovery pass for the GitHub landing page",
-   "ref": "docs/TASKS.md:158",
+   "ref": "docs/TASKS.md:191",
    "priority": "P1",
    "status": "todo",
    "owner": null,
@@ -297,7 +297,7 @@
   {
    "repo": "fire",
    "title": "Add provider-contract tests for all price/balance integrations",
-   "ref": "docs/TASKS.md:166",
+   "ref": "docs/TASKS.md:199",
    "priority": "P1",
    "status": "todo",
    "owner": null,
@@ -311,53 +311,8 @@
   },
   {
    "repo": "fire",
-   "title": "Add sync-health state to the Side Hustle Hub",
-   "ref": "docs/TASKS.md:170",
-   "priority": "P1",
-   "status": "todo",
-   "owner": null,
-   "section": "Follow-up architecture / tests",
-   "criteria": "eBay exposes last sync state in the hub; architecture can later extend the same component to Plaid, wallets, and Drive.",
-   "parked": false,
-   "tier": "1",
-   "initiative": false,
-   "routine_candidate": false,
-   "score": 65
-  },
-  {
-   "repo": "fire",
-   "title": "Model real eBay fee brackets in `calculateEbayFeesTotal` (`app/lib/side-gig.js`), not just a flat rate + order fee.",
-   "ref": "docs/TASKS.md:219",
-   "priority": "P1",
-   "status": "todo",
-   "owner": null,
-   "section": "PROD Phase 1 — Real-Time Data Connectors ✅ (open items in ROADMAP.md 2027 Q1)",
-   "criteria": "`ebay-category-rate` stores a fee-rule identifier (not a bare percentage), and `calculateEbayFeesTotal` resolves that rule's tiers/caps rather than multiplying one flat rate across the full transaction value.",
-   "parked": false,
-   "tier": "1",
-   "initiative": false,
-   "routine_candidate": false,
-   "score": 65
-  },
-  {
-   "repo": "fire",
-   "title": "Share Plaid operations between Express and the hosted Netlify function",
-   "ref": "docs/TASKS.md:58",
-   "priority": "P2",
-   "status": "todo",
-   "owner": null,
-   "section": "P1 — Integration & workflow improvements",
-   "criteria": "Express and Netlify share one Plaid operations module with no Express router import; existing route contracts and unit tests stay unchanged.",
-   "parked": false,
-   "tier": "1",
-   "initiative": false,
-   "routine_candidate": false,
-   "score": 35
-  },
-  {
-   "repo": "fire",
    "title": "CoinTracker export-file fallback when MCP isn't available",
-   "ref": "docs/TASKS.md:78",
+   "ref": "docs/TASKS.md:108",
    "priority": "P2",
    "status": "todo",
    "owner": null,
@@ -372,7 +327,7 @@
   {
    "repo": "fire",
    "title": "Etsy: exact fees instead of estimates",
-   "ref": "docs/TASKS.md:130",
+   "ref": "docs/TASKS.md:163",
    "priority": "P2",
    "status": "todo",
    "owner": null,
@@ -387,7 +342,7 @@
   {
    "repo": "fire",
    "title": "Verify Mercari/Poshmark export headers against real files",
-   "ref": "docs/TASKS.md:134",
+   "ref": "docs/TASKS.md:167",
    "priority": "P2",
    "status": "todo",
    "owner": null,
@@ -401,23 +356,8 @@
   },
   {
    "repo": "fire",
-   "title": "Fix the review-pass findings (label `bot:review`). Fixing one may change a baseline: regenerate it in Docker in the same PR.",
-   "ref": "docs/TASKS.md:180",
-   "priority": "P2",
-   "status": "todo",
-   "owner": null,
-   "section": "Nightly journeys + review-pass findings — Oct 9, 2026",
-   "criteria": null,
-   "parked": false,
-   "tier": "1",
-   "initiative": false,
-   "routine_candidate": false,
-   "score": 35
-  },
-  {
-   "repo": "fire",
    "title": "Split the long spots into ~21 s feature spots + one hero cut",
-   "ref": "docs/TASKS.md:186",
+   "ref": "docs/TASKS.md:221",
    "priority": "P2",
    "status": "todo",
    "owner": null,
@@ -432,7 +372,7 @@
   {
    "repo": "fire",
    "title": "Journey coverage: 23 of 92 spots.json features are tagged. After /promo culls `\"visual\": \"none\"`, add journeys for the user-visible rest (chaos mode, CD ladder, customize layout, CSV import, settings).",
-   "ref": "docs/TASKS.md:192",
+   "ref": "docs/TASKS.md:227",
    "priority": "P2",
    "status": "todo",
    "owner": null,
@@ -447,7 +387,7 @@
   {
    "repo": "fire",
    "title": "Run full penetration testing checklist from docs/security-hardening.md",
-   "ref": "docs/TASKS.md:248",
+   "ref": "docs/TASKS.md:285",
    "priority": "P2",
    "status": "todo",
    "owner": null,
@@ -462,7 +402,7 @@
   {
    "repo": "fire",
    "title": "Income vs. expense 12-month rolling trend view",
-   "ref": "docs/TASKS.md:279",
+   "ref": "docs/TASKS.md:316",
    "priority": "P2",
    "status": "todo",
    "owner": null,
@@ -477,7 +417,7 @@
   {
    "repo": "fire",
    "title": "FEATURES.md over-reports (40% culled): confirm trims. The 38 `\"visual\": \"none\"` ids in promo/spots.json are implementation details, sub-items or duplicates. Candidates to fold or drop from FEATURES.md: Webhook / Sync Framework (4), Prices internals (3), Architecture (3), `financial-overview` (duplicate of the tab), `smoke-test` (duplicate of MCP Smoke Test).",
-   "ref": "docs/TASKS.md:190",
+   "ref": "docs/TASKS.md:225",
    "priority": "P3",
    "status": "todo",
    "owner": null,
@@ -492,7 +432,7 @@
   {
    "repo": "fire",
    "title": "Stop exposing browser helpers as classic-script globals (`app/lib/fetch-utils.js` `fetchJson`, and the rest of `app/lib/`)",
-   "ref": "docs/TASKS.md:210",
+   "ref": "docs/TASKS.md:245",
    "priority": "P3",
    "status": "todo",
    "owner": null,
@@ -507,7 +447,7 @@
   {
    "repo": "fire",
    "title": "Optional multi-user mode (separate encrypted db.json per user, HTTP Basic auth gate)",
-   "ref": "docs/TASKS.md:287",
+   "ref": "docs/TASKS.md:324",
    "priority": "P3",
    "status": "todo",
    "owner": null,
@@ -520,24 +460,39 @@
    "score": 15
   },
   {
-   "repo": "motor-pool",
-   "title": "Principals & API tokens: `principals`/`api_tokens` tables, bootstrap superadmin, `requireAuth` on exec/worktree/admin/imps routes, per-principal WebSocket event filtering.",
-   "ref": "docs/TASKS.md:22",
-   "priority": "P1",
+   "repo": "fire",
+   "title": "Owner decision on hosted read-only Stripe (#598).",
+   "ref": "docs/TASKS.md:20",
+   "priority": null,
    "status": "todo",
    "owner": null,
-   "section": "P1 - High",
-   "criteria": "unauthenticated `/api/workspace/exec` returns 401; a dispatcher cannot see another principal's job events over WS.",
+   "section": "Stripe for the Side-Hustle Hub (#261)",
+   "criteria": null,
    "parked": false,
    "tier": "1",
    "initiative": false,
    "routine_candidate": false,
-   "score": 65
+   "score": 10
+  },
+  {
+   "repo": "fire",
+   "title": "Live-provider acceptance with the owner's restricted key (manual).",
+   "ref": "docs/TASKS.md:21",
+   "priority": null,
+   "status": "todo",
+   "owner": null,
+   "section": "Stripe for the Side-Hustle Hub (#261)",
+   "criteria": null,
+   "parked": false,
+   "tier": "1",
+   "initiative": false,
+   "routine_candidate": false,
+   "score": 10
   },
   {
    "repo": "motor-pool",
    "title": "Durable job queue: `jobs`/`job_events` in Postgres, claim/lease/heartbeat/reaper/cancel/hold with fencing, `/api/imps` CRUD.",
-   "ref": "docs/TASKS.md:24",
+   "ref": "docs/TASKS.md:25",
    "priority": "P1",
    "status": "todo",
    "owner": null,
@@ -552,7 +507,7 @@
   {
    "repo": "motor-pool",
    "title": "Imp runner: `imp-runner` service + `imp-docker` DinD sidecar, repo mirrors/worktrees, `claude -p` via 9router, stream → events, time/cost limits, pre-push gate (deny paths, diff cap, gitleaks), runner-side push and PR via GitHub App.",
-   "ref": "docs/TASKS.md:26",
+   "ref": "docs/TASKS.md:27",
    "priority": "P1",
    "status": "todo",
    "owner": null,
@@ -567,7 +522,7 @@
   {
    "repo": "motor-pool",
    "title": "Imps panel + `/imp` skill: list/detail/live tail/cancel in the dashboard; one-call dispatch from Claude Code.",
-   "ref": "docs/TASKS.md:28",
+   "ref": "docs/TASKS.md:29",
    "priority": "P1",
    "status": "todo",
    "owner": null,
@@ -582,21 +537,6 @@
   {
    "repo": "motor-pool",
    "title": "Measure dashboard startup and assess UI bundle splitting — Partial 2026-11-18: three.js now lazy-loads as a separate chunk; the browser startup baseline is still not collected. The three-sample local Ollama comparison for Developer, Research, and Website is recorded in `docs/METRICS.md`; it reduced visible first-token latency by 45.6–62.6%. The production build reports one 934.07 KB minified JS chunk (249.11 KB gzipped) and warns above its 500 KB chunk threshold. Collect a browser startup baseline before splitting heavy panels ([#116](https://github.com/nitsuah/motor-pool/issues/116)).",
-   "ref": "docs/TASKS.md:37",
-   "priority": "P2",
-   "status": "todo",
-   "owner": null,
-   "section": "P2 - Medium",
-   "criteria": null,
-   "parked": false,
-   "tier": "1",
-   "initiative": false,
-   "routine_candidate": false,
-   "score": 35
-  },
-  {
-   "repo": "motor-pool",
-   "title": "Dashboard decomposition follow-up — scope a staged refactor of `dashboard/src/App.jsx`, `dashboard/src/LiminalDashboard.jsx`, and `dashboard/server.js`; keep behavior-preserving extractions separate from feature work and define tests before implementation.",
    "ref": "docs/TASKS.md:38",
    "priority": "P2",
    "status": "todo",
@@ -611,8 +551,23 @@
   },
   {
    "repo": "motor-pool",
+   "title": "Dashboard decomposition follow-up — scope a staged refactor of `dashboard/src/App.jsx`, `dashboard/src/LiminalDashboard.jsx`, and `dashboard/server.js`; keep behavior-preserving extractions separate from feature work and define tests before implementation.",
+   "ref": "docs/TASKS.md:39",
+   "priority": "P2",
+   "status": "todo",
+   "owner": null,
+   "section": "P2 - Medium",
+   "criteria": null,
+   "parked": false,
+   "tier": "1",
+   "initiative": false,
+   "routine_candidate": false,
+   "score": 35
+  },
+  {
+   "repo": "motor-pool",
    "title": "Add a GPU-oriented model portfolio after a supported accelerator path is verified.",
-   "ref": "docs/TASKS.md:41",
+   "ref": "docs/TASKS.md:42",
    "priority": "P2",
    "status": "todo",
    "owner": null,
@@ -627,7 +582,7 @@
   {
    "repo": "motor-pool",
    "title": "[2027-Q2] Blackboard agent demo mode — add a demo-mode preset that walks through a full Blackboard workflow (course discovery → assignment submission → grade check) using bb-mcp without a live Blackboard connection.",
-   "ref": "docs/TASKS.md:46",
+   "ref": "docs/TASKS.md:47",
    "priority": "P2",
    "status": "todo",
    "owner": null,
@@ -642,7 +597,7 @@
   {
    "repo": "motor-pool",
    "title": "[2027-Q2] bb-mcp tool registry panel — display available bb-mcp tools alongside other MCP providers in the dashboard; show last invocation time and per-role availability status.",
-   "ref": "docs/TASKS.md:51",
+   "ref": "docs/TASKS.md:52",
    "priority": "P2",
    "status": "todo",
    "owner": null,
@@ -657,7 +612,7 @@
   {
    "repo": "motor-pool",
    "title": "Cross-vendor, runtime-aware hardware profiles — detect the GPU vendor and the accelerator Ollama can actually access before selecting a GPU-oriented model tier ([#117](https://github.com/nitsuah/motor-pool/issues/117)).",
-   "ref": "docs/TASKS.md:56",
+   "ref": "docs/TASKS.md:57",
    "priority": "P2",
    "status": "todo",
    "owner": null,
@@ -672,7 +627,7 @@
   {
    "repo": "motor-pool",
    "title": "[Deferred] Unblock NemoClaw sandbox container — deprioritized; Ollama is the active local runtime.",
-   "ref": "docs/TASKS.md:61",
+   "ref": "docs/TASKS.md:62",
    "priority": "P3",
    "status": "todo",
    "owner": null,
@@ -687,7 +642,7 @@
   {
    "repo": "motor-pool",
    "title": "[Deferred] OpenLLM / replacement custom-model endpoint — deprioritized; Ollama + tools/ endpoints cover current needs.",
-   "ref": "docs/TASKS.md:66",
+   "ref": "docs/TASKS.md:67",
    "priority": "P3",
    "status": "todo",
    "owner": null,
@@ -702,7 +657,7 @@
   {
    "repo": "motor-pool",
    "title": "[2027-Q1] Validate cross-agent event bus behavior.",
-   "ref": "docs/TASKS.md:71",
+   "ref": "docs/TASKS.md:72",
    "priority": "P3",
    "status": "todo",
    "owner": null,
@@ -717,7 +672,7 @@
   {
    "repo": "motor-pool",
    "title": "[Follow-up] Measure Ollama memory usage under load — replaces the rejected",
-   "ref": "docs/TASKS.md:76",
+   "ref": "docs/TASKS.md:77",
    "priority": "P3",
    "status": "todo",
    "owner": null,
@@ -761,8 +716,38 @@
   },
   {
    "repo": "vigil",
+   "title": "Repository sync stuck at \"Step 1 of 2\" on Cloudflare (vigil#305): code shipped, live verification open.",
+   "ref": "TASKS.md:9",
+   "priority": "P1",
+   "status": "in-progress",
+   "owner": null,
+   "section": "In Progress",
+   "criteria": null,
+   "parked": false,
+   "tier": "1",
+   "initiative": false,
+   "routine_candidate": false,
+   "score": 65
+  },
+  {
+   "repo": "vigil",
+   "title": "Delivery metrics tab (vigil#456): flow metrics, not a backlog snapshot.",
+   "ref": "TASKS.md:15",
+   "priority": "P1",
+   "status": "in-progress",
+   "owner": null,
+   "section": "In Progress",
+   "criteria": null,
+   "parked": false,
+   "tier": "1",
+   "initiative": false,
+   "routine_candidate": false,
+   "score": 65
+  },
+  {
+   "repo": "vigil",
    "title": "Journeys in vigil, beyond detection (see the 2026-10-09 journeys brief).",
-   "ref": "TASKS.md:36",
+   "ref": "TASKS.md:52",
    "priority": "P1",
    "status": "todo",
    "owner": null,
@@ -777,7 +762,7 @@
   {
    "repo": "vigil",
    "title": "Showcase audit: features no journey covers, plus \"features linked\" on the dashboard.",
-   "ref": "TASKS.md:44",
+   "ref": "TASKS.md:60",
    "priority": "P1",
    "status": "todo",
    "owner": null,
@@ -792,7 +777,7 @@
   {
    "repo": "vigil",
    "title": "Diagrams-only recipe job for repos with no UI.",
-   "ref": "TASKS.md:50",
+   "ref": "TASKS.md:66",
    "priority": "P1",
    "status": "todo",
    "owner": null,
@@ -807,7 +792,7 @@
   {
    "repo": "vigil",
    "title": "Follow-ups outside vigil.",
-   "ref": "TASKS.md:53",
+   "ref": "TASKS.md:70",
    "priority": "P1",
    "status": "todo",
    "owner": null,
@@ -822,7 +807,7 @@
   {
    "repo": "vigil",
    "title": "Fold the visual-docs screenshots into the journeys (`{ docs: '<feature id>' }` steps + a `capture:screenshots` script), so one suite produces both. fire's `visual-docs.yml` is the reference.",
-   "ref": "TASKS.md:61",
+   "ref": "TASKS.md:78",
    "priority": "P2",
    "status": "todo",
    "owner": null,
@@ -837,7 +822,7 @@
   {
    "repo": "vigil",
    "title": "Grow the cross-repo relationship map from real evidence.",
-   "ref": "TASKS.md:64",
+   "ref": "TASKS.md:81",
    "priority": "P2",
    "status": "todo",
    "owner": null,
@@ -852,7 +837,7 @@
   {
    "repo": "vigil",
    "title": "[2027-Q1] 3D / click-to-detail view of the relationship map, once the 2D map's data is right.",
-   "ref": "TASKS.md:69",
+   "ref": "TASKS.md:86",
    "priority": "P3",
    "status": "todo",
    "owner": null,
@@ -867,7 +852,7 @@
   {
    "repo": "vigil",
    "title": "Visuals for the 21 user-visible features with no screenshot or spot.",
-   "ref": "TASKS.md:78",
+   "ref": "TASKS.md:95",
    "priority": "P3",
    "status": "todo",
    "owner": null,
@@ -882,7 +867,7 @@
   {
    "repo": "vigil",
    "title": "Showcase audit fixes from the first full /promo run (2026-10-08).",
-   "ref": "TASKS.md:83",
+   "ref": "TASKS.md:100",
    "priority": "P3",
    "status": "todo",
    "owner": null,
@@ -897,7 +882,7 @@
   {
    "repo": "vigil",
    "title": "Per-user API tokens for MCP / `/api/context`.",
-   "ref": "TASKS.md:88",
+   "ref": "TASKS.md:105",
    "priority": "P3",
    "status": "todo",
    "owner": null,
@@ -912,7 +897,7 @@
   {
    "repo": "vigil",
    "title": "Add zombie-branch detection.",
-   "ref": "TASKS.md:94",
+   "ref": "TASKS.md:111",
    "priority": "P3",
    "status": "todo",
    "owner": null,
@@ -927,7 +912,7 @@
   {
    "repo": "vigil",
    "title": "Add a dark and light mode toggle.",
-   "ref": "TASKS.md:100",
+   "ref": "TASKS.md:117",
    "priority": "P3",
    "status": "todo",
    "owner": null,
@@ -942,7 +927,7 @@
   {
    "repo": "vigil",
    "title": "[2027-Q1] Add technical-debt trending (velocity scoring + trending shipped in PRs #200/#204).",
-   "ref": "TASKS.md:105",
+   "ref": "TASKS.md:122",
    "priority": "P3",
    "status": "todo",
    "owner": null,
@@ -957,7 +942,7 @@
   {
    "repo": "vigil",
    "title": "Agent session receipts.",
-   "ref": "TASKS.md:111",
+   "ref": "TASKS.md:128",
    "priority": "P3",
    "status": "todo",
    "owner": null,
@@ -971,37 +956,7 @@
   },
   {
    "repo": "bb-mcp",
-   "title": "Add `search_users` (admin directory lookup).",
-   "ref": "docs/TASKS.md:27",
-   "priority": "P3",
-   "status": "todo",
-   "owner": null,
-   "section": "P3 - Exploratory",
-   "criteria": "administrators can query user records safely.",
-   "parked": false,
-   "tier": "2",
-   "initiative": false,
-   "routine_candidate": false,
-   "score": 10
-  },
-  {
-   "repo": "bb-mcp",
    "title": "Analytics/Product Owner tools: event telemetry tap, engagement metrics aggregation, AI recommendation signal export. See ROADMAP.md 2027 Q1 — depends on the event pipeline below.",
-   "ref": "docs/TASKS.md:32",
-   "priority": "P3",
-   "status": "todo",
-   "owner": null,
-   "section": "P3 - Exploratory",
-   "criteria": null,
-   "parked": true,
-   "tier": "2",
-   "initiative": false,
-   "routine_candidate": false,
-   "score": 10
-  },
-  {
-   "repo": "bb-mcp",
-   "title": "Blackboard activity ingestion: define an event schema for grade posts, submission events, login activity, and course changes. See ROADMAP.md 2027 Q1.",
    "ref": "docs/TASKS.md:33",
    "priority": "P3",
    "status": "todo",
@@ -1016,14 +971,14 @@
   },
   {
    "repo": "bb-mcp",
-   "title": "Webhook-to-SSE bridge — receive and authenticate inbound Blackboard webhook calls, fan out to active SSE sessions.",
-   "ref": "docs/TASKS.md:39",
+   "title": "Blackboard activity ingestion: normalized event schema shipped in #191; webhook bridge, durable storage, and downstream consumers remain open. See ROADMAP.md 2027 Q1.",
+   "ref": "docs/TASKS.md:34",
    "priority": "P3",
    "status": "todo",
    "owner": null,
-   "section": "2027 Q1 — needs scoping (moved from 2026 Q3; a real subsystem, not a tool-sized change)",
+   "section": "P3 - Exploratory",
    "criteria": null,
-   "parked": false,
+   "parked": true,
    "tier": "2",
    "initiative": false,
    "routine_candidate": false,
@@ -1031,7 +986,7 @@
   },
   {
    "repo": "bb-mcp",
-   "title": "Event-driven pipeline scaling — normalized event schema + durable storage decision, ahead of \"scaling\" being a meaningful question.",
+   "title": "Webhook-to-SSE bridge — receive and authenticate inbound Blackboard webhook calls, fan out to active SSE sessions.",
    "ref": "docs/TASKS.md:40",
    "priority": "P3",
    "status": "todo",
@@ -1046,22 +1001,7 @@
   },
   {
    "repo": "bb-mcp",
-   "title": "Vector store integration for semantic course content search and AI recommendation signals — needs an RBAC/FERPA-safe indexing pipeline, not just a vector store.",
-   "ref": "docs/TASKS.md:41",
-   "priority": "P3",
-   "status": "todo",
-   "owner": null,
-   "section": "2027 Q1 — needs scoping (moved from 2026 Q3; a real subsystem, not a tool-sized change)",
-   "criteria": null,
-   "parked": false,
-   "tier": "2",
-   "initiative": false,
-   "routine_candidate": false,
-   "score": 10
-  },
-  {
-   "repo": "bb-mcp",
-   "title": "Publish a stable MCP client SDK / integration contract — a versioned deliverable on top of `GET /manifest`, separate from bb-mcp itself.",
+   "title": "Event-driven pipeline scaling — normalized event schema + durable storage decision, ahead of \"scaling\" being a meaningful question.",
    "ref": "docs/TASKS.md:42",
    "priority": "P3",
    "status": "todo",
@@ -1076,8 +1016,38 @@
   },
   {
    "repo": "bb-mcp",
-   "title": "Tool call batching — needs a batch envelope + partial-failure semantics decision at the transport layer.",
+   "title": "Vector store integration for semantic course content search and AI recommendation signals — needs an RBAC/FERPA-safe indexing pipeline, not just a vector store.",
    "ref": "docs/TASKS.md:43",
+   "priority": "P3",
+   "status": "todo",
+   "owner": null,
+   "section": "2027 Q1 — needs scoping (moved from 2026 Q3; a real subsystem, not a tool-sized change)",
+   "criteria": null,
+   "parked": false,
+   "tier": "2",
+   "initiative": false,
+   "routine_candidate": false,
+   "score": 10
+  },
+  {
+   "repo": "bb-mcp",
+   "title": "Publish a stable MCP client SDK / integration contract — a versioned deliverable on top of `GET /manifest`, separate from bb-mcp itself.",
+   "ref": "docs/TASKS.md:44",
+   "priority": "P3",
+   "status": "todo",
+   "owner": null,
+   "section": "2027 Q1 — needs scoping (moved from 2026 Q3; a real subsystem, not a tool-sized change)",
+   "criteria": null,
+   "parked": false,
+   "tier": "2",
+   "initiative": false,
+   "routine_candidate": false,
+   "score": 10
+  },
+  {
+   "repo": "bb-mcp",
+   "title": "Tool call batching — needs a batch envelope + partial-failure semantics decision at the transport layer.",
+   "ref": "docs/TASKS.md:45",
    "priority": "P3",
    "status": "todo",
    "owner": null,
@@ -1106,23 +1076,8 @@
   },
   {
    "repo": "vhs",
-   "title": "Confirmed review tapes don't appear in the Collection until it re-renders ([#79](https://github.com/nitsuah/vhs/issues/79)) — ~~`setActiveTab()` never calls `renderInv()`~~ (fixed in #91); still to do: restore the 19-card check in `tests/journeys/review.spec.js`",
-   "ref": "docs/TASKS.md:13",
-   "priority": "P1",
-   "status": "todo",
-   "owner": null,
-   "section": "Todo",
-   "criteria": null,
-   "parked": false,
-   "tier": "2",
-   "initiative": false,
-   "routine_candidate": false,
-   "score": 60
-  },
-  {
-   "repo": "vhs",
    "title": "GPU performance optimization for AI scanning — `config/docker-compose.yml` already has a `web-gpu` profile for pointing at a native GPU-accelerated Ollama (DirectML/CUDA) instead of the CPU container. Remaining work (model/prompt tuning, throughput benchmarking under real GPU load) needs actual GPU hardware to measure — carried into 2027 Q1 (see `docs/ROADMAP.md`).",
-   "ref": "docs/TASKS.md:52",
+   "ref": "docs/TASKS.md:58",
    "priority": "P1",
    "status": "todo",
    "owner": null,
@@ -1137,7 +1092,7 @@
   {
    "repo": "vhs",
    "title": "Multi-tape detection — detect and crop individual tapes from a single batch photo (OpenCV). Real computer-vision work, not tractable as part of a docs/hardening pass — carried into 2027 Q1 (see `docs/ROADMAP.md`).",
-   "ref": "docs/TASKS.md:53",
+   "ref": "docs/TASKS.md:59",
    "priority": "P1",
    "status": "todo",
    "owner": null,
@@ -1152,7 +1107,7 @@
   {
    "repo": "vhs",
    "title": "Review `scripts/audit-metadata.js` dry-run output against the real collection before any `--apply` — PR #55 added the tool (dry-run by default, OMDb comparison, high-confidence-only corrections) but its own test plan left this unchecked: `--apply` was only ever dry-run against local test data because no `OMDB_API_KEY` was configured. Acceptance: a dry run over the ~500-title collection is reviewed by a human, then `--apply` is run (or specific corrections rejected with reasons).",
-   "ref": "docs/TASKS.md:22",
+   "ref": "docs/TASKS.md:28",
    "priority": "P2",
    "status": "todo",
    "owner": null,
@@ -1167,7 +1122,7 @@
   {
    "repo": "vhs",
    "title": "Add \"watch\" options in the \"trailer\" view with buttons to where the movie can be watched (this is a major feature to index and search where videos might be streaming or available online free to watch, tubi or youtube, vimeo, dailymotion, etc)",
-   "ref": "docs/TASKS.md:34",
+   "ref": "docs/TASKS.md:40",
    "priority": "P2",
    "status": "todo",
    "owner": null,
@@ -1182,7 +1137,7 @@
   {
    "repo": "vhs",
    "title": "True sold-price valuation (eBay Marketplace Insights) — the shipped valuation uses the Browse API, which returns active listings (asking prices), not realized sale prices; asking prices skew high. The Browse API has no supported sold/completed-item filter (an earlier draft sent `soldItemsOnly:true`, which eBay does not honour). Real sold data needs the Marketplace Insights API, which requires a separate eBay application and approval. Until then the source label is `ebay-browse` / `basis: active-asking` and the UI says \"asking\". When Insights access lands, add a new source label rather than redefining this one. (Feature work, not a testing gap — miscategorized here historically; see `docs/ROADMAP.md` Future ideas.)",
-   "ref": "docs/TASKS.md:40",
+   "ref": "docs/TASKS.md:46",
    "priority": "P2",
    "status": "todo",
    "owner": null,
@@ -1197,7 +1152,7 @@
   {
    "repo": "vhs",
    "title": "Auto-crop tape thumbnails — per-tape crop from a batch photo (OpenCV/ImageMagick). Real computer-vision work — carried into 2027 Q1 (see `docs/ROADMAP.md`).",
-   "ref": "docs/TASKS.md:57",
+   "ref": "docs/TASKS.md:63",
    "priority": "P2",
    "status": "todo",
    "owner": null,
@@ -1211,8 +1166,8 @@
   },
   {
    "repo": "vhs",
-   "title": "Finish PR #55's remaining priorities — P6 (mobile Easter eggs) and P7 (polish) were marked in progress on that branch when it merged; confirm what shipped and either close them out or re-scope.",
-   "ref": "docs/TASKS.md:25",
+   "title": "Retire Netlify leftovers — delete `netlify.toml` and `netlify/` once the Netlify site is cancelled, and drop the `netlify/functions/server.js` entry from `docs/FEATURES.md` (README already rewritten in #199). Source: #197.",
+   "ref": "docs/TASKS.md:16",
    "priority": "P3",
    "status": "todo",
    "owner": null,
@@ -1227,7 +1182,7 @@
   {
    "repo": "vhs",
    "title": "Add \"randomizer\" that auto picks a title from the collection.",
-   "ref": "docs/TASKS.md:31",
+   "ref": "docs/TASKS.md:37",
    "priority": "P3",
    "status": "todo",
    "owner": null,
@@ -1415,14 +1370,14 @@
   },
   {
    "name": "obn-health",
-   "last_run": "2026-11-18",
+   "last_run": "2026-11-25",
    "status": "succeeded",
    "next_run": "unknown",
    "note": "GitHub Actions obn-health.yml"
   },
   {
    "name": "repo-health",
-   "last_run": "2026-11-19",
+   "last_run": "2026-11-26",
    "status": "succeeded",
    "next_run": "unknown",
    "note": "GitHub Actions repo-health.yml"
@@ -1478,14 +1433,97 @@
    }
   ]
  },
+ "metrics_digest": null,
  "delta": {
-  "previous": "2026-11-09T15:02+00:00",
+  "previous": "2026-11-23T10:10+00:00",
   "tasks": {
    "new": [
     {
-     "repo": "motor-pool",
-     "title": "Measure dashboard startup and assess UI bundle splitting — Partial 2026-11-18: three.js now lazy-loads as a separate chunk; the browser startup baseline is still not collected. The three-sample local Ollama comparison for Developer, Research, and Website is recorded in `docs/METRICS.md`; it reduced visible first-token latency by 45.6–62.6%. The production build reports one 934.07 KB minified JS chunk (249.11 KB gzipped) and warns above its 500 KB chunk threshold. Collect a browser startup baseline before splitting heavy panels ([#116](https://github.com/nitsuah/motor-pool/issues/116)).",
+     "repo": "vigil",
+     "title": "Repository sync stuck at \"Step 1 of 2\" on Cloudflare (vigil#305): code shipped, live verification open.",
+     "priority": "P1"
+    },
+    {
+     "repo": "vigil",
+     "title": "Delivery metrics tab (vigil#456): flow metrics, not a backlog snapshot.",
+     "priority": "P1"
+    },
+    {
+     "repo": "fire",
+     "title": "Live Plaid sandbox run on the hosted deploy",
+     "priority": "P1"
+    },
+    {
+     "repo": "bb-mcp",
+     "title": "Blackboard activity ingestion: normalized event schema shipped in #191; webhook bridge, durable storage, and downstream consumers remain open. See ROADMAP.md 2027 Q1.",
+     "priority": "P3"
+    },
+    {
+     "repo": "vhs",
+     "title": "Retire Netlify leftovers — delete `netlify.toml` and `netlify/` once the Netlify site is cancelled, and drop the `netlify/functions/server.js` entry from `docs/FEATURES.md` (README already rewritten in #199). Source: #197.",
+     "priority": "P3"
+    },
+    {
+     "repo": "ats-fill",
+     "title": "Refresh showcase media (#312): re-render the feature tour from the updated `video/storyboard.mjs` (its audio and captions still say ats-fill never submits), recreate a launch-video source, recapture the site stills (including `site/assets/dashboard.webp`), and add visuals for the AI writing tools.",
+     "priority": null
+    },
+    {
+     "repo": "ats-fill",
+     "title": "Owner: the in-extension terms text says ats-fill never submits for you; update the consent wording to mention the opt-in Full auto submit setting.",
+     "priority": null
+    },
+    {
+     "repo": "fire",
+     "title": "Owner decision on hosted read-only Stripe (#598).",
+     "priority": null
+    },
+    {
+     "repo": "fire",
+     "title": "Live-provider acceptance with the owner's restricted key (manual).",
+     "priority": null
+    }
+   ],
+   "closed": [
+    {
+     "repo": "ats-fill",
+     "title": "Add an opt-in \"Full auto\" fill mode (attach, fill, then submit) behind its own toggle.",
      "priority": "P2"
+    },
+    {
+     "repo": "ats-fill",
+     "title": "Show the detected ATS when the application form is embedded in an iframe. _(fix shipped; e2e fixture still missing)_",
+     "priority": "P3"
+    },
+    {
+     "repo": "fire",
+     "title": "Serve Plaid on the Netlify deploy (lifefire.netlify.app)",
+     "priority": "P1"
+    },
+    {
+     "repo": "fire",
+     "title": "Add sync-health state to the Side Hustle Hub",
+     "priority": "P1"
+    },
+    {
+     "repo": "fire",
+     "title": "Model real eBay fee brackets in `calculateEbayFeesTotal` (`app/lib/side-gig.js`), not just a flat rate + order fee.",
+     "priority": "P1"
+    },
+    {
+     "repo": "fire",
+     "title": "Share Plaid operations between Express and the hosted Netlify function",
+     "priority": "P2"
+    },
+    {
+     "repo": "fire",
+     "title": "Fix the review-pass findings (label `bot:review`). Fixing one may change a baseline: regenerate it in Docker in the same PR.",
+     "priority": "P2"
+    },
+    {
+     "repo": "motor-pool",
+     "title": "Principals & API tokens: `principals`/`api_tokens` tables, bootstrap superadmin, `requireAuth` on exec/worktree/admin/imps routes, per-principal WebSocket event filtering.",
+     "priority": "P1"
     },
     {
      "repo": "bb-mcp",
@@ -1494,205 +1532,22 @@
     },
     {
      "repo": "bb-mcp",
-     "title": "Analytics/Product Owner tools: event telemetry tap, engagement metrics aggregation, AI recommendation signal export. See ROADMAP.md 2027 Q1 — depends on the event pipeline below.",
-     "priority": "P3"
-    },
-    {
-     "repo": "bb-mcp",
      "title": "Blackboard activity ingestion: define an event schema for grade posts, submission events, login activity, and course changes. See ROADMAP.md 2027 Q1.",
      "priority": "P3"
     },
     {
-     "repo": "bb-mcp",
-     "title": "Webhook-to-SSE bridge — receive and authenticate inbound Blackboard webhook calls, fan out to active SSE sessions.",
-     "priority": "P3"
-    },
-    {
-     "repo": "bb-mcp",
-     "title": "Event-driven pipeline scaling — normalized event schema + durable storage decision, ahead of \"scaling\" being a meaningful question.",
-     "priority": "P3"
-    },
-    {
-     "repo": "bb-mcp",
-     "title": "Vector store integration for semantic course content search and AI recommendation signals — needs an RBAC/FERPA-safe indexing pipeline, not just a vector store.",
-     "priority": "P3"
-    },
-    {
-     "repo": "bb-mcp",
-     "title": "Publish a stable MCP client SDK / integration contract — a versioned deliverable on top of `GET /manifest`, separate from bb-mcp itself.",
-     "priority": "P3"
-    },
-    {
-     "repo": "bb-mcp",
-     "title": "Tool call batching — needs a batch envelope + partial-failure semantics decision at the transport layer.",
-     "priority": "P3"
-    },
-    {
-     "repo": "bb-mcp",
-     "title": "Capture for promo: course-courseid (generate a visual of a `course://{courseId}` resource read, an MCP resource response from a fixture; extend scripts/visual-docs.mjs).",
-     "priority": null
-    }
-   ],
-   "closed": [
-    {
-     "repo": "motor-pool",
-     "title": "Measure dashboard startup and assess UI bundle splitting — the three-sample local Ollama comparison for Developer, Research, and Website is recorded in `docs...",
-     "priority": "P2"
+     "repo": "vhs",
+     "title": "Confirmed review tapes don't appear in the Collection until it re-renders ([#79](https://github.com/nitsuah/vhs/issues/79)) — ~~`setActiveTab()` never calls `renderInv()`~~ (fixed in #91); still to do: restore the 19-card check in `tests/journeys/review.spec.js`",
+     "priority": "P1"
     },
     {
      "repo": "vhs",
-     "title": "Delete orphaned `src/modules/routes/jobs.js` and `routes/lookup.js` — confirmed unused: `server.js` implements `/api/jobs*` and `/api/lookup*` inline and nev...",
+     "title": "Finish PR #55's remaining priorities — P6 (mobile Easter eggs) and P7 (polish) were marked in progress on that branch when it merged; confirm what shipped and either close them out or re-scope.",
      "priority": "P3"
     }
    ],
    "moved": [],
-   "out_of_scope": [
-    {
-     "repo": "nitsuah-io",
-     "title": "Capture for promo: interactive-3d-scenes, spline-3d-scene-on-3d-route (the `/3d` scene once it loads, [#568](https://github.com/Nitsuah-Labs/nitsuah-io/issues/568); \"3d\" is not in the screenshot fixture set, so capture it from the live scene); ens-resolution (a connected wallet whose address resolves to an ENS name); domain-registration (`/labs/register` with a connected wallet).",
-     "priority": "P1"
-    },
-    {
-     "repo": "nitsuah-io",
-     "title": "Redeploy the Register and Domains labs contracts to Amoy.",
-     "priority": "P1"
-    },
-    {
-     "repo": "nitsuah-io",
-     "title": "Add AI chat widget via bb-mcp.",
-     "priority": "P1"
-    },
-    {
-     "repo": "nitsuah-io",
-     "title": "Bento grid layout for Projects and Skills sections.",
-     "priority": "P1"
-    },
-    {
-     "repo": "nitsuah-io",
-     "title": "Make the copy agree across screens (found framing the site tour on 2026-10-15).",
-     "priority": "P2"
-    },
-    {
-     "repo": "nitsuah-io",
-     "title": "Re-enable ESLint as a required CI check once `eslint-config-next` and `typescript-eslint` support TypeScript 7.",
-     "priority": "P2"
-    },
-    {
-     "repo": "nitsuah-io",
-     "title": "Add a wallet and MetaMask local testing path.",
-     "priority": "P2"
-    },
-    {
-     "repo": "nitsuah-io",
-     "title": "Live kryptos feed widget.",
-     "priority": "P2"
-    },
-    {
-     "repo": "nitsuah-io",
-     "title": "Wire skyview analytics.",
-     "priority": "P2"
-    },
-    {
-     "repo": "nitsuah-io",
-     "title": "Micro-interaction and animation pass.",
-     "priority": "P2"
-    },
-    {
-     "repo": "nitsuah-io",
-     "title": "Variable font and fluid typography scale.",
-     "priority": "P2"
-    },
-    {
-     "repo": "nitsuah-io",
-     "title": "Expand wallet-flow coverage in Playwright Nightly.",
-     "priority": "P3"
-    },
-    {
-     "repo": "nitsuah-io",
-     "title": "On-chain resume / verifiable credentials page.",
-     "priority": "P3"
-    },
-    {
-     "repo": "nitsuah-io",
-     "title": "agent-board (formerly motor-pool) showcase section.",
-     "priority": "P3"
-    },
-    {
-     "repo": "nitsuah-io",
-     "title": "PWA manifest and offline support.",
-     "priority": "P3"
-    },
-    {
-     "repo": "nitsuah-io",
-     "title": "Farm staking demo integration.",
-     "priority": "P3"
-    },
-    {
-     "repo": "nitsuah-io",
-     "title": "Evaluate and reduce Spline 3D scene weight.",
-     "priority": "P3"
-    },
-    {
-     "repo": "skyview",
-     "title": "Complete the launch checklist with verified production identity data.",
-     "priority": "P1"
-    },
-    {
-     "repo": "skyview",
-     "title": "Bring the marketplace backend live in production (the site's booking CTA now points at it).",
-     "priority": "P1"
-    },
-    {
-     "repo": "skyview",
-     "title": "Fix the two features the screenshot suite found broken on the real page.",
-     "priority": "P2"
-    },
-    {
-     "repo": "skyview",
-     "title": "Build a real per-client storage backend for the client portal.",
-     "priority": "P2"
-    },
-    {
-     "repo": "skyview",
-     "title": "Set up the email sending domain (DNS + Resend verification), then prove password reset in production.",
-     "priority": "P2"
-    },
-    {
-     "repo": "skyview",
-     "title": "Native scheduling hardening (follow-ups to the availability work; none block the cutover).",
-     "priority": "P2"
-    },
-    {
-     "repo": "skyview",
-     "title": "Activate analytics provider (Plausible or Netlify Analytics) and set conversion goals.",
-     "priority": "P2"
-    },
-    {
-     "repo": "skyview",
-     "title": "Trim `docs/FEATURES.md` to what users can see or do.",
-     "priority": "P3"
-    },
-    {
-     "repo": "skyview",
-     "title": "Test and tooling debt surfaced by the 2026-09 auth + scheduling pass.",
-     "priority": "P3"
-    },
-    {
-     "repo": "skyview",
-     "title": "Enable testimonials section once real client reviews are collected.",
-     "priority": "P3"
-    },
-    {
-     "repo": "skyview",
-     "title": "Activate A/B experiments.",
-     "priority": "P3"
-    },
-    {
-     "repo": "skyview",
-     "title": "Dependency audit and update.",
-     "priority": "P3"
-    }
-   ]
+   "out_of_scope": []
   },
   "needs_you": {
    "new": [],
@@ -1701,30 +1556,50 @@
   "kickoff": {
    "new": [
     {
-     "repo": "vhs",
-     "title": "Confirmed review tapes don't appear in the Collection until it re-renders ([#79](https://github.com/nitsuah/vhs/issues/79)) — ~~`setActiveTab()` never calls `renderInv()`~~ (fixed in #91); still to do: restore the 19-card check in `tests/journeys/review.spec.js`",
+     "repo": "vigil",
+     "title": "Repository sync stuck at \"Step 1 of 2\" on Cloudflare (vigil#305): code shipped, live verification open.",
      "priority": "P1"
     },
     {
-     "repo": "ats-fill",
-     "title": "Rework how releases reach the Chrome Web Store so they stop queuing behind review.",
+     "repo": "fire",
+     "title": "Live Plaid sandbox run on the hosted deploy",
+     "priority": "P1"
+    },
+    {
+     "repo": "motor-pool",
+     "title": "Durable job queue: `jobs`/`job_events` in Postgres, claim/lease/heartbeat/reaper/cancel/hold with fencing, `/api/imps` CRUD.",
+     "priority": "P1"
+    },
+    {
+     "repo": "vhs",
+     "title": "Review `scripts/audit-metadata.js` dry-run output against the real collection before any `--apply` — PR #55 added the tool (dry-run by default, OMDb comparison, high-confidence-only corrections) but its own test plan left this unchecked: `--apply` was only ever dry-run against local test data because no `OMDB_API_KEY` was configured. Acceptance: a dry run over the ~500-title collection is reviewed by a human, then `--apply` is run (or specific corrections rejected with reasons).",
      "priority": "P2"
     }
    ],
    "removed": [
     {
-     "repo": "nitsuah-io",
-     "title": "Capture for promo: interactive-3d-scenes, spline-3d-scene-on-3d-route (the `/3d` scene once it loads, [#568](https://github.com/Nitsuah-Labs/nitsuah-io/issues/568); \"3d\" is not in the screenshot fixture set, so capture it from the live scene); ens-resolution (a connected wallet whose address resolves to an ENS name); domain-registration (`/labs/register` with a connected wallet).",
+     "repo": "fire",
+     "title": "Serve Plaid on the Netlify deploy (lifefire.netlify.app)",
      "priority": "P1"
     },
     {
-     "repo": "skyview",
-     "title": "Bring the marketplace backend live in production (the site's booking CTA now points at it).",
+     "repo": "motor-pool",
+     "title": "Principals & API tokens: `principals`/`api_tokens` tables, bootstrap superadmin, `requireAuth` on exec/worktree/admin/imps routes, per-principal WebSocket event filtering.",
+     "priority": "P1"
+    },
+    {
+     "repo": "vigil",
+     "title": "Journeys in vigil, beyond detection (see the 2026-10-09 journeys brief).",
+     "priority": "P1"
+    },
+    {
+     "repo": "vhs",
+     "title": "Confirmed review tapes don't appear in the Collection until it re-renders ([#79](https://github.com/nitsuah/vhs/issues/79)) — ~~`setActiveTab()` never calls `renderInv()`~~ (fixed in #91); still to do: restore the 19-card check in `tests/journeys/review.spec.js`",
      "priority": "P1"
     }
    ]
   },
   "empty": false
  },
- "focus": "Model step failed (  Bash {\"command\":\"gh pr view 206 -R nitsuah/motor-pool --json title,body,mergedAt 2>&1 | head -50\",\"description\":\"Ch); review the hinted items by hand."
+ "focus": "Model step failed (  Bash {\"command\":\"gh pr view 93 -R nitsuah/vhs --json title,body,mergedAt,state 2>&1 | head -80\",\"description\":\"Chec); review the hinted items by hand."
 }
