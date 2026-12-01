@@ -8,6 +8,8 @@ Notable additions and changes to this repository.
 
 ## [Unreleased]
 
+- CI: nightly journeys pin moved to nitsuah/.github#472: if the report upload fails, no issues are filed or closed.
+
 - Fix: when the SOTU model step fails, the report shows a plain recovery note instead of the raw router output (#502).
 
 - CI: nightly journeys use the shared kit revision that runs tests and issue filing in separate jobs (nitsuah/.github#466).
