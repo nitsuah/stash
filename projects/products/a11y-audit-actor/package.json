@@ -11,7 +11,7 @@
         "axe-core": "4.14.1"
     },
     "overrides": {
-        "minimatch": "^11.0.4",
+        "minimatch": "^11.0.8",
         "uuid": "^11.1.1",
         "basic-ftp": "^6.2.5"
     }
