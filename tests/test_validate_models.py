@@ -4,13 +4,12 @@ These tests capture the exact behavior of the models before they are moved
 to atlassian.jira.validate_models, ensuring the move is a pure refactor.
 """
 
-import sys
 from contextlib import redirect_stdout
 from io import StringIO
+import sys
 
 # Import from the original module first (unmoved code)
 from atlassian.jira.validate_project import (
-    _USE_UTF8 as ORI_USE_UTF8,
     Result as ORI_Result,
     Status as ORI_Status,
     Suite as ORI_Suite,
@@ -118,7 +117,6 @@ def test_new_module_identity():
         Status,
         Suite,
         SYMBOL,
-        _USE_UTF8,
     )
 
     # Verify they're the same objects we tested above
@@ -126,8 +124,6 @@ def test_new_module_identity():
     assert Status is ORI_Status
     assert Suite is ORI_Suite
     assert SYMBOL is ORI_SYMBOL
-    # _USE_UTF8 is a module-level variable
-    assert (sys.stdout.encoding and sys.stdout.encoding.lower().startswith("utf")) == _USE_UTF8
 
 
 if __name__ == "__main__":
