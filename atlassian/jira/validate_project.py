@@ -82,42 +82,25 @@ class JiraClient:
 
 
 # ---------------------------------------------------------------------------
-# Cached fetchers
+# Cached fetchers (moved to validate_fetchers.py)
 # ---------------------------------------------------------------------------
 
-_cache: dict[str, Any] = {}
-
-
-def get_issue_types(client: JiraClient, project_key: str) -> list[dict]:
-    if "issue_types" not in _cache:
-        r = client.get(f"/rest/api/3/project/{project_key}")
-        r.raise_for_status()
-        _cache["issue_types"] = r.json().get("issueTypes", [])
-    return _cache["issue_types"]
-
-
-def get_statuses_for_project(client: JiraClient, project_key: str) -> list[dict]:
-    if "statuses" not in _cache:
-        r = client.get(f"/rest/api/3/project/{project_key}/statuses")
-        r.raise_for_status()
-        _cache["statuses"] = r.json()
-    return _cache["statuses"]
-
-
-def get_fields(client: JiraClient) -> list[dict]:
-    if "fields" not in _cache:
-        r = client.get("/rest/api/3/field")
-        r.raise_for_status()
-        _cache["fields"] = r.json()
-    return _cache["fields"]
-
-
-def get_resolutions(client: JiraClient) -> list[dict]:
-    if "resolutions" not in _cache:
-        r = client.get("/rest/api/3/resolution")
-        r.raise_for_status()
-        _cache["resolutions"] = r.json()
-    return _cache["resolutions"]
+# Import cached fetchers - works both as module and script
+try:
+    from .validate_fetchers import (
+        _cache,  # noqa: F401 - re-exported and used as validate_project._cache
+        get_fields,
+        get_issue_types,
+        get_resolutions,
+        get_statuses_for_project,
+    )
+except ImportError:
+    from validate_fetchers import (
+        get_fields,
+        get_issue_types,
+        get_resolutions,
+        get_statuses_for_project,
+    )  # script mode
 
 
 # ---------------------------------------------------------------------------
