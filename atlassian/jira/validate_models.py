@@ -9,7 +9,6 @@ from enum import Enum
 from io import StringIO
 from typing import Any, TextIO
 
-
 # Force UTF-8 output on Windows so symbols render correctly
 if sys.platform == "win32":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # type: ignore

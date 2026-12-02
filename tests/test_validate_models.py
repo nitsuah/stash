@@ -4,16 +4,23 @@ These tests capture the exact behavior of the models before they are moved
 to atlassian.jira.validate_models, ensuring the move is a pure refactor.
 """
 
+import sys
 from contextlib import redirect_stdout
 from io import StringIO
-import sys
+
+from atlassian.jira.validate_project import (
+    SYMBOL as ORI_SYMBOL,
+)
 
 # Import from the original module first (unmoved code)
 from atlassian.jira.validate_project import (
     Result as ORI_Result,
+)
+from atlassian.jira.validate_project import (
     Status as ORI_Status,
+)
+from atlassian.jira.validate_project import (
     Suite as ORI_Suite,
-    SYMBOL as ORI_SYMBOL,
 )
 
 
@@ -113,10 +120,10 @@ def test_new_module_identity():
     # This will be verified after the move - for now just ensure
     # the original module has all expected exports
     from atlassian.jira.validate_project import (
+        SYMBOL,
         Result,
         Status,
         Suite,
-        SYMBOL,
     )
 
     # Verify they're the same objects we tested above

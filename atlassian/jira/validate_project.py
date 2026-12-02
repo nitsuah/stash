@@ -38,8 +38,7 @@ import os
 import sys
 import time
 from datetime import datetime, timezone
-from io import StringIO
-from typing import Any, TextIO
+from typing import Any
 
 # Force UTF-8 output on Windows so symbols render correctly
 if sys.platform == "win32":
