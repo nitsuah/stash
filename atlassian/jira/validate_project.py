@@ -96,7 +96,7 @@ try:
     )
 except ImportError:
     from validate_fetchers import (
-        _cache,
+        _cache,  # noqa: F401 - re-exported and used as validate_project._cache
         get_fields,
         get_issue_types,
         get_resolutions,
