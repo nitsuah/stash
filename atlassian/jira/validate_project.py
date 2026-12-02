@@ -96,6 +96,7 @@ try:
     )
 except ImportError:
     from validate_fetchers import (
+        _cache,
         get_fields,
         get_issue_types,
         get_resolutions,
