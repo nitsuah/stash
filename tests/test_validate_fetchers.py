@@ -60,6 +60,19 @@ def test_get_statuses_for_project_caches():
     assert result1 is result2
 
 
+def test_each_project_gets_its_own_cache_entry():
+    """A second project must not be answered with the first one's data."""
+    clear_cache()
+    client = StubClient()
+    for key in ("AAA", "BBB"):
+        client.responses[f"/rest/api/3/project/{key}"] = {"issueTypes": [{"name": key}]}
+        client.responses[f"/rest/api/3/project/{key}/statuses"] = [{"name": f"{key} status"}]
+
+    assert [validate_fetchers.get_issue_types(client, key) for key in ("AAA", "BBB")] == [[{"name": "AAA"}], [{"name": "BBB"}]]
+    statuses = [validate_fetchers.get_statuses_for_project(client, key) for key in ("AAA", "BBB")]
+    assert statuses == [[{"name": "AAA status"}], [{"name": "BBB status"}]]
+
+
 def test_get_fields_caches():
     """get_fields calls client once for repeated invocations."""
     clear_cache()
@@ -125,14 +138,3 @@ def test_functions_reexported():
     assert validate_project.get_statuses_for_project is validate_fetchers.get_statuses_for_project
     assert validate_project.get_fields is validate_fetchers.get_fields
     assert validate_project.get_resolutions is validate_fetchers.get_resolutions
-
-
-if __name__ == "__main__":
-    test_get_issue_types_caches()
-    test_get_statuses_for_project_caches()
-    test_get_fields_caches()
-    test_get_resolutions_caches()
-    test_cache_cleared()
-    test_shared_cache_object()
-    test_functions_reexported()
-    print("All tests passed!")
