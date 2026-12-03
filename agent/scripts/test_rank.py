@@ -138,6 +138,23 @@ def test_deduplication():
     assert output == "score\tusd\tcomments\trepo\ttitle\turl\n200\t200\t0\torg/repo\tSecond $200\tu1\n"
 
 
+def test_descending_sort():
+    """Descending sort by score: input order 100, 50, 200 -> output 200, 100, 50."""
+    glob_return = [Path("raw/1.json")]
+    read_text_return = json.dumps([
+        {"url": "u1", "title": "Score 100 $100", "commentsCount": 0, "repository": {"nameWithOwner": "org/repo"}},
+        {"url": "u2", "title": "Score 50 $50", "commentsCount": 0, "repository": {"nameWithOwner": "org/repo"}},
+        {"url": "u3", "title": "Score 200 $200", "commentsCount": 0, "repository": {"nameWithOwner": "org/repo"}},
+    ])
+    output = run_main(glob_return, [read_text_return])
+    assert output == (
+        "score\tusd\tcomments\trepo\ttitle\turl\n"
+        "200\t200\t0\torg/repo\tScore 200 $200\tu3\n"
+        "100\t100\t0\torg/repo\tScore 100 $100\tu1\n"
+        "50\t50\t0\torg/repo\tScore 50 $50\tu2\n"
+    )
+
+
 if __name__ == "__main__":
     test_normal_case()
     test_below_minimum()
@@ -147,4 +164,5 @@ if __name__ == "__main__":
     test_comma_in_amount()
     test_no_dollar_sign()
     test_deduplication()
+    test_descending_sort()
     print("All tests passed!")
