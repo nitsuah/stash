@@ -1,11 +1,18 @@
 """Characterization tests for validate_fetchers module."""
 
 import sys
+from pathlib import Path
 from unittest.mock import MagicMock
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, "atlassian/jira")
 
 from atlassian.jira import validate_fetchers, validate_project
+
+
+def clear_cache():
+    """Clear the shared _cache before/after each test for isolation."""
+    validate_fetchers._cache.clear()
 
 
 class StubClient:
@@ -23,6 +30,7 @@ class StubClient:
 
 def test_get_issue_types_caches():
     """get_issue_types calls client once for repeated invocations."""
+    clear_cache()
     client = StubClient()
     client.responses["/rest/api/3/project/TEST"] = {"issueTypes": [{"name": "Task"}, {"name": "Story"}]}
 
@@ -39,6 +47,7 @@ def test_get_issue_types_caches():
 
 def test_get_statuses_for_project_caches():
     """get_statuses_for_project calls client once for repeated invocations."""
+    clear_cache()
     client = StubClient()
     client.responses["/rest/api/3/project/TEST/statuses"] = [{"name": "Task", "statuses": [{"name": "To Do"}]}]
 
@@ -53,6 +62,7 @@ def test_get_statuses_for_project_caches():
 
 def test_get_fields_caches():
     """get_fields calls client once for repeated invocations."""
+    clear_cache()
     client = StubClient()
     client.responses["/rest/api/3/field"] = [{"id": "customfield_123", "name": "Payment Amount"}]
 
@@ -67,6 +77,7 @@ def test_get_fields_caches():
 
 def test_get_resolutions_caches():
     """get_resolutions calls client once for repeated invocations."""
+    clear_cache()
     client = StubClient()
     client.responses["/rest/api/3/resolution"] = [{"name": "Done"}, {"name": "Approved"}]
 
@@ -81,6 +92,7 @@ def test_get_resolutions_caches():
 
 def test_cache_cleared():
     """Clearing _cache forces re-fetch on next call."""
+    clear_cache()
     client = StubClient()
     client.responses["/rest/api/3/field"] = [{"id": "f1"}]
 
@@ -101,11 +113,13 @@ def test_cache_cleared():
 
 def test_shared_cache_object():
     """validate_project._cache is validate_fetchers._cache (same object)."""
+    clear_cache()
     assert validate_project._cache is validate_fetchers._cache
 
 
 def test_functions_reexported():
     """The four functions are the same objects when imported from validate_project."""
+    clear_cache()
     # After the move, validate_project should import these from validate_fetchers
     assert validate_project.get_issue_types is validate_fetchers.get_issue_types
     assert validate_project.get_statuses_for_project is validate_fetchers.get_statuses_for_project
