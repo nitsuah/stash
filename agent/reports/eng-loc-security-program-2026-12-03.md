@@ -1,3 +1,9 @@
+---
+kind: eng-loc
+repo: security-program
+date: 2026-12-03
+---
+
 # ENG LOC: nitsuah/security-program (2026-12-03)
 
 Measured on `origin/main` at `84db561`. Code 4,145 lines (Oct 1: 0, Nov 1: 2,451), tests 3,022, CSS/HTML 0.

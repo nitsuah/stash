@@ -14,6 +14,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased] — 2026-09-11 → 2026-11-19
 
+- Added: `GET /api/streaming?title=` looks for free copies of a title on Tubi, YouTube, Vimeo and Dailymotion. API only; the watch buttons in the trailer view are not built yet.
+
 - Security: override ws to ^8.23.0 (pinned older by the Cloudflare deploy tooling, GHSA-37g9-w4hg-h9qr).
 - CI: nightly journeys pin moved to nitsuah/.github#472: if the report upload fails, no issues are filed or closed.
 

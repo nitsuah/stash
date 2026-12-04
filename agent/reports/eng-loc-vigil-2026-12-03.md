@@ -1,4 +1,12 @@
+---
+kind: eng-loc
+repo: vigil
+date: 2026-12-03
+---
+
 # ENG LOC: nitsuah/vigil (2026-12-03)
+
+> 🧭 [[repos/vigil|vigil]] · ← [[reports/eng-loc-vigil-2026-10-15|2026-10-15]] <!-- nav -->
 
 Measured on `origin/main` at `5ee78f8`. Code 39,269 lines (Oct 1: 31,949, Nov 1: 34,911), tests 20,863, CSS/HTML 1,241.
 Tracking epic: none

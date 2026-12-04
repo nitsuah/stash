@@ -6,7 +6,7 @@ date: 2026-10-22
 
 # LOC Report — skyview (2026-10-22)
 
-> 🧭 [[repos/skyview|skyview]] · ← [[reports/eng-loc-skyview-2026-09-16|2026-09-16]] <!-- nav -->
+> 🧭 [[repos/skyview|skyview]] · ← [[reports/eng-loc-skyview-2026-09-16|2026-09-16]] · [[reports/eng-loc-skyview-2026-12-03|2026-12-03]] → <!-- nav -->
 
 HEAD: e43dd7a793040575544460e4c4899b27b2d1304e
 

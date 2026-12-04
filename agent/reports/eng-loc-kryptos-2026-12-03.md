@@ -1,4 +1,12 @@
+---
+kind: eng-loc
+repo: kryptos
+date: 2026-12-03
+---
+
 # ENG LOC: nitsuah/kryptos (2026-12-03)
+
+> 🧭 [[repos/kryptos|kryptos]] · ← [[reports/eng-loc-kryptos-2026-10-15|2026-10-15]] <!-- nav -->
 
 Measured on `origin/main` at `ae76e50`. Code 40,868 lines (Oct 1: 38,709, Nov 1: 39,620), tests 25,665, CSS/HTML 2,920.
 Tracking epic: https://github.com/nitsuah/kryptos/issues/385

@@ -1,4 +1,12 @@
+---
+kind: eng-loc
+repo: motor-pool
+date: 2026-12-03
+---
+
 # ENG LOC: nitsuah/motor-pool (2026-12-03)
+
+> 🧭 [[repos/motor-pool|motor-pool]] · ← [[reports/eng-loc-motor-pool-2026-10-08|2026-10-08]] <!-- nav -->
 
 Measured on `origin/master` at `1c0b656`. Code 19,955 lines (Oct 1: 15,028, Nov 1: 16,431), tests 15,030, CSS/HTML 4,838.
 Tracking epic: https://github.com/nitsuah/motor-pool/issues/312

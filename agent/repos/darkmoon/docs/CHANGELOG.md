@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Tests: the empty-magazine aim/fire spec drains the 6-shell shotgun instead of the 40-round SMG, so it fits its timeout on slow CI runners.
+
 - CI: nightly journeys pin moved to nitsuah/.github#472: if the report upload fails, no issues are filed or closed.
 
 - CI: nightly journeys use the shared kit revision that runs tests and issue filing in separate jobs (nitsuah/.github#466). The live crawl tracks its own harness issue (`suite: live-crawl`).

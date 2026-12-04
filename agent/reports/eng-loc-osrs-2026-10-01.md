@@ -7,7 +7,7 @@ date: 2026-10-01
 
 # ENG LOC Report — osrs (2026-10-01)
 
-> 🧭 [[repos/osrs|osrs]] <!-- nav -->
+> 🧭 [[repos/osrs|osrs]] · [[reports/eng-loc-osrs-2026-12-03|2026-12-03]] → <!-- nav -->
 
 **Mode**: `--report` (dry run, no refactoring performed)
 **Thresholds**: `max_lines=500`, `min_lines=30`

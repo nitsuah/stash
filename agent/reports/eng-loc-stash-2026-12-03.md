@@ -1,4 +1,12 @@
+---
+kind: eng-loc
+repo: stash
+date: 2026-12-03
+---
+
 # ENG LOC: nitsuah/stash (2026-12-03)
+
+> 🧭 [[repos/stash|stash]] · ← [[reports/eng-loc-stash-2026-10-08|2026-10-08]] <!-- nav -->
 
 Measured on `origin/main` at `87a8d898`. Code 25,634 lines (Oct 1: 11,991, Nov 1: 24,949), tests 4,887, CSS/HTML 2,668.
 Tracking epic: https://github.com/nitsuah/stash/issues/520

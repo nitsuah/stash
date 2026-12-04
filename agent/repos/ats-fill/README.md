@@ -70,7 +70,14 @@ ats-fill/
 │   └── ux/                # Navigation, profile, consent, a11y, interview prep
 ├── screenshots/           # README gallery assets
 ├── content/               # Content scripts — run on job pages
-│   ├── content.js         # Entry point: orchestration & messaging
+│   ├── content.js         # Entry point: orchestration & messaging (loads last)
+│   ├── frame-guard.js     # Which frame may read or fill the page
+│   ├── job-extract.js     # Job description, company and title extraction
+│   ├── field-fill.js      # Answer-to-field matching and filling
+│   ├── field-widgets.js   # Yes/No buttons, comboboxes, resume, selects
+│   ├── combobox-pick.js   # Combobox option picking
+│   ├── auto-submit.js     # Opt-in Full auto submit
+│   ├── draft-persistence.js # Page drafts and learned answers
 │   ├── ats-detector.js    # ATS platform detection (direct + embedded)
 │   ├── form-filler.js     # DOM injection + field mapping
 │   ├── job-processor.js   # JD extraction from page
@@ -86,6 +93,7 @@ ats-fill/
 │   ├── jd-parser.js       # JD extraction helpers
 │   ├── form-filler.js     # Shared form-fill logic (lib copy)
 │   ├── job-search.js      # Multi-source job search registry
+│   ├── job-*.js           # Job board sources, normalizers and feed fetching
 │   ├── oauth.js           # LinkedIn + Google OAuth / OIDC flows
 │   ├── tracker.js         # Application tracking storage
 │   └── utils.js           # Shared lib utilities
@@ -118,7 +126,7 @@ ats-fill/
 
 > The gallery is generated from deterministic fictional Playwright fixture data; never use personal resume, API-key, or application data in committed screenshots.
 > The UI screenshot workflow refreshes these images and the version/date metadata automatically after UI changes.
-> Last refreshed: 2026-12-01 · UI snapshot: v1.0.5 ("Ledger" UI refresh: paper & ink design system, bundled type, dark mode, seeded demo data)
+> Last refreshed: 2026-12-03 · UI snapshot: v1.0.5 ("Ledger" UI refresh: paper & ink design system, bundled type, dark mode, seeded demo data)
 
 ### Main dashboard
 

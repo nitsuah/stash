@@ -1,3 +1,9 @@
+---
+kind: eng-loc
+repo: dot-github
+date: 2026-12-03
+---
+
 # ENG LOC: nitsuah/.github (2026-12-03)
 
 Measured on `origin/main` at `8251e86`. Code 20,333 lines (Oct 1: 0, Nov 1: 7,764), tests 11,621, CSS/HTML 152.

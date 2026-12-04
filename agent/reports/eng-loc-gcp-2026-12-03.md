@@ -1,4 +1,12 @@
+---
+kind: eng-loc
+repo: gcp
+date: 2026-12-03
+---
+
 # ENG LOC: nitsuah/gcp (2026-12-03)
+
+> 🧭 [[repos/gcp|gcp]] · ← [[reports/eng-loc-gcp-2026-10-08|2026-10-08]] <!-- nav -->
 
 Measured on `origin/main` at `165aa6b`. Code 3,003 lines (Oct 1: 2,492, Nov 1: 2,519), tests 4,507, CSS/HTML 658.
 Tracking epic: https://github.com/nitsuah/gcp/issues/124

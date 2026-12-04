@@ -1,4 +1,12 @@
+---
+kind: eng-loc
+repo: nitsuah-io
+date: 2026-12-03
+---
+
 # ENG LOC: Nitsuah-Labs/nitsuah-io (2026-12-03)
+
+> 🧭 [[repos/nitsuah-io|nitsuah-io]] · ← [[reports/eng-loc-nitsuah-io-2026-10-08|2026-10-08]] <!-- nav -->
 
 Measured on `origin/main` at `fab6d60`. Code 27,790 lines (Oct 1: 25,680, Nov 1: 27,555), tests 5,073, CSS/HTML 13,462.
 Tracking epic: https://github.com/Nitsuah-Labs/nitsuah-io/issues/659

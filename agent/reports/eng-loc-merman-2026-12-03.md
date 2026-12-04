@@ -1,3 +1,9 @@
+---
+kind: eng-loc
+repo: merman
+date: 2026-12-03
+---
+
 # ENG LOC: nitsuah/merman (2026-12-03)
 
 Measured on `origin/main` at `f456da9`. Code 3,946 lines (Oct 1: 0, Nov 1: 0), tests 1,262, CSS/HTML 209.
