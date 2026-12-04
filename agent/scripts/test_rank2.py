@@ -141,6 +141,13 @@ def main():
         print("\nSome tests failed!")
         sys.exit(1)
 
+def test_rank2():
+    """Let pytest (CI runs it over agent/scripts) collect and run the cases."""
+    try:
+        main()
+    except SystemExit as exit_info:
+        assert exit_info.code == 0
+
 
 if __name__ == "__main__":
     main()
