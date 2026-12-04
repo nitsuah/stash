@@ -108,7 +108,32 @@ def main():
     expected_edge = "score\tusd\tcomments\tage_days\trepo\ttitle\turl\n250\t1500\t5\t10\towner/repo\tReward $ 1,500\tu1\n"
     all_passed &= run_test("edge max usd=1500", mock_glob, mock_read_text, MockDatetime, expected_edge)
 
-    # Test 8: two bounties sorted by descending score
+    # Test 8: inclusive boundary usd=40 (min) should pass
+    bounty_usd_min = {**base_bounty, "title": "Fix bug $40"}
+    mock_path.read_text.return_value = json.dumps([bounty_usd_min])
+    mock_read_text = MagicMock(return_value=json.dumps([bounty_usd_min]))
+    # score = 40 // (5+1) = 6
+    expected_usd_min = "score\tusd\tcomments\tage_days\trepo\ttitle\turl\n6\t40\t5\t10\towner/repo\tFix bug $40\tu1\n"
+    all_passed &= run_test("boundary usd=40 passes", mock_glob, mock_read_text, MockDatetime, expected_usd_min)
+
+    # Test 9: inclusive boundary comments=12 (max) should pass
+    bounty_comments_max = {**base_bounty, "commentsCount": 12}
+    mock_path.read_text.return_value = json.dumps([bounty_comments_max])
+    mock_read_text = MagicMock(return_value=json.dumps([bounty_comments_max]))
+    # score = 100 // (12+1) = 7
+    expected_comments_max = "score\tusd\tcomments\tage_days\trepo\ttitle\turl\n7\t100\t12\t10\towner/repo\tFix bug $100\tu1\n"
+    all_passed &= run_test("boundary comments=12 passes", mock_glob, mock_read_text, MockDatetime, expected_comments_max)
+
+    # Test 10: inclusive boundary age=60 (max) should pass
+    # fixed_now = 2024-01-20, age=60 means createdAt = 2023-11-20
+    bounty_age_max = {**base_bounty, "createdAt": "2023-11-20T00:00:00Z"}
+    mock_path.read_text.return_value = json.dumps([bounty_age_max])
+    mock_read_text = MagicMock(return_value=json.dumps([bounty_age_max]))
+    # score = 100 // (5+1) = 16, age = 60 days
+    expected_age_max = "score\tusd\tcomments\tage_days\trepo\ttitle\turl\n16\t100\t5\t60\towner/repo\tFix bug $100\tu1\n"
+    all_passed &= run_test("boundary age=60 passes", mock_glob, mock_read_text, MockDatetime, expected_age_max)
+
+    # Test 11: two bounties sorted by descending score
     bounty1 = {**base_bounty, "title": "Fix bug $100", "url": "u1"}  # score = 100//6 = 16
     bounty2 = {**base_bounty, "title": "Fix bug $200", "url": "u2", "commentsCount": 4}  # score = 200//5 = 40
     mock_path.read_text.return_value = json.dumps([bounty1, bounty2])
