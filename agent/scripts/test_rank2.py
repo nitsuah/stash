@@ -115,8 +115,8 @@ def main():
     all_passed &= run_test("boundary comments=12 passes", mock_glob, MockDatetime, expected_comments_max)
 
     # Test 10: inclusive boundary age=60 (max) should pass
-    # fixed_now = 2024-01-20, age=60 means createdAt = 2023-11-20
-    bounty_age_max = {**base_bounty, "createdAt": "2023-11-20T00:00:00Z"}
+    # fixed_now = 2024-01-20, age=60 means createdAt = 2023-11-21
+    bounty_age_max = {**base_bounty, "createdAt": "2023-11-21T00:00:00Z"}
     mock_path.read_text.return_value = json.dumps([bounty_age_max])
     # score = 100 // (5+1) = 16, age = 60 days
     expected_age_max = "score\tusd\tcomments\tage_days\trepo\ttitle\turl\n16\t100\t5\t60\towner/repo\tFix bug $100\tu1\n"
