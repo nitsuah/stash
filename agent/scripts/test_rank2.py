@@ -5,9 +5,7 @@ import datetime
 import json
 import pathlib
 import sys
-
 from unittest.mock import MagicMock, patch
-
 
 # Import the rank2 module
 sys.path.insert(0, str(pathlib.Path(__file__).parent.parent / "projects" / "MM" / "bounty-radar"))
