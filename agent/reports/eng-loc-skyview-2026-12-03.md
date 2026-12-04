@@ -1,4 +1,12 @@
+---
+kind: eng-loc
+repo: skyview
+date: 2026-12-03
+---
+
 # ENG LOC: nitsuah/skyview (2026-12-03)
+
+> 🧭 [[repos/skyview|skyview]] · ← [[reports/eng-loc-skyview-2026-10-22|2026-10-22]] <!-- nav -->
 
 Measured on `origin/main` at `67f71c6`. Code 10,749 lines (Oct 1: 8,902, Nov 1: 9,626), tests 6,911, CSS/HTML 4,559.
 Tracking epic: https://github.com/nitsuah/skyview/issues/310

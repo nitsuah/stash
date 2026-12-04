@@ -47,17 +47,19 @@ files rather than a duplicated narrative here._
   - Done 2026-11-24: shipped in 342b671 (`feat(rts): add 3-slot named save system with slot picker screen`, on main); `RTSGameRoot` opens on a three-slot picker (wave, difficulty, saved date, Continue / New Game) before the difficulty screen. `tests/journeys/rts.spec.ts` now covers it nightly.
   - Priority: P1
   - Type: Feature
-- [ ] Named unit formations — move selected group in line/wedge/box formation
-  - Progress: getFormationOffsets and getFormationTargets (components/rts/game/formations.ts) shipped; wiring into move orders still open
+- [x] Named unit formations — move selected group in line/wedge/box formation
+  - Done (found already wired, 2026-12-03): the formation button cycles cluster, line, wedge and box, and move orders use it (`FORMATION_OFFSETS_BY_MODE` in `components/rts/hooks/useRTSHandlers.tsx`).
   - Priority: P2
   - Type: Feature
-- [ ] Enemy hero unit — Warlord (wave 20+, unique abilities, drops loot)
+- [x] Enemy hero unit — Warlord (wave 20+, unique abilities, drops loot)
+  - Done (found already shipped, 2026-12-03): `components/rts/hooks/ai/tickEnemyWarlords.ts` (War Cry, Shield Bash, gold, XP and an item drop), from wave 20 (`WARLORD_FIRST_WAVE`).
   - Priority: P2
   - Type: Feature
 - [ ] Dropped hero items — equippable pickups from slain elite enemies (Speed Boots, War Banner, Healing Totem)
   - Priority: P2
   - Type: Feature
-- [ ] Achievement / challenge system — milestone badges for specific run conditions
+- [x] Achievement / challenge system — milestone badges for specific run conditions
+  - Done (found already shipped, 2026-12-03): `components/rts/game/achievements.ts`, `useAchievementTracking` and the achievement panel in `RTSMap.tsx`.
   - Priority: P3
   - Type: Feature
 - [ ] Campaign mode Phase 1 — 3 hand-crafted scenarios with scripted objectives
@@ -72,7 +74,8 @@ files rather than a duplicated narrative here._
 - [ ] More unit voice lines and enemy audio cues (Warchief stomp, Sapper countdown)
   - Priority: P3
   - Type: Content
-- [ ] Minimap: show dropped items and loot crate positions
+- [x] Minimap: show dropped items and loot crate positions
+  - Done (found already shipped, 2026-12-03): `RTSUI.tsx` draws loot crates and dropped hero items on the minimap.
   - Priority: P3
   - Type: Feature
 - [ ] Implement grazing logic and food meter for animal units

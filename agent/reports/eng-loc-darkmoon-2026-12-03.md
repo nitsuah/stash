@@ -1,4 +1,12 @@
+---
+kind: eng-loc
+repo: darkmoon
+date: 2026-12-03
+---
+
 # ENG LOC: nitsuah/darkmoon (2026-12-03)
+
+> 🧭 [[repos/darkmoon|darkmoon]] · ← [[reports/eng-loc-darkmoon-2026-10-22|2026-10-22]] <!-- nav -->
 
 Measured on `origin/main` at `32ffd0e`. Code 21,578 lines (Oct 1: 19,963, Nov 1: 20,789), tests 19,604, CSS/HTML 2,718.
 Tracking epic: none

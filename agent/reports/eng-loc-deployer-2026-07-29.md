@@ -6,7 +6,7 @@ date: 2026-07-29
 
 # ENG LOC Report — deployer (2026-07-29)
 
-> 🧭 [[repos/deployer|deployer]] <!-- nav -->
+> 🧭 [[repos/deployer|deployer]] · [[reports/eng-loc-deployer-2026-12-03|2026-12-03]] → <!-- nav -->
 
 **Thresholds**: `max_lines=500`, `min_lines=30`
 **Extensions**: `.ts`, `.tsx`, `.js`, `.jsx`, `.py`, `.go`, `.rs`, `.java`, `.cs`, `.php`, `.rb`, `.swift`, `.kt`, `.scala`, `.vue`, `.svelte`

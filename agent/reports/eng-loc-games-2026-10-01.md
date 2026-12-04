@@ -7,7 +7,7 @@ date: 2026-10-01
 
 # ENG LOC Report — games (2026-10-01)
 
-> 🧭 [[repos/games|games]] · ← [[reports/eng-loc-games-2026-07-29|2026-07-29]] <!-- nav -->
+> 🧭 [[repos/games|games]] · ← [[reports/eng-loc-games-2026-07-29|2026-07-29]] · [[reports/eng-loc-games-2026-12-03|2026-12-03]] → <!-- nav -->
 
 **Mode**: `--report` (dry run, no refactoring performed)
 **Thresholds**: `max_lines=500`, `min_lines=30`

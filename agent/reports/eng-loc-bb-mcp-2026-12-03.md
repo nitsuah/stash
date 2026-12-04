@@ -1,4 +1,12 @@
+---
+kind: eng-loc
+repo: bb-mcp
+date: 2026-12-03
+---
+
 # ENG LOC: nitsuah/bb-mcp (2026-12-03)
+
+> 🧭 [[repos/bb-mcp|bb-mcp]] · ← [[reports/eng-loc-bb-mcp-2026-10-29|2026-10-29]] <!-- nav -->
 
 Measured on `origin/main` at `60c0ae1`. Code 9,665 lines (Oct 1: 7,787, Nov 1: 9,179), tests 6,547, CSS/HTML 856.
 Tracking epic: https://github.com/nitsuah/bb-mcp/issues/223

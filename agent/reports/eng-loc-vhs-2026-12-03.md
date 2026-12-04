@@ -1,4 +1,12 @@
+---
+kind: eng-loc
+repo: vhs
+date: 2026-12-03
+---
+
 # ENG LOC: nitsuah/vhs (2026-12-03)
+
+> 🧭 [[repos/vhs|vhs]] · ← [[reports/eng-loc-vhs-2026-10-15|2026-10-15]] <!-- nav -->
 
 Measured on `origin/main` at `ade61a3`. Code 11,411 lines (Oct 1: 7,606, Nov 1: 8,464), tests 10,194, CSS/HTML 2,512.
 Tracking epic: https://github.com/nitsuah/vhs/issues/279

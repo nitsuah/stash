@@ -17,6 +17,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Fix: in short forms, a field no longer picks up text belonging to other fields when it is matched for filling. Saved-draft keys are unchanged (#339).
+
+- Refactor: `content/content.js`, `lib/job-search.js` and `popup/tracker/tracker-handlers.js` are split into smaller files by responsibility, with no behavior change (part of #330). The content script now loads as several files listed in `manifest.json` and both injection lists in `lib/utils.js`.
+
 - CI: nightly journeys pin moved to nitsuah/.github#472: if the report upload fails, no issues are filed or closed.
 
 - CI: nightly journeys use the shared kit revision that runs tests and issue filing in separate jobs (nitsuah/.github#466). The bot publishing step fails on real git errors and refuses executable files.

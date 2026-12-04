@@ -1,4 +1,12 @@
+---
+kind: eng-loc
+repo: ats-fill
+date: 2026-12-03
+---
+
 # ENG LOC: nitsuah/ats-fill (2026-12-03)
+
+> 🧭 [[repos/ats-fill|ats-fill]] · ← [[reports/eng-loc-ats-fill-2026-10-29|2026-10-29]] <!-- nav -->
 
 Measured on `origin/main` at `0b1255b`. Code 21,503 lines (Oct 1: 14,941, Nov 1: 19,706), tests 12,139, CSS/HTML 4,744.
 Tracking epic: https://github.com/nitsuah/ats-fill/issues/330

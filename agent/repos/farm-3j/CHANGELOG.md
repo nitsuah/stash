@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Refactor: split the two largest RTS files with no behaviour change (#474). `tickWorkers` now delegates to per-state modules in `components/rts/hooks/ai/workers/`, and `useRTSHandlers` composes per-domain modules in `components/rts/hooks/handlers/`; import paths and exported names are unchanged. Golden-master tests recorded against the old code cover both.
+
 - CI: nightly journeys pin moved to nitsuah/.github#472: if the report upload fails, no issues are filed or closed.
 
 - CI: nightly journeys use the shared kit revision that runs tests and issue filing in separate jobs (nitsuah/.github#466).

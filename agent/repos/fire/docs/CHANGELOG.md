@@ -17,6 +17,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Fix (#788): `side-gig.js` and `layout-manager.js` load before the files split out of them, so a stale pre-split copy served from the offline cache during an upgrade still works.
+- Security (behaviour change, separate from the #788 moves): the structure outline for an unreadable CoinTracker response now masks any key that is not shaped like a field name (emails, ids, spaced or capitalised names), so identifiers used as keys are not shown.
+- Fix (behaviour change, separate from the #788 moves): a truncated CoinTracker account list with a null `total_count` no longer warns "1 of 0 accounts".
+- Fix (behaviour change, separate from the #788 moves): a truncated CoinTracker asset portfolio now syncs as partial, so rows it did not list are not removed.
+- Fix (behaviour change, separate from the #788 moves): a CoinTracker asset portfolio reported in a non-USD base currency is no longer stored as USD; the existing row is kept and the sync warns.
+- Refactor (#788): `side-gig.js`, `chaos-events.js`, `layout-manager.js`, `cointracker-connector.js` and `mcp-tools.mjs` are each under 800 lines, split into smaller files by pure moves with no behaviour change. Public names, globals and exports are the same; new characterization tests pin the moved code.
+- Web3: a Bitcoin or Solana balance fetch that returns no usable balance now reports a warning and keeps the wallet's last known balance instead of overwriting it with zero; tests cover both chains and the preserved values.
 - Promo: the metric-tooltip capture now activates the Projections tab and waits for the settings panel before capturing; tests assert that order and cover the SWR-curves audio synth.
 - Security: pin ws to >=8.23.0 via overrides (ethers pulled in ws 8.21.0, GHSA-37g9-w4hg-h9qr), clearing the high-severity `npm audit` failure in CI.
 - CI: nightly journeys pin moved to nitsuah/.github#472: if the report upload fails, no issues are filed or closed.

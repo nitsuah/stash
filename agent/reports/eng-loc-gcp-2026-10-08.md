@@ -6,7 +6,7 @@ date: 2026-10-08
 
 # LOC Report — gcp
 
-> 🧭 [[repos/gcp|gcp]] · ← [[reports/eng-loc-gcp-2026-07-29|2026-07-29]] <!-- nav -->
+> 🧭 [[repos/gcp|gcp]] · ← [[reports/eng-loc-gcp-2026-07-29|2026-07-29]] · [[reports/eng-loc-gcp-2026-12-03|2026-12-03]] → <!-- nav -->
 
 HEAD: c58f7290134b154bb234fdbfef8c7a73e08b0d8f
 

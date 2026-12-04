@@ -1,4 +1,12 @@
+---
+kind: eng-loc
+repo: games
+date: 2026-12-03
+---
+
 # ENG LOC: nitsuah/games (2026-12-03)
+
+> 🧭 [[repos/games|games]] · ← [[reports/eng-loc-games-2026-10-01|2026-10-01]] <!-- nav -->
 
 Measured on `origin/main` at `db70142`. Code 19,505 lines (Oct 1: 18,637, Nov 1: 18,667), tests 13,002, CSS/HTML 4,035.
 Tracking epic: none

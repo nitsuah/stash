@@ -6,7 +6,7 @@ date: 2026-10-29
 
 # eng-loc · fire · 2026-10-29
 
-> 🧭 [[repos/fire|fire]] · ← [[reports/eng-loc-fire-2026-10-22|2026-10-22]] <!-- nav -->
+> 🧭 [[repos/fire|fire]] · ← [[reports/eng-loc-fire-2026-10-22|2026-10-22]] · [[reports/eng-loc-fire-2026-12-03|2026-12-03]] → <!-- nav -->
 
 HEAD: f5c6ce4a129e62c81f21bb45a13fc2d8c7696632
 

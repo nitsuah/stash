@@ -293,7 +293,7 @@ Every projection is a smooth line; life isn't. **🌪️ Chaos** applies a seede
   - Tick what you have. Chaos then shrinks the hits each one covers (pet insurance cuts vet bills ~80%) and charges its yearly premium.
   - Each card shows what it saves and costs in your current simulated life. Insurance usually costs more than it pays out on average; its job is capping the big hits.
 - Hover or tap the line for the events nearest that age, what led to them and their dollar impact. The chips under the chart list every event in the 1Y/5Y/10Y/15Y/All window (the Dashboard folds them under "details").
-- The timeline is seeded, so it doesn't change on reload or when you switch windows; **🎲** rerolls. The toggle, seed and mitigations are saved in the browser. Engine and tests: [`app/lib/chaos-events.js`](app/lib/chaos-events.js), [`tests/unit/chaos-events.test.mjs`](tests/unit/chaos-events.test.mjs).
+- The timeline is seeded, so it doesn't change on reload or when you switch windows; **🎲** rerolls. The toggle, seed and mitigations are saved in the browser. Catalog, engine and tests: [`app/lib/chaos-catalog.js`](app/lib/chaos-catalog.js), [`app/lib/chaos-events.js`](app/lib/chaos-events.js), [`tests/unit/chaos-events.test.mjs`](tests/unit/chaos-events.test.mjs).
 
 ## Customizable layout
 
@@ -340,6 +340,7 @@ fire/
 │   │   ├── etsy-sync.js        # Etsy connection cards (browser)
 │   │   ├── marketplace-reports.js # Mercari / Poshmark / FB CSV parsers + dedupe merge (browser + Node)
 │   │   ├── cointracker-connector.js # CoinTracker OAuth (PKCE + DCR) + read-only MCP client
+│   │   ├── cointracker-normalize.js # CoinTracker balance-tool selection + response normalization
 │   │   ├── cointracker-handlers.js  # CoinTracker routes, shared by Express + Netlify
 │   │   ├── cointracker-merge.js     # Folds CoinTracker wallets into accounts (dedupe, browser + Node)
 │   │   ├── crypto-balance.js   # Crypto account value: ticker × price, or ENS/0x multichain total
@@ -352,7 +353,10 @@ fire/
 │   │   ├── metals-prices.js    # Gold/silver spot (metals.dev + Yahoo futures fallback)
 │   │   ├── fetch-utils.js      # fetchJson helper (safe JSON parsing for browser managers)
 │   │   ├── expenses.js         # Expense calculation helpers
-│   │   ├── side-gig.js         # Side hustle fee-calc logic
+│   │   ├── side-gig*.js        # Side Hustle Hub: manager + ledger, eBay, Plaid, fee calculators
+│   │   ├── layout-*.js         # Dashboard-builder layout: config, manager, render, drag, widgets
+│   │   ├── chaos-*.js          # Chaos mode event catalog + engine
+│   │   ├── mcp-tool-definitions.mjs # MCP tool registry (re-exported by mcp-tools.mjs)
 │   │   ├── privacy.js          # Privacy consent helpers
 │   │   ├── server-utils.js     # findAvailablePort, strictNum
 │   │   ├── charts/             # Chart.js renderers (allocation drill-down, projections, CD ladder)

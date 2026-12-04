@@ -1,4 +1,12 @@
+---
+kind: eng-loc
+repo: farm-3j
+date: 2026-12-03
+---
+
 # ENG LOC: nitsuah/farm-3j (2026-12-03)
+
+> 🧭 [[repos/farm-3j|farm-3j]] · ← [[reports/eng-loc-farm-3j-2026-10-08|2026-10-08]] <!-- nav -->
 
 Measured on `origin/main` at `e7b9053`. Code 34,028 lines (Oct 1: 33,651, Nov 1: 33,651), tests 7,132, CSS/HTML 301.
 Tracking epic: https://github.com/nitsuah/farm-3j/issues/474

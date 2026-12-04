@@ -1,4 +1,12 @@
+---
+kind: eng-loc
+repo: fire
+date: 2026-12-03
+---
+
 # ENG LOC: nitsuah/fire (2026-12-03)
+
+> 🧭 [[repos/fire|fire]] · ← [[reports/eng-loc-fire-2026-10-29|2026-10-29]] <!-- nav -->
 
 Measured on `origin/main` at `5522350`. Code 41,778 lines (Oct 1: 20,863, Nov 1: 33,410), tests 41,844, CSS/HTML 9,215.
 Tracking epic: https://github.com/nitsuah/fire/issues/788
