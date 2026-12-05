@@ -127,6 +127,19 @@ export function parseStaleHubs(vaultMap) {
     });
 }
 
+/** Hub names with no valid Reviewed / Last Validated date in the last 30 days (same rule as build-vault-indexes.py). */
+export function staleHubNames(hubs, today) {
+    const day = (s) => new Date(`${s}T00:00:00Z`);
+    const now = day(today).getTime();
+    return hubs.filter(({ text }) => {
+        const dates = [...text.matchAll(/(?:Reviewed|Last Validated)\W{0,4}(\d{4}-\d{2}-\d{2})/g)]
+            .map((m) => m[1])
+            .filter((s) => !Number.isNaN(day(s).getTime()) && day(s).toISOString().slice(0, 10) === s)
+            .map((s) => day(s).getTime());
+        return !dates.length || (now - Math.max(...dates)) / 86400000 > 30;
+    }).map((h) => h.name);
+}
+
 /** Flatten vigil's open_work block (array or {p0:[],p1:[]}) to [{repo,title,priority}]. */
 export function openWorkItems(ctx) {
     const ow = ctx?.open_work;
