@@ -6,7 +6,7 @@ aliases: [overseer]
 
 # vigil
 
-> Reviewed: 2026-10-10
+> Reviewed: 2026-12-05
 
 ## Overview
 
