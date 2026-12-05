@@ -66,7 +66,7 @@ ats-fill/
 │   ├── ats/               # ATS-specific popup helpers
 │   ├── forms/             # Answer preview, memory, form handling
 │   ├── search/            # Job search panel
-│   ├── tracker/           # Tracker state, UI, handlers, CSV, metadata
+│   ├── tracker/           # Tracker state, board, cards, handlers, CSV, metadata
 │   └── ux/                # Navigation, profile, consent, a11y, interview prep
 ├── screenshots/           # README gallery assets
 ├── content/               # Content scripts — run on job pages
@@ -126,7 +126,7 @@ ats-fill/
 
 > The gallery is generated from deterministic fictional Playwright fixture data; never use personal resume, API-key, or application data in committed screenshots.
 > The UI screenshot workflow refreshes these images and the version/date metadata automatically after UI changes.
-> Last refreshed: 2026-12-03 · UI snapshot: v1.0.5 ("Ledger" UI refresh: paper & ink design system, bundled type, dark mode, seeded demo data)
+> Last refreshed: 2026-12-05 · UI snapshot: v1.0.5 ("Ledger" UI refresh: paper & ink design system, bundled type, dark mode, seeded demo data)
 
 ### Main dashboard
 
