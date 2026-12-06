@@ -62,8 +62,16 @@ def load_env(env_file: str | None = None) -> None:
 
 
 def _save_token(token: dict) -> None:
-    with open(_TOKEN_CACHE, "w") as f:
+    # Create the cache as owner-readable/writable on POSIX systems. chmod also
+    # tightens permissions when an older cache already exists.
+    fd = os.open(_TOKEN_CACHE, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as f:
         json.dump(token, f)
+    try:
+        os.chmod(_TOKEN_CACHE, 0o600)
+    except OSError:
+        # Some platforms/filesystems do not implement POSIX permission bits.
+        pass
 
 
 def _load_token() -> dict | None:
