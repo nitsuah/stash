@@ -10,22 +10,32 @@ import re
 import sys
 from collections import defaultdict
 
-VAULT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-TOPICS_DIR = os.path.join(VAULT, "agent", "topics")
+VAULT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+TOPICS_DIR = os.path.join(VAULT, "topics")
 
 CORE_DOCS = {"readme", "roadmap", "tasks", "features", "changelog", "metrics", "index", "claude", "agents"}
 SKIP_TOPIC = re.compile(
     r"^(reports/|notes/|templates/|topics/|scripts/|logs/|Nexus/|projects/KB/)|^repos/[^/]+\.md$"
     r"|^(VAULT-MAP|AGENT-MAIN)\.md$"
 )
-HEADING_RE = re.compile(r"^#{1,2}\s+(.+)$", re.MULTILINE)
-MATCH_RE = re.compile(r"^match:\s*'(.*)'\s*$", re.MULTILINE)
+HEADING_RE = re.compile(r"^#{1,2}[ \t]+(.+)$", re.MULTILINE)
+MATCH_RE = re.compile(r"^---\n(?:.*?\n)*?match:\s*'(.*)'\s*\n(?:.*?\n)*?---", re.MULTILINE | re.DOTALL)
+
+ALWAYS_GENERATED = {"node_modules", ".git", "dist", "build", "out", "coverage", ".pytest_cache", ".mypy_cache", ".ruff_cache", "__pycache__"}
+NESTED_OUTPUT = re.compile(r"^(dist|build|out).*")
+
+
+def is_generated_dir(parent, name):
+    """Return True if this directory should be excluded from the scan."""
+    if name in ALWAYS_GENERATED:
+        return True
+    return NESTED_OUTPUT.fullmatch(name) is not None and os.path.abspath(parent) != VAULT
 
 
 def md_files(folder):
     out = []
     for dp, dn, fn in os.walk(os.path.join(VAULT, folder)):
-        dn[:] = sorted(d for d in dn if not d.startswith("."))
+        dn[:] = sorted(d for d in dn if not d.startswith(".") and not is_generated_dir(dp, d))
         for f in fn:
             if f.endswith(".md"):
                 rel = os.path.relpath(os.path.join(dp, f), VAULT).replace(os.sep, "/")
