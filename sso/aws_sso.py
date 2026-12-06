@@ -19,6 +19,7 @@ Usage:
 """
 
 import argparse
+from contextlib import suppress
 import json
 import os
 import sys
@@ -67,11 +68,9 @@ def _save_token(token: dict) -> None:
     fd = os.open(_TOKEN_CACHE, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     with os.fdopen(fd, "w") as f:
         json.dump(token, f)
-    try:
+    # Some platforms/filesystems do not implement POSIX permission bits.
+    with suppress(OSError):
         os.chmod(_TOKEN_CACHE, 0o600)
-    except OSError:
-        # Some platforms/filesystems do not implement POSIX permission bits.
-        pass
 
 
 def _load_token() -> dict | None:
