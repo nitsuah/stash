@@ -46,7 +46,6 @@ def test_analyze_reports_zero_hit_and_unmatched():
 def test_analyze_matches_known_pattern(monkeypatch):
     """Verify analyze() correctly matches a known topic pattern against a known note."""
     import re
-    from collections import defaultdict
 
     # mock topic with a simple pattern
     mock_topics = {"test-topic": re.compile(r"test-pattern", re.IGNORECASE)}

@@ -19,7 +19,7 @@ SKIP_TOPIC = re.compile(
     r"|^(VAULT-MAP|AGENT-MAIN)\.md$"
 )
 HEADING_RE = re.compile(r"^#{1,2}[ \t]+(.+)$", re.MULTILINE)
-MATCH_RE = re.compile(r"^---\n(?:.*?\n)*?match:\s*'(.*)'\s*\n(?:.*?\n)*?---", re.MULTILINE | re.DOTALL)
+MATCH_RE = re.compile(r"^---\n(?:.*?\n)*?match:\s*[\"']?(.*)[\"']?\s*\n(?:.*?\n)*?---", re.MULTILINE | re.DOTALL)
 
 ALWAYS_GENERATED = {"node_modules", ".git", "dist", "build", "out", "coverage", ".pytest_cache", ".mypy_cache", ".ruff_cache", "__pycache__"}
 NESTED_OUTPUT = re.compile(r"^(dist|build|out).*")
@@ -48,7 +48,8 @@ def load_topics():
     for f in sorted(os.listdir(TOPICS_DIR)):
         if f.startswith("topic-") and f.endswith(".md"):
             path = os.path.join(TOPICS_DIR, f)
-            text = open(path, encoding="utf-8").read()
+            with open(path, encoding="utf-8") as fp:
+                text = fp.read()
             m = MATCH_RE.search(text)
             if m:
                 name = f[6:-3]
@@ -68,7 +69,8 @@ def collect_candidates():
         stem = os.path.basename(rel)[:-3].lower()
         if stem in CORE_DOCS:
             continue
-        text, _ = open(os.path.join(VAULT, rel), encoding="utf-8").read(), ""
+        with open(os.path.join(VAULT, rel), encoding="utf-8") as fp:
+            text = fp.read()
         heads = " ".join(HEADING_RE.findall(text)[:6])
         hay = (stem.replace("_", " ").replace("-", " ") + " " + heads).lower()
         candidates.append((rel, hay))
