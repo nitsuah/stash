@@ -25,6 +25,7 @@ import sys
 import tempfile
 import time
 import webbrowser
+from contextlib import suppress
 
 import boto3  # type: ignore
 from botocore.exceptions import ClientError  # type: ignore
@@ -77,14 +78,10 @@ def _save_token(token: dict) -> None:
             os.fsync(f.fileno())
         os.replace(temp_path, _TOKEN_CACHE)
     except Exception:
-        try:
+        with suppress(OSError):
             os.close(fd)
-        except OSError:
-            pass
-        try:
+        with suppress(OSError):
             os.unlink(temp_path)
-        except OSError:
-            pass
         raise
 
 
