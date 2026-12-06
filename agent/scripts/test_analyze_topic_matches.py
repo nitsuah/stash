@@ -41,3 +41,27 @@ def test_analyze_reports_zero_hit_and_unmatched():
     zero = [n for n, v in hits.items() if len(v) == 0]
     for z in zero:
         assert z in atm.load_topics()
+
+
+def test_analyze_matches_known_pattern(monkeypatch):
+    """Verify analyze() correctly matches a known topic pattern against a known note."""
+    import re
+    from collections import defaultdict
+
+    # mock topic with a simple pattern
+    mock_topics = {"test-topic": re.compile(r"test-pattern", re.IGNORECASE)}
+    # mock candidates: one matching, one not
+    mock_candidates = [
+        ("notes/matching-note.md", "this has test-pattern in it"),
+        ("notes/non-matching.md", "nothing here"),
+    ]
+
+    monkeypatch.setattr(atm, "load_topics", lambda: mock_topics)
+    monkeypatch.setattr(atm, "collect_candidates", lambda: mock_candidates)
+
+    hits, unmatched = atm.analyze()
+
+    assert "test-topic" in hits
+    assert len(hits["test-topic"]) == 1
+    assert hits["test-topic"][0] == "notes/matching-note.md"
+    assert "notes/non-matching.md" in unmatched
