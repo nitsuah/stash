@@ -232,11 +232,21 @@ def local_tasks(repos: list[dict]) -> tuple[list[dict], list[str]]:
     tasks, missing = [], []
     for r in repos:
         text = rel = None
+        # 1) local clone (freshest after fetch)
         for candidate in ("TASKS.md", "docs/TASKS.md"):
             text = git_show(r["path"], candidate)
             if text:
                 rel = candidate
                 break
+        # 2) vault mirror (agent/repos/<repo>/) when clone missing or stale
+        if not text:
+            mirror = STASH / "agent" / "repos" / r["repo"]
+            for candidate in ("TASKS.md", "docs/TASKS.md"):
+                p = mirror / candidate
+                if p.is_file():
+                    text = p.read_text(encoding="utf-8")
+                    rel = f"vault:{candidate}"
+                    break
         if not text:
             missing.append(r["repo"])
             continue
