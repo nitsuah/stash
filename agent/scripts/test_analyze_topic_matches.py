@@ -2,7 +2,6 @@
 import importlib.util
 import os
 import re
-from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("analyze_topic_matches", os.path.join(HERE, "analyze-topic-matches.py"))
@@ -14,7 +13,7 @@ def test_load_topics_reads_only_opening_frontmatter(tmp_path, monkeypatch):
     topics_dir = tmp_path / "topics"
     topics_dir.mkdir()
     (topics_dir / "topic-single.md").write_text(
-        "---\nkind: topic\nmatch: '\\btest\\w*\\b'\n---\n# Topic\nmatch: 'body-must-not-be-read'\n",
+        "---\nkind: topic\nmatch: '\btest\w*\b'\n---\n# Topic\nmatch: 'body-must-not-be-read'\n",
         encoding="utf-8",
     )
     (topics_dir / "topic-double.md").write_text(
