@@ -299,3 +299,78 @@ def test_removed_private_findings_do_not_return_as_closed():
     delta = sotu.compute_delta(sotu.public_baseline(prev, {"secret"}), cur)
     assert delta["needs_you"] == {"new": [], "closed": []}
     assert sotu.public_baseline(None, {"secret"}) is None
+
+
+def test_local_tasks_no_clone_no_vault(tmp_path):
+    # No local clone and no vault mirror
+    stash_root = tmp_path / "stash"
+    stash_root.mkdir()
+    old_stash = sotu.STASH
+    sotu.STASH = stash_root
+    try:
+        result, missing = sotu.local_tasks([{"repo": "fire", "path": "/absent/fire"}])
+        assert result == []
+        assert missing == ["fire"]
+    finally:
+        sotu.STASH = old_stash
+
+
+def test_local_tasks_vault_mirror_exists(tmp_path):
+    # No local clone but vault mirror exists
+    stash_root = tmp_path / "stash"
+    stash_root.mkdir()
+    (stash_root / "agent" / "repos" / "fire").mkdir(parents=True)
+    (stash_root / "agent" / "repos" / "fire" / "TASKS.md").write_text("## P1\n- [ ] Task one\n  - Acceptance Criteria: passes", encoding="utf-8")
+    old_stash = sotu.STASH
+    sotu.STASH = stash_root
+    try:
+        result, missing = sotu.local_tasks([{"repo": "fire", "path": "/absent/fire"}])
+        assert len(result) == 1
+        assert missing == []
+        assert result[0]["repo"] == "fire"
+        assert result[0]["ref"] == "vault:TASKS.md:2"
+        assert result[0]["criteria"] == "passes"
+    finally:
+        sotu.STASH = old_stash
+
+
+def test_local_tasks_local_clone_preferred(tmp_path):
+    # Local clone exists and is preferred
+    stash_root = tmp_path / "stash"
+    stash_root.mkdir()
+    (stash_root / "agent" / "repos" / "fire").mkdir(parents=True)
+    (stash_root / "agent" / "repos" / "fire" / "TASKS.md").write_text("## P9\n- [ ] Vault task", encoding="utf-8")
+    old_stash = sotu.STASH
+    sotu.STASH = stash_root
+    old_git_show = sotu.git_show
+    try:
+        sotu.git_show = lambda path, rel: "## P2\n- [ ] Doc task"
+        result, missing = sotu.local_tasks([{"repo": "fire", "path": "/valid/clone"}])
+        assert len(result) == 1
+        assert missing == []
+        assert result[0]["repo"] == "fire"
+        assert result[0]["ref"] == "TASKS.md:2"
+    finally:
+        sotu.STASH = old_stash
+        sotu.git_show = old_git_show
+
+
+def test_local_tasks_stale_clone_vault_fallback(tmp_path):
+    # Local clone exists but is stale (no content), vault mirror has content
+    stash_root = tmp_path / "stash"
+    stash_root.mkdir()
+    (stash_root / "agent" / "repos" / "fire" / "docs").mkdir(parents=True)
+    (stash_root / "agent" / "repos" / "fire" / "docs/TASKS.md").write_text("## P2\n- [ ] Doc task", encoding="utf-8")
+    old_stash = sotu.STASH
+    sotu.STASH = stash_root
+    old_git_show = sotu.git_show
+    try:
+        sotu.git_show = lambda path, rel: None
+        result, missing = sotu.local_tasks([{"repo": "fire", "path": "/stale/clone"}])
+        assert len(result) == 1
+        assert missing == []
+        assert result[0]["repo"] == "fire"
+        assert result[0]["ref"] == "vault:docs/TASKS.md:2"
+    finally:
+        sotu.STASH = old_stash
+        sotu.git_show = old_git_show
