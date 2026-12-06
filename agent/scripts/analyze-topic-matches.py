@@ -57,8 +57,10 @@ def extract_match_pattern(text):
         if not match:
             continue
         value = match.group(1).strip()
-        if len(value) >= 2 and value[0] == value[-1] and value[0] in {"'", '"'}:
-            value = value[1:-1]
+        if value.startswith(("'", '"')):
+            quote = value[0]
+            closing = value.find(quote, 1)
+            value = value[1:closing] if closing > 0 else ""
         else:
             value = re.split(r"[ \t]+#", value, maxsplit=1)[0].rstrip()
         return value or None
