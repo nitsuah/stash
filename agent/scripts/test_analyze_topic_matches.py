@@ -49,17 +49,17 @@ def test_load_topics_warns_for_missing_and_invalid_patterns(tmp_path, monkeypatc
 
 def test_collect_candidates_skips_core_generated_and_topic_paths(tmp_path, monkeypatch):
     (tmp_path / "topics").mkdir()
-    (tmp_path / "notes").mkdir()
+    (tmp_path / "guides").mkdir()
     (tmp_path / "node_modules" / "pkg").mkdir(parents=True)
     (tmp_path / "README.md").write_text("# Core", encoding="utf-8")
     (tmp_path / "topics" / "topic-auth.md").write_text("---\nmatch: auth\n---", encoding="utf-8")
-    (tmp_path / "notes" / "auth-flow.md").write_text("### Authentication details\n", encoding="utf-8")
+    (tmp_path / "guides" / "auth-flow.md").write_text("### Authentication details\n", encoding="utf-8")
     (tmp_path / "node_modules" / "pkg" / "ignored.md").write_text("# Ignored", encoding="utf-8")
     monkeypatch.setattr(atm, "VAULT", str(tmp_path))
     monkeypatch.setattr(atm, "TOPICS_DIR", str(tmp_path / "topics"))
 
     candidates = atm.collect_candidates()
-    assert candidates == [("notes/auth-flow.md", "auth flow authentication details")]
+    assert candidates == [("guides/auth-flow.md", "auth flow authentication details")]
 
 
 def test_collect_candidates_warns_and_skips_unreadable_file(tmp_path, monkeypatch, capsys):
