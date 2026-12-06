@@ -11,10 +11,13 @@ spec.loader.exec_module(atm)
 def test_load_topics_reads_patterns():
     topics = atm.load_topics()
     assert isinstance(topics, dict)
-    assert len(topics) > 0
+    assert len(topics) > 1
+    patterns = set()
     for name, rx in topics.items():
         assert isinstance(name, str)
         assert hasattr(rx, "search")
+        patterns.add(rx.pattern)
+    assert not all(p == ".*" for p in patterns), "all patterns are trivial '.*'"
 
 
 def test_collect_candidates_skips_core_and_topic_dirs():
@@ -41,6 +44,8 @@ def test_analyze_reports_zero_hit_and_unmatched():
     zero = [n for n, v in hits.items() if len(v) == 0]
     for z in zero:
         assert z in atm.load_topics()
+    # at least one topic should have hits (vault has content matching topics)
+    assert any(len(v) > 0 for v in hits.values()), "no topic matched any note"
 
 
 def test_analyze_matches_known_pattern(monkeypatch):

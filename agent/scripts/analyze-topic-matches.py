@@ -19,7 +19,7 @@ SKIP_TOPIC = re.compile(
     r"|^(VAULT-MAP|AGENT-MAIN)\.md$"
 )
 HEADING_RE = re.compile(r"^#{1,2}[ \t]+(.+)$", re.MULTILINE)
-MATCH_RE = re.compile(r"^---\n(?:.*?\n)*?match:\s*[\"']?(.*)[\"']?\s*\n(?:.*?\n)*?---", re.MULTILINE | re.DOTALL)
+MATCH_RE = re.compile(r"^---\n(?:.*?\n)*?match:\s*[\"']?([^\n\"']*)[\"']?\s*\n(?:.*?\n)*?---", re.MULTILINE | re.DOTALL)
 
 ALWAYS_GENERATED = {"node_modules", ".git", "dist", "build", "out", "coverage", ".pytest_cache", ".mypy_cache", ".ruff_cache", "__pycache__"}
 NESTED_OUTPUT = re.compile(r"^(dist|build|out).*")
