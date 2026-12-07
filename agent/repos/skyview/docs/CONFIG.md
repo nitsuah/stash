@@ -23,7 +23,7 @@ The Skyview website uses a simple configuration file (`config.js`) to control wh
 ```javascript
 window.SKYVIEW_CONFIG = {
     features: {
-        testimonials: false,       // ← Change to true when you have reviews
+        testimonials: true,        // ← Enabled for preparation; content still requires verified reviews and markup
         calendly: true,            // ← Already enabled (ready to use!)
         clientPortal: false,       // ← Enable when ready to deliver files
         analytics: false,          // ← Enable when analytics is configured
@@ -42,21 +42,17 @@ Current live defaults are always in `config.js` itself — treat the snippet abo
 
 ### 1. Testimonials (`testimonials`)
 
-**Default:** `false` (hidden)
+**Default:** `true` (preparatory flag; no section is rendered until markup and verified reviews exist)
 
 **What it does:**
 - Shows/hides the "Client Testimonials" section
 - Shows/hides "REVIEWS" link in navigation menu
 
 **When to enable:**
-- After you collect real client testimonials
-- Replace the example testimonials in `index.html` first
-- Should have at least 3-5 real reviews
+- The flag is enabled in preparation, but the testimonials section markup is not currently present.
+- Restore the section and replace example content with at least three verified client reviews before treating testimonials as live.
 
-**To enable:**
-```javascript
-testimonials: true
-```
+**Before release:** restore the section markup, add at least three verified client reviews, and confirm the page and navigation behavior in the visual and unit suites.
 
 ---
 

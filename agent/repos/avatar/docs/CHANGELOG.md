@@ -17,6 +17,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- CI: add PR and weekly full-history Semgrep/Gitleaks scans through the pinned shared security workflow.
+
+- CI: add PR and weekly full-history Semgrep/Gitleaks scans through the pinned shared security workflow.
+
 ### Added
 - README now documents how to reproduce the training command with `build_training_command` (#58).
 - CI: pull requests now run the shared risk guard check (`.github/workflows/risk-guard.yml`) (#70).

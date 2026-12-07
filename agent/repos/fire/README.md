@@ -329,7 +329,7 @@ fire/
 │   │   ├── finance-calcs.js    # Server-side projection engine (MCP + API)
 │   │   ├── finance-core.js     # Core FIRE math primitives
 │   │   ├── finance-parsing.js  # CSV parsing helpers
-│   │   ├── projections.js      # Blended return, passive income offset, depletion age
+│   │   ├── projections*.js     # Browser projection engine and Chaos mitigations; controls and settings form
 │   │   ├── html-utils.js       # XSS escape utility (shared by table renderers)
 │   │   ├── yahoo-prices.js     # Yahoo Finance price fetcher (crumb-based)
 │   │   ├── prices-provider.js  # Price provider abstraction (Yahoo / Alpha Vantage / Polygon)

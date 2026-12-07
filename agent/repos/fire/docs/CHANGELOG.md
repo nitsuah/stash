@@ -17,6 +17,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- CI: run Semgrep against PRs and the current tree on a weekly schedule; run Gitleaks on PRs and scan full Git history weekly via the pinned shared workflow.
+
+- Fix (#788): startup waits at most 5 seconds for a missing split script, and finishes its setup if the script arrives later.
+- Fix (#788): if cached pre-split HTML is served beside the new scripts during an upgrade, startup now loads `projections-controls.js` and `tables/diversification-tips.js` itself.
+- Security: update `cross-spawn` to 7.1.2 in the lockfile (GHSA-w3gc-668g-rf8f), clearing the high-severity `npm audit` failure in CI.
+- Refactor (#788): `tables/dashboard.js` and `projections.js` are each under 600 lines. The diversification tip catalogue moved to `tables/diversification-tips.js`, and the Chaos, chart-window and growth-settings controls to `projections-controls.js`, as pure moves with no behaviour change; new characterization tests pin the moved code.
 - Fix (#788): `side-gig.js` and `layout-manager.js` load before the files split out of them, so a stale pre-split copy served from the offline cache during an upgrade still works.
 - Security (behaviour change, separate from the #788 moves): the structure outline for an unreadable CoinTracker response now masks any key that is not shaped like a field name (emails, ids, spaced or capitalised names), so identifiers used as keys are not shown.
 - Fix (behaviour change, separate from the #788 moves): a truncated CoinTracker account list with a null `total_count` no longer warns "1 of 0 accounts".

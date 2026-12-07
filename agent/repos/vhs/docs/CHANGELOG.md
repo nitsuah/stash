@@ -12,7 +12,11 @@ repo: vhs
 
 All notable changes to this project are documented here.
 
-## [Unreleased] — 2026-09-11 → 2026-11-19
+## [Unreleased]
+
+- Added a deterministic `pickRandomTape()` helper that excludes all tapes sharing the previous title and supports injected randomness for tests. — 2026-09-11 → 2026-11-19
+
+- CI: add pull-request, weekly, and manual Semgrep and Gitleaks scans through the pinned shared security workflow.
 
 - Added: the tape detail view shows the same streaming links as the trailer view (#297).
 

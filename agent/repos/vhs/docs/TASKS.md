@@ -43,6 +43,7 @@ Last Updated: 2026-11-26
 ## Ideas
 
 - [ ] Add "randomizer" that auto picks a title from the collection.
+  - [x] Add the deterministic `pickRandomTape()` selection helper; UI wiring and repeat-button behavior remain open.
   - Priority: P3
   - Type: Feature
 - [ ] Add "watch" options in the "trailer" view with buttons to where the movie can be watched (this is a major feature to index and search where videos might be streaming or available online free to watch, tubi or youtube, vimeo, dailymotion, etc) PARTIAL: `GET /api/streaming` and link buttons in the trailer and detail views are in (#295, #297); live result quality not yet verified.
