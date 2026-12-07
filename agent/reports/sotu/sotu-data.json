@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-30T10:10+00:00",
+ "generated_at": "2026-12-07T10:10+00:00",
  "source": "local TASKS.md",
  "missing_tasks_file": [],
  "stale_refs": [],
@@ -357,7 +357,7 @@
   {
    "repo": "fire",
    "title": "Split the long spots into ~21 s feature spots + one hero cut",
-   "ref": "docs/TASKS.md:221",
+   "ref": "docs/TASKS.md:222",
    "priority": "P2",
    "status": "todo",
    "owner": null,
@@ -372,7 +372,7 @@
   {
    "repo": "fire",
    "title": "Journey coverage: 23 of 92 spots.json features are tagged. After /promo culls `\"visual\": \"none\"`, add journeys for the user-visible rest (chaos mode, CD ladder, customize layout, CSV import, settings).",
-   "ref": "docs/TASKS.md:227",
+   "ref": "docs/TASKS.md:228",
    "priority": "P2",
    "status": "todo",
    "owner": null,
@@ -387,7 +387,7 @@
   {
    "repo": "fire",
    "title": "Run full penetration testing checklist from docs/security-hardening.md",
-   "ref": "docs/TASKS.md:285",
+   "ref": "docs/TASKS.md:286",
    "priority": "P2",
    "status": "todo",
    "owner": null,
@@ -402,7 +402,7 @@
   {
    "repo": "fire",
    "title": "Income vs. expense 12-month rolling trend view",
-   "ref": "docs/TASKS.md:316",
+   "ref": "docs/TASKS.md:317",
    "priority": "P2",
    "status": "todo",
    "owner": null,
@@ -417,7 +417,7 @@
   {
    "repo": "fire",
    "title": "FEATURES.md over-reports (40% culled): confirm trims. The 38 `\"visual\": \"none\"` ids in promo/spots.json are implementation details, sub-items or duplicates. Candidates to fold or drop from FEATURES.md: Webhook / Sync Framework (4), Prices internals (3), Architecture (3), `financial-overview` (duplicate of the tab), `smoke-test` (duplicate of MCP Smoke Test).",
-   "ref": "docs/TASKS.md:225",
+   "ref": "docs/TASKS.md:226",
    "priority": "P3",
    "status": "todo",
    "owner": null,
@@ -432,7 +432,7 @@
   {
    "repo": "fire",
    "title": "Stop exposing browser helpers as classic-script globals (`app/lib/fetch-utils.js` `fetchJson`, and the rest of `app/lib/`)",
-   "ref": "docs/TASKS.md:245",
+   "ref": "docs/TASKS.md:246",
    "priority": "P3",
    "status": "todo",
    "owner": null,
@@ -447,7 +447,7 @@
   {
    "repo": "fire",
    "title": "Optional multi-user mode (separate encrypted db.json per user, HTTP Basic auth gate)",
-   "ref": "docs/TASKS.md:324",
+   "ref": "docs/TASKS.md:325",
    "priority": "P3",
    "status": "todo",
    "owner": null,
@@ -1077,7 +1077,7 @@
   {
    "repo": "vhs",
    "title": "GPU performance optimization for AI scanning — `config/docker-compose.yml` already has a `web-gpu` profile for pointing at a native GPU-accelerated Ollama (DirectML/CUDA) instead of the CPU container. Remaining work (model/prompt tuning, throughput benchmarking under real GPU load) needs actual GPU hardware to measure — carried into 2027 Q1 (see `docs/ROADMAP.md`).",
-   "ref": "docs/TASKS.md:58",
+   "ref": "docs/TASKS.md:59",
    "priority": "P1",
    "status": "todo",
    "owner": null,
@@ -1092,7 +1092,7 @@
   {
    "repo": "vhs",
    "title": "Multi-tape detection — detect and crop individual tapes from a single batch photo (OpenCV). Real computer-vision work, not tractable as part of a docs/hardening pass — carried into 2027 Q1 (see `docs/ROADMAP.md`).",
-   "ref": "docs/TASKS.md:59",
+   "ref": "docs/TASKS.md:60",
    "priority": "P1",
    "status": "todo",
    "owner": null,
@@ -1121,8 +1121,8 @@
   },
   {
    "repo": "vhs",
-   "title": "Add \"watch\" options in the \"trailer\" view with buttons to where the movie can be watched (this is a major feature to index and search where videos might be streaming or available online free to watch, tubi or youtube, vimeo, dailymotion, etc)",
-   "ref": "docs/TASKS.md:40",
+   "title": "Add \"watch\" options in the \"trailer\" view with buttons to where the movie can be watched (this is a major feature to index and search where videos might be streaming or available online free to watch, tubi or youtube, vimeo, dailymotion, etc) PARTIAL: `GET /api/streaming` and link buttons in the trailer and detail views are in (#295, #297); live result quality not yet verified.",
+   "ref": "docs/TASKS.md:41",
    "priority": "P2",
    "status": "todo",
    "owner": null,
@@ -1137,7 +1137,7 @@
   {
    "repo": "vhs",
    "title": "True sold-price valuation (eBay Marketplace Insights) — the shipped valuation uses the Browse API, which returns active listings (asking prices), not realized sale prices; asking prices skew high. The Browse API has no supported sold/completed-item filter (an earlier draft sent `soldItemsOnly:true`, which eBay does not honour). Real sold data needs the Marketplace Insights API, which requires a separate eBay application and approval. Until then the source label is `ebay-browse` / `basis: active-asking` and the UI says \"asking\". When Insights access lands, add a new source label rather than redefining this one. (Feature work, not a testing gap — miscategorized here historically; see `docs/ROADMAP.md` Future ideas.)",
-   "ref": "docs/TASKS.md:46",
+   "ref": "docs/TASKS.md:47",
    "priority": "P2",
    "status": "todo",
    "owner": null,
@@ -1152,7 +1152,7 @@
   {
    "repo": "vhs",
    "title": "Auto-crop tape thumbnails — per-tape crop from a batch photo (OpenCV/ImageMagick). Real computer-vision work — carried into 2027 Q1 (see `docs/ROADMAP.md`).",
-   "ref": "docs/TASKS.md:63",
+   "ref": "docs/TASKS.md:64",
    "priority": "P2",
    "status": "todo",
    "owner": null,
@@ -1370,14 +1370,14 @@
   },
   {
    "name": "obn-health",
-   "last_run": "2026-11-25",
+   "last_run": "2026-12-02",
    "status": "succeeded",
    "next_run": "unknown",
    "note": "GitHub Actions obn-health.yml"
   },
   {
    "name": "repo-health",
-   "last_run": "2026-11-26",
+   "last_run": "2026-12-03",
    "status": "succeeded",
    "next_run": "unknown",
    "note": "GitHub Actions repo-health.yml"
@@ -1385,13 +1385,14 @@
   {
    "name": "repo-health issues",
    "last_run": "unknown",
-   "status": "clean",
+   "status": "issues",
    "next_run": "unknown",
-   "note": "0 open in public repos: none open"
+   "note": "1 open in public repos: nitsuah-io 1"
   }
  ],
  "quota": null,
  "repo_health_issues": {
+  "nitsuah-io": 1,
   "motor-pool": 0,
   "ats-fill": 0,
   "avatar": 0,
@@ -1402,14 +1403,20 @@
   "games": 0,
   "gcp": 0,
   "kryptos": 0,
-  "nitsuah-io": 0,
   "osrs": 0,
   "vigil": 0,
   "skyview": 0,
   "stash": 0,
   "vhs": 0
  },
- "repo_health_issue_links": [],
+ "repo_health_issue_links": [
+  {
+   "repo": "nitsuah-io",
+   "number": 660,
+   "title": "repo-health: HIGH/CRITICAL dependency advisories",
+   "url": "https://github.com/Nitsuah-Labs/nitsuah-io/issues/660"
+  }
+ ],
  "priorities": {
   "updated": "2026-10-15",
   "method": "WSJF = (business value + time criticality + risk reduction) / job size, each on a 1-13 scale. Curated by hand; week-sotu drops finished items (SOTU.md step 5).",
@@ -1435,115 +1442,20 @@
  },
  "metrics_digest": null,
  "delta": {
-  "previous": "2026-11-23T10:10+00:00",
+  "previous": "2026-11-30T10:10+00:00",
   "tasks": {
    "new": [
     {
-     "repo": "vigil",
-     "title": "Repository sync stuck at \"Step 1 of 2\" on Cloudflare (vigil#305): code shipped, live verification open.",
-     "priority": "P1"
-    },
-    {
-     "repo": "vigil",
-     "title": "Delivery metrics tab (vigil#456): flow metrics, not a backlog snapshot.",
-     "priority": "P1"
-    },
-    {
-     "repo": "fire",
-     "title": "Live Plaid sandbox run on the hosted deploy",
-     "priority": "P1"
-    },
-    {
-     "repo": "bb-mcp",
-     "title": "Blackboard activity ingestion: normalized event schema shipped in #191; webhook bridge, durable storage, and downstream consumers remain open. See ROADMAP.md 2027 Q1.",
-     "priority": "P3"
-    },
-    {
      "repo": "vhs",
-     "title": "Retire Netlify leftovers — delete `netlify.toml` and `netlify/` once the Netlify site is cancelled, and drop the `netlify/functions/server.js` entry from `docs/FEATURES.md` (README already rewritten in #199). Source: #197.",
-     "priority": "P3"
-    },
-    {
-     "repo": "ats-fill",
-     "title": "Refresh showcase media (#312): re-render the feature tour from the updated `video/storyboard.mjs` (its audio and captions still say ats-fill never submits), recreate a launch-video source, recapture the site stills (including `site/assets/dashboard.webp`), and add visuals for the AI writing tools.",
-     "priority": null
-    },
-    {
-     "repo": "ats-fill",
-     "title": "Owner: the in-extension terms text says ats-fill never submits for you; update the consent wording to mention the opt-in Full auto submit setting.",
-     "priority": null
-    },
-    {
-     "repo": "fire",
-     "title": "Owner decision on hosted read-only Stripe (#598).",
-     "priority": null
-    },
-    {
-     "repo": "fire",
-     "title": "Live-provider acceptance with the owner's restricted key (manual).",
-     "priority": null
+     "title": "Add \"watch\" options in the \"trailer\" view with buttons to where the movie can be watched (this is a major feature to index and search where videos might be streaming or available online free to watch, tubi or youtube, vimeo, dailymotion, etc) PARTIAL: `GET /api/streaming` and link buttons in the trailer and detail views are in (#295, #297); live result quality not yet verified.",
+     "priority": "P2"
     }
    ],
    "closed": [
     {
-     "repo": "ats-fill",
-     "title": "Add an opt-in \"Full auto\" fill mode (attach, fill, then submit) behind its own toggle.",
-     "priority": "P2"
-    },
-    {
-     "repo": "ats-fill",
-     "title": "Show the detected ATS when the application form is embedded in an iframe. _(fix shipped; e2e fixture still missing)_",
-     "priority": "P3"
-    },
-    {
-     "repo": "fire",
-     "title": "Serve Plaid on the Netlify deploy (lifefire.netlify.app)",
-     "priority": "P1"
-    },
-    {
-     "repo": "fire",
-     "title": "Add sync-health state to the Side Hustle Hub",
-     "priority": "P1"
-    },
-    {
-     "repo": "fire",
-     "title": "Model real eBay fee brackets in `calculateEbayFeesTotal` (`app/lib/side-gig.js`), not just a flat rate + order fee.",
-     "priority": "P1"
-    },
-    {
-     "repo": "fire",
-     "title": "Share Plaid operations between Express and the hosted Netlify function",
-     "priority": "P2"
-    },
-    {
-     "repo": "fire",
-     "title": "Fix the review-pass findings (label `bot:review`). Fixing one may change a baseline: regenerate it in Docker in the same PR.",
-     "priority": "P2"
-    },
-    {
-     "repo": "motor-pool",
-     "title": "Principals & API tokens: `principals`/`api_tokens` tables, bootstrap superadmin, `requireAuth` on exec/worktree/admin/imps routes, per-principal WebSocket event filtering.",
-     "priority": "P1"
-    },
-    {
-     "repo": "bb-mcp",
-     "title": "Add `search_users` (admin directory lookup).",
-     "priority": "P3"
-    },
-    {
-     "repo": "bb-mcp",
-     "title": "Blackboard activity ingestion: define an event schema for grade posts, submission events, login activity, and course changes. See ROADMAP.md 2027 Q1.",
-     "priority": "P3"
-    },
-    {
      "repo": "vhs",
-     "title": "Confirmed review tapes don't appear in the Collection until it re-renders ([#79](https://github.com/nitsuah/vhs/issues/79)) — ~~`setActiveTab()` never calls `renderInv()`~~ (fixed in #91); still to do: restore the 19-card check in `tests/journeys/review.spec.js`",
-     "priority": "P1"
-    },
-    {
-     "repo": "vhs",
-     "title": "Finish PR #55's remaining priorities — P6 (mobile Easter eggs) and P7 (polish) were marked in progress on that branch when it merged; confirm what shipped and either close them out or re-scope.",
-     "priority": "P3"
+     "title": "Add \"watch\" options in the \"trailer\" view with buttons to where the movie can be watched (this is a major feature to index and search where videos might be streaming or available online free to watch, tubi or youtube, vimeo, dailymotion, etc)",
+     "priority": "P2"
     }
    ],
    "moved": [],
@@ -1554,52 +1466,10 @@
    "closed": []
   },
   "kickoff": {
-   "new": [
-    {
-     "repo": "vigil",
-     "title": "Repository sync stuck at \"Step 1 of 2\" on Cloudflare (vigil#305): code shipped, live verification open.",
-     "priority": "P1"
-    },
-    {
-     "repo": "fire",
-     "title": "Live Plaid sandbox run on the hosted deploy",
-     "priority": "P1"
-    },
-    {
-     "repo": "motor-pool",
-     "title": "Durable job queue: `jobs`/`job_events` in Postgres, claim/lease/heartbeat/reaper/cancel/hold with fencing, `/api/imps` CRUD.",
-     "priority": "P1"
-    },
-    {
-     "repo": "vhs",
-     "title": "Review `scripts/audit-metadata.js` dry-run output against the real collection before any `--apply` — PR #55 added the tool (dry-run by default, OMDb comparison, high-confidence-only corrections) but its own test plan left this unchecked: `--apply` was only ever dry-run against local test data because no `OMDB_API_KEY` was configured. Acceptance: a dry run over the ~500-title collection is reviewed by a human, then `--apply` is run (or specific corrections rejected with reasons).",
-     "priority": "P2"
-    }
-   ],
-   "removed": [
-    {
-     "repo": "fire",
-     "title": "Serve Plaid on the Netlify deploy (lifefire.netlify.app)",
-     "priority": "P1"
-    },
-    {
-     "repo": "motor-pool",
-     "title": "Principals & API tokens: `principals`/`api_tokens` tables, bootstrap superadmin, `requireAuth` on exec/worktree/admin/imps routes, per-principal WebSocket event filtering.",
-     "priority": "P1"
-    },
-    {
-     "repo": "vigil",
-     "title": "Journeys in vigil, beyond detection (see the 2026-10-09 journeys brief).",
-     "priority": "P1"
-    },
-    {
-     "repo": "vhs",
-     "title": "Confirmed review tapes don't appear in the Collection until it re-renders ([#79](https://github.com/nitsuah/vhs/issues/79)) — ~~`setActiveTab()` never calls `renderInv()`~~ (fixed in #91); still to do: restore the 19-card check in `tests/journeys/review.spec.js`",
-     "priority": "P1"
-    }
-   ]
+   "new": [],
+   "removed": []
   },
   "empty": false
  },
- "focus": "Model step failed; review the hinted items by hand."
+ "focus": "Model step failed (exit 1); rerun `pipeline-run.mjs sotu` or review the hinted items by hand."
 }
