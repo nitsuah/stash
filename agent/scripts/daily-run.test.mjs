@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
     localDate, isoWeek, parseScope, guardVerdict, isMergeCandidate, ciState, gateDecision, onlyCodeRabbitBlocks,
-    parseStaleHubs, openWorkItems, isFutureQuarter, tasksSection, activitySection, buildHandoff, parseSyncOutput,
+    parseStaleHubs, staleHubNames, openWorkItems, isFutureQuarter, tasksSection, activitySection, buildHandoff, parseSyncOutput,
     parseCli, runDaily, NOT_AUTOMATED, findLeaks, splitByVisibility, openPr, maskPrivate, worktreeSummary,
     impAgeHours, worktreeSweep,
 } from './daily-run.mjs';
@@ -138,6 +138,22 @@ test('parseStaleHubs, openWorkItems, future quarter filter and sections', () => 
     assert.match(tasksSection({ keySet: false, active: new Set(), skips: [], today: 'x' })[0], /vigil key not set/);
     assert.match(tasksSection({ keySet: true, fetchError: 'HTTP 500', active: new Set(), skips: [], today: 'x' })[0], /unavailable \(HTTP 500\)/);
     assert.deepEqual(activitySection([], '2026-10-30'), ['- No activity on tracked repos on 2026-10-30.']);
+});
+
+test('staleHubNames: a hub with no date is stale', () => {
+    assert.deepEqual(staleHubNames([{ name: 'a', text: 'no dates here' }], '2026-12-05'), ['a']);
+});
+test('staleHubNames: exactly 30 days old is fresh', () => {
+    assert.deepEqual(staleHubNames([{ name: 'b', text: 'Reviewed: 2026-11-05' }], '2026-12-05'), []);
+});
+test('staleHubNames: 31 days old is stale', () => {
+    assert.deepEqual(staleHubNames([{ name: 'c', text: 'Reviewed: 2026-11-04' }], '2026-12-05'), ['c']);
+});
+test('staleHubNames: the newest of two dates wins', () => {
+    assert.deepEqual(staleHubNames([{ name: 'd', text: 'Reviewed: 2026-10-01 and Last Validated: 2026-12-01' }], '2026-12-05'), []);
+});
+test('staleHubNames: an invalid calendar date is ignored, so the hub is stale', () => {
+    assert.deepEqual(staleHubNames([{ name: 'e', text: 'Reviewed: 2026-02-31' }], '2026-12-05'), ['e']);
 });
 
 test('handoff shape and skip_model', () => {
