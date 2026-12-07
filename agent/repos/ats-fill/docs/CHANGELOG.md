@@ -17,6 +17,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Refactor: `popup/tracker/tracker-ui.js` is split into board rendering (`tracker-ui.js`), card markup (`tracker-card.js`) and card field helpers (`tracker-card-fields.js`), with no behavior change (part of #330).
+
+- Fix: HN "Who is hiring" jobs take company, role and location from the first line only, so the rest of the post no longer runs into the location (#341).
+
 - Fix: in short forms, a field no longer picks up text belonging to other fields when it is matched for filling. Saved-draft keys are unchanged (#339).
 
 - Refactor: `content/content.js`, `lib/job-search.js` and `popup/tracker/tracker-handlers.js` are split into smaller files by responsibility, with no behavior change (part of #330). The content script now loads as several files listed in `manifest.json` and both injection lists in `lib/utils.js`.
