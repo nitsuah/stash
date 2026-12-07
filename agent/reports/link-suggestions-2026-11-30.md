@@ -5,7 +5,7 @@ date: 2026-11-30
 
 # link-suggestions — 2026-11-30
 
-> 🧭 ← [[reports/link-suggestions-2026-11-23|2026-11-23]] <!-- nav -->
+> 🧭 ← [[reports/link-suggestions-2026-11-23|2026-11-23]] · [[reports/link-suggestions-2026-12-07|2026-12-07]] → <!-- nav -->
 
 Weakly connected notes (≤1 link) outside the repo mirrors, with the most similar notes they don't link to yet (Smart Connections embeddings, cosine ≥ 0.8). Suggestions only: add a link where the note actually depends on the other one, and ignore the rest.
 

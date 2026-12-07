@@ -6,7 +6,7 @@ aliases: [auto-apply-plugin]
 
 # ats-fill
 
-> Reviewed: 2026-12-05
+> Reviewed: 2026-12-07
 
 ## Overview
 
