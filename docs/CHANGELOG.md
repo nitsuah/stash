@@ -8,6 +8,8 @@ Notable additions and changes to this repository.
 
 ## [Unreleased]
 
+- CI: attach visual-diff review artifacts with before/after renders, pixel heatmaps, annotated regions and provenance to generated visual-docs runs.
+
 - CI: nightly journeys pin moved to nitsuah/.github#472: if the report upload fails, no issues are filed or closed.
 
 - Fix: when the SOTU model step fails, the report shows a plain recovery note instead of the raw router output (#502).
