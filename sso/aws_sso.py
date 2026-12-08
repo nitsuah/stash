@@ -66,12 +66,28 @@ def load_env(env_file: str | None = None) -> None:
 def _save_token(token: dict) -> None:
     # Write a private sibling file and atomically replace the cache. Never write
     # token data into an existing cache that may still be readable by others.
+    # First, if an existing cache file exists, restrict it to owner-only before
+    # we start writing the new token (defense in depth: old cache may be readable).
+    if os.path.exists(_TOKEN_CACHE) and os.name == "posix":
+        try:
+            os.chmod(_TOKEN_CACHE, 0o600)
+        except OSError:
+            pass  # best effort; we'll create a fresh 0600 file anyway
+
     fd, temp_path = tempfile.mkstemp(prefix=".sso_token_cache.", dir=_SCRIPT_DIR)
     try:
         # mkstemp creates mode 0600 on POSIX; enforce it before writing so a
         # permission failure cannot expose even a partially written token.
         if os.name == "posix":
-            os.fchmod(fd, 0o600)
+            try:
+                os.fchmod(fd, 0o600)
+            except OSError as e:
+                # POSIX permission failure must not be silently ignored
+                with suppress(OSError):
+                    os.close(fd)
+                with suppress(OSError):
+                    os.unlink(temp_path)
+                raise
         with os.fdopen(fd, "w") as f:
             json.dump(token, f)
             f.flush()
