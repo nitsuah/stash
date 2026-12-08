@@ -9,6 +9,7 @@ Notable additions and changes to this repository.
 ## [Unreleased]
 
 - CI: attach visual-diff review artifacts with before/after renders, pixel heatmaps, annotated regions and provenance to generated visual-docs runs.
+- Security: ignore local `.env.*` variants and AWS credential caches; create the AWS SSO token cache as a private atomic replacement with POSIX mode 0600 (permission hardening applies only on POSIX platforms).
 
 - CI: nightly journeys pin moved to nitsuah/.github#472: if the report upload fails, no issues are filed or closed.
 

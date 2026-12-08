@@ -22,8 +22,10 @@ import argparse
 import json
 import os
 import sys
+import tempfile
 import time
 import webbrowser
+from contextlib import suppress
 
 import boto3  # type: ignore
 from botocore.exceptions import ClientError  # type: ignore
@@ -62,8 +64,25 @@ def load_env(env_file: str | None = None) -> None:
 
 
 def _save_token(token: dict) -> None:
-    with open(_TOKEN_CACHE, "w") as f:
-        json.dump(token, f)
+    # Write a private sibling file and atomically replace the cache. Never write
+    # token data into an existing cache that may still be readable by others.
+    fd, temp_path = tempfile.mkstemp(prefix=".sso_token_cache.", dir=_SCRIPT_DIR)
+    try:
+        # mkstemp creates mode 0600 on POSIX; enforce it before writing so a
+        # permission failure cannot expose even a partially written token.
+        if os.name == "posix":
+            os.fchmod(fd, 0o600)
+        with os.fdopen(fd, "w") as f:
+            json.dump(token, f)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(temp_path, _TOKEN_CACHE)
+    except Exception:
+        with suppress(OSError):
+            os.close(fd)
+        with suppress(OSError):
+            os.unlink(temp_path)
+        raise
 
 
 def _load_token() -> dict | None:
