@@ -5,6 +5,7 @@ Patterns covered:
   - App factory with blueprints
   - JWT authentication (PyJWT)
   - SQLAlchemy ORM with PostgreSQL
+  - Password hashing (werkzeug.security)
   - Request validation (marshmallow)
   - Pagination, filtering, error handling
   - Health check + metrics endpoints
@@ -17,11 +18,6 @@ Environment:
     JWT_SECRET     random 32+ char string
     FLASK_ENV      development | production
     PORT           8080 (default)
-    DEMO_EMAIL     demo account email (default user@example.com)
-    APP_ENV        development | production (also read; FLASK_ENV works too)
-    DEMO_PASSWORD  demo account password (default "password"; the default is refused
-                   when FLASK_ENV or APP_ENV is production)
-    DEMO_LOGIN_ENABLED  demo login is off unless this is exactly "true" or "1"
 
 Usage:
     python backend/flask/app.py
@@ -42,33 +38,11 @@ from flask_jwt_extended import (  # type: ignore
 )
 from flask_sqlalchemy import SQLAlchemy  # type: ignore
 from marshmallow import Schema, ValidationError, fields, validate  # type: ignore
+from werkzeug.security import check_password_hash, generate_password_hash
 
 # ---------------------------------------------------------------------------
 # Config
 # ---------------------------------------------------------------------------
-
-DEFAULT_DEMO_PASSWORD = "password"
-
-
-def demo_login_status(env=None) -> tuple:
-    """Demo login is opt-in: enabled only when DEMO_LOGIN_ENABLED is exactly "true" or "1".
-
-    The default demo password is refused in production (FLASK_ENV or APP_ENV).
-    Returns (enabled, reason).
-    """
-    env = os.environ if env is None else env
-    if env.get("DEMO_LOGIN_ENABLED") not in ("true", "1"):
-        return False, "not enabled"
-    using_default = (env.get("DEMO_PASSWORD") or DEFAULT_DEMO_PASSWORD) == DEFAULT_DEMO_PASSWORD
-    modes = {env.get("FLASK_ENV", "").strip().lower(), env.get("APP_ENV", "").strip().lower()}
-    if "production" in modes and using_default:
-        return False, "default demo password is not allowed in production; set DEMO_PASSWORD"
-    return True, "enabled"
-
-
-def demo_login_enabled(env=None) -> bool:
-    return demo_login_status(env)[0]
-
 
 class Config:
     DATABASE_URL   = os.environ.get("DATABASE_URL", "sqlite:///dev.db")
@@ -94,14 +68,23 @@ jwt = JWTManager()
 class User(db.Model):
     __tablename__ = "users"
 
-    id         = db.Column(db.Integer, primary_key=True)
-    email      = db.Column(db.String(255), unique=True, nullable=False)
-    name       = db.Column(db.String(255), nullable=False)
-    role       = db.Column(db.String(50), default="viewer")
-    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
-    active     = db.Column(db.Boolean, default=True)
+    id              = db.Column(db.Integer, primary_key=True)
+    email           = db.Column(db.String(255), unique=True, nullable=False)
+    name            = db.Column(db.String(255), nullable=False)
+    role            = db.Column(db.String(50), default="viewer")
+    password_hash   = db.Column(db.String(255), nullable=False)
+    created_at      = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
+    active          = db.Column(db.Boolean, default=True)
 
     items = db.relationship("Item", back_populates="owner", lazy="dynamic")
+
+    def set_password(self, password: str) -> None:
+        """Hash and store the password."""
+        self.password_hash = generate_password_hash(password)
+
+    def check_password(self, password: str) -> bool:
+        """Verify the password against the stored hash."""
+        return check_password_hash(self.password_hash, password)
 
     def to_dict(self):
         return {
@@ -206,19 +189,13 @@ def login():
     except ValidationError as e:
         return error_response("Validation failed", 422, e.messages)
 
-    # Demo login: one fixed account only, and it can be switched off.
-    # Replace with real credential verification.
-    enabled = demo_login_enabled()
-    demo_email = os.environ.get("DEMO_EMAIL", "user@example.com").strip().lower()
-    if not enabled or data["password"] != (os.environ.get("DEMO_PASSWORD") or DEFAULT_DEMO_PASSWORD) or data["email"].lower() != demo_email:
+    # Look up user by email
+    user = db.session.scalar(sa.select(User).where(sa.func.lower(User.email) == data["email"].strip().lower()))
+    if not user or not user.check_password(data["password"]):
         return error_response("Invalid credentials", 401)
 
-    user = db.session.scalar(sa.select(User).where(sa.func.lower(User.email) == demo_email))
-    if not user:
-        # Auto-create the demo account on first login
-        user = User(email=demo_email, name=demo_email.split("@")[0])
-        db.session.add(user)
-        db.session.commit()
+    if not user.active:
+        return error_response("Account disabled", 403)
 
     token = create_access_token(identity=str(user.id))
     return jsonify({"access_token": token, "token_type": "bearer"})
@@ -395,11 +372,6 @@ def create_app(config: type = Config) -> Flask:
     def server_error(e):
         return error_response("Internal server error", 500)
 
-    demo_enabled, demo_reason = demo_login_status()
-    print(f"Demo login: {'enabled' if demo_enabled else 'disabled'}")
-    if not demo_enabled and demo_reason != "not enabled":
-        print(f"Demo login disabled: {demo_reason}")
-
     with app.app_context():
         db.create_all()
 
@@ -414,7 +386,7 @@ if __name__ == "__main__":
     port = int(os.environ.get("PORT", 8080))
     app  = create_app()
     print(f"Flask API running on http://localhost:{port}")
-    print("  POST /auth/login    {\"email\": \"user@example.com\", \"password\": \"password\"}")
+    print("  POST /auth/login    {\"email\": \"user@example.com\", \"password\": \"...\"}")
     print("  GET  /auth/me       (requires Bearer token)")
     print("  GET  /users/        (requires Bearer token)")
     print("  GET  /items/        (requires Bearer token)")
