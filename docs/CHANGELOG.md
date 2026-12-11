@@ -8,6 +8,7 @@ Notable additions and changes to this repository.
 
 ## [Unreleased]
 
+- Pages: pin the showcase `expand.js` script to an immutable commit with a subresource integrity hash.
 - Docs: IMPS playbook covers the Obsidian memory bridge (bounded repo-hub injection) and the advisory AQE evaluator (#543).
 - Fix: `parseStaleHubs` no longer drops the first character when `):` is missing from the Stale hubs line.
 - Fix: `runMergeGate` skips PR on failed `git fetch` instead of using stale `FETCH_HEAD`; logs the failure.
