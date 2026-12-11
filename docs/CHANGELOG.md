@@ -8,6 +8,7 @@ Notable additions and changes to this repository.
 
 ## [Unreleased]
 
+- Docs: IMPS playbook covers the Obsidian memory bridge (bounded repo-hub injection) and the advisory AQE evaluator (#543).
 - Fix: `parseStaleHubs` no longer drops the first character when `):` is missing from the Stale hubs line.
 - Fix: `runMergeGate` skips PR on failed `git fetch` instead of using stale `FETCH_HEAD`; logs the failure.
 - CI: attach visual-diff review artifacts with before/after renders, pixel heatmaps, annotated regions and provenance to generated visual-docs runs.
