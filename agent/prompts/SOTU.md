@@ -48,7 +48,7 @@
 - stash is PUBLIC. Task titles from public repos are fine. For private repos (scope.md Visibility = private), `sotu.py` keeps titles only and drops criteria, owner and section before writing either output.
 - `VIGIL_MCP_KEY` must be a Windows **user** environment variable, so scheduled tasks inherit it. Restart the desktop app after setting it. Without it, tiers come from scope.md and the report says `tiers from scope.md`.
 - The user edits `- Owner: you` sub-bullets in TASKS.md to route items into **Needs you**. Don't hand-edit the JSON to move items.
-- To change what the page shows, change `sotu.py` or `sotu-page.html` in a PR. Never regenerate the page by hand.
+- To change what the page shows, change `sotu.py` (its modules are in `agent/scripts/sotu_lib/`) or `sotu-page.html` in a PR. Never regenerate the page by hand.
 
 ## Initiatives vs single-app work (added 2026-09-26, user direction)
 

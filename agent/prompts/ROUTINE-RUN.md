@@ -28,9 +28,9 @@ Add the new task to the [[CATCHUP]] audit table and `KNOWN_TASKS` in `local-audi
 `agent/scripts/daily-run.mjs` is the deterministic half of [[DAILY]] as code (guard, merge gate, repo sync, logs, note skeleton, indexes, PR). It writes `agent/reports/daily-handoff.json` (gitignored) and calls `routine-run.mjs` with `agent/prompts/DAILY-MODEL.md` (`--model MAX`, tools `Read,Write,Edit,Glob,Grep`, no Bash) only when `skip_model` is false.
 
 - `node agent/scripts/daily-run.mjs` is a dry-run: it prints what it would merge, pull, write and open, and writes nothing tracked. `--apply` merges, writes, pushes and opens the PR; `--no-model` skips the model call.
-- Unautomated steps print `NOT AUTOMATED: <step>`; the list is `NOT_AUTOMATED` in the script.
+- Unautomated steps print `NOT AUTOMATED: <step>`; the list is `NOT_AUTOMATED` in `agent/scripts/daily-run-lib/constants.mjs`.
 - **Public-repo guard:** the note lists activity only for repos that are public in both `scope.md` and live GitHub visibility, masks private repo names in titles, and reports skipped repos and flagged worktrees as counts (details stay in the gitignored `agent/logs/`). Before pushing, the added lines of routine-written files are scanned; a private-activity or security-branch match blocks the push and keeps the commit on the local branch.
-- **Current `main` only:** `--apply` exits 2 before syncing or writing anything if it cannot check out `main` and fast-forward it to `origin/main`, or if local `main` has extra commits. If the pull changed the script, it re-runs the new version.
+- **Current `main` only:** `--apply` exits 2 before syncing or writing anything if it cannot check out `main` and fast-forward it to `origin/main`, or if local `main` has extra commits. If the pull changed the script or a module in `daily-run-lib/`, it re-runs the new version.
 - Set `VIGIL_MCP_KEY` in the task's environment for `## Tasks`; without it the note says `vigil key not set`.
 
 Task Scheduler registration (not registered by this repo; run by hand once, then retire the Claude-plan `daily-repo-sync` task):
