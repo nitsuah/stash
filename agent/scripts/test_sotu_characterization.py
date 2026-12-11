@@ -232,6 +232,11 @@ def test_end_to_end_runs_are_unchanged(tmp_path):
     script = tmp_path / "stash" / "agent" / "scripts" / "sotu.py"
     out_dir = tmp_path / "stash" / "agent" / "reports" / "sotu"
     log = tmp_path / "gh.log"
+    # Preflight: the fake gh must be the one that runs, or the no-network guarantee is gone.
+    probe = subprocess.run(["gh", "repo", "view", "o/app"], capture_output=True, text=True,
+                           encoding="utf-8", env=env, cwd=tmp_path, timeout=30)
+    assert probe.returncode == 0 and json.loads(probe.stdout) == {"visibility": "PUBLIC"}, (
+        "the fake gh did not run: " + probe.stdout + probe.stderr)
     traces = {}
     for name, args, extra in RUNS:
         log.write_text("", encoding="utf-8")
