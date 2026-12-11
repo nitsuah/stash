@@ -181,6 +181,27 @@ test('apply re-runs itself when the pull changed daily-run.mjs', { skip: process
     check('reexec', trace);
 });
 
+// Added with the split: the script is now several files, and a pull that changes only a module must
+// still hand over to the new version.
+for (const [what, touch] of [
+    ['changes a module', (lib) => writeFileSync(join(lib, 'note.mjs'), 'new')],
+    ['adds a module', (lib) => writeFileSync(join(lib, 'extra.mjs'), 'new')],
+]) {
+    test(`apply re-runs itself when the pull ${what} in daily-run-lib/`, async () => {
+        let lib;
+        const trace = await scenario('2026-10-30', { apply: true, noModel: true }, (r) => {
+            lib = join(r, 'agent', 'scripts', 'daily-run-lib');
+            mkdirSync(lib, { recursive: true });
+            writeFileSync(join(r, 'agent', 'scripts', 'daily-run.mjs'), 'same');
+            writeFileSync(join(lib, 'note.mjs'), 'old');
+        }, {
+            '^git merge --ff-only': () => { touch(lib); return { code: 0, stdout: '', stderr: '' }; },
+            'daily-run\.mjs --apply': { code: 0, stdout: '', stderr: '' },
+        });
+        assert.equal(trace.summary.reexec, true);
+    });
+}
+
 /** Copy the script (and its modules) into a temp stash tree, so the default --root comes from its own path. */
 function cliTree() {
     const root = fixture();

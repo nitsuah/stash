@@ -21,6 +21,7 @@ Notable additions and changes to this repository.
 
 ### Changed
 
+- Split `validate_project.py`, `sotu.py` and `daily-run.mjs` into smaller modules (#520). Commands and arguments are unchanged; `daily-run` now also re-runs itself when a pull changes one of its modules.
 - `daily-run`'s stale-worktree sweep now removes imp worktrees left behind by finished runs, even when they hold leftover files: once the PR is merged, or 48 hours after the run with no open PR. Live runs and PRs still in fix rounds are kept, and branches are never deleted. 223 such worktrees had piled up in `~/code`.
 
 ### Docs
