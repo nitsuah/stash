@@ -28,7 +28,7 @@ export function parseStaleHubs(vaultMap) {
     const line = vaultMap.split(/\r?\n/).find((l) => l.includes('**Stale hubs**'));
     if (!line) return [];
     const idx = line.indexOf('):');
-    const after = idx === -1 ? '' : line.slice(idx + 2);
+    const after = idx === -1 ? line.slice(1) : line.slice(idx + 2);
     return [...after.matchAll(/\[\[([^\]]+)\]\]/g)].map((m) => {
         const target = m[1].split('|');
         return (target[1] || target[0].split('/').pop()).replace(/\.md$/, '').trim();
