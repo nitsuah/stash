@@ -23,26 +23,41 @@ def test_png_header_bytes(size):
 def test_png_ihdr_size_16():
     png_bytes = atm.png(16)
     # IHDR chunk: signature(8) + length(4) + type(4) = 16 bytes before IHDR data
-    # IHDR data: width(4) + height(4) + ...
-    width, height = struct.unpack(">II", png_bytes[16:24])
+    # IHDR data: width(4) + height(4) + bit_depth(1) + color_type(1) + compression(1) + filter(1) + interlace(1)
+    width, height, bit_depth, color_type, compression, filter_type, interlace = struct.unpack(">IIBBBBB", png_bytes[16:29])
     assert width == 16
     assert height == 16
+    assert bit_depth == 8
+    assert color_type == 6
+    assert compression == 0
+    assert filter_type == 0
+    assert interlace == 0
     assert png_bytes[12:16] == b'IHDR'
 
 
 def test_png_ihdr_size_48():
     png_bytes = atm.png(48)
-    width, height = struct.unpack(">II", png_bytes[16:24])
+    width, height, bit_depth, color_type, compression, filter_type, interlace = struct.unpack(">IIBBBBB", png_bytes[16:29])
     assert width == 48
     assert height == 48
+    assert bit_depth == 8
+    assert color_type == 6
+    assert compression == 0
+    assert filter_type == 0
+    assert interlace == 0
     assert png_bytes[12:16] == b'IHDR'
 
 
 def test_png_ihdr_size_128():
     png_bytes = atm.png(128)
-    width, height = struct.unpack(">II", png_bytes[16:24])
+    width, height, bit_depth, color_type, compression, filter_type, interlace = struct.unpack(">IIBBBBB", png_bytes[16:29])
     assert width == 128
     assert height == 128
+    assert bit_depth == 8
+    assert color_type == 6
+    assert compression == 0
+    assert filter_type == 0
+    assert interlace == 0
     assert png_bytes[12:16] == b'IHDR'
 
 
@@ -54,9 +69,14 @@ def test_png_first_8_bytes(size):
 
 def test_png_size_1():
     png_bytes = atm.png(1)
-    width, height = struct.unpack(">II", png_bytes[16:24])
+    width, height, bit_depth, color_type, compression, filter_type, interlace = struct.unpack(">IIBBBBB", png_bytes[16:29])
     assert width == 1
     assert height == 1
+    assert bit_depth == 8
+    assert color_type == 6
+    assert compression == 0
+    assert filter_type == 0
+    assert interlace == 0
 
 
 def test_main_with_mocked_file_writing(tmp_path, monkeypatch):
@@ -76,9 +96,15 @@ def test_main_with_mocked_file_writing(tmp_path, monkeypatch):
     # Call main function
     atm.main()
 
-    # Verify three write calls for different sizes
+    # Verify three write calls for different sizes with correct data
     assert len(captured_calls) == 3
-    filenames = [os.path.basename(f[0]) for f in captured_calls]
-    assert "icon16.png" in filenames
-    assert "icon48.png" in filenames
-    assert "icon128.png" in filenames
+    for path, data in captured_calls:
+        filename = os.path.basename(path)
+        if filename == "icon16.png":
+            assert data == atm.png(16)
+        elif filename == "icon48.png":
+            assert data == atm.png(48)
+        elif filename == "icon128.png":
+            assert data == atm.png(128)
+        else:
+            raise AssertionError(f"Unexpected filename: {filename}")
