@@ -25,13 +25,13 @@ AQE is a deterministic, advisory evidence evaluator (nitsuah/.github#620) that r
 | **CodeRabbit / Bugbot** | Automated review | Advisory; no merge authority |
 | **Risk Guard** | Policy checks (secrets, scope) | Blocks on violations |
 | **AQE** | Evidence policy evaluator (criteria, CI evidence, independent reviewer, scope, risk ack) | **Advisory only**; never merges |
-| **Owner** | Human merge decision | Sole merge authority |
+| **Owner** | Sets merge policy (required checks, auto-merge path) and decides manual merges | Final authority; the runner may only arm auto-merge inside that policy (see *Honest vs older docs*) |
 
 AQE evaluates an evidence packet (JSON) against a policy and exits with a structured verdict. It is opt-in and has **no merge authority**. It does not replace CodeRabbit, Bugbot, Risk Guard, branch protection, or owner review.
 
 **Follow-ups** (tracked separately):
-- Felguard consumes versioned AQE evidence packets and remediates by category → nitsuah/.github#621
-- Optional Obsidian MCP semantic retrieval using the existing Stash stack → nitsuah/.github#622
+- Felguard consumes versioned AQE evidence packets and remediates by category → [nitsuah/.github#621](https://github.com/nitsuah/.github/issues/621)
+- Optional Obsidian MCP semantic retrieval using the existing Stash stack → [nitsuah/.github#622](https://github.com/nitsuah/.github/issues/622)
 
 ## Split (do not vendor the kit here)
 
@@ -135,7 +135,7 @@ Required: `repo`, `issue`. The runner runs `test` / `lint` / optional `format`. 
 
 1. Detached kit checkout (outside this repo). Prefer the kit setup script when the `.github` PR that adds it has landed; otherwise STANDARD § Scheduling (`imps-dispatch` → hourly wrapper that resets the checkout then runs `dispatch.mjs`).
 2. Point this repo at the kit: `IMPS_KIT_PATH`, or ignored `.imps/kit-path.txt`, or `kit_path` in `.github/imps-config.yml`.
-3. `pwsh scripts/imp-run.ps1 <command> …` → `node <kit>/imps/imp.mjs …`. Optional: `IMPS_VAULT_PROMPT` points at this file for humans and future kit hooks.
+3. `pwsh scripts/imp-run.ps1 <command> …` → `node <kit>/imps/imp.mjs …`. Optional: when `IMPS_VAULT_PROMPT` (or `IMPS_VAULT_DIR`) is set, the kit (nitsuah/.github#620) uses it to find the vault root and injects the bounded repo hub described under *Obsidian memory bridge*; with neither set, nothing is injected.
 4. Commit trailer helper: `scripts/imp-add-trailer.ps1` amends/creates the **commit** `Co-Authored-By` line the gate checks (it does not write a fake trailer into the brief file).
 
 ## Run log

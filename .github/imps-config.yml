@@ -5,6 +5,7 @@
 # kit_path: optional absolute path to the detached checkout. Prefer IMPS_KIT_PATH
 # or the ignored file .imps/kit-path.txt so machine paths stay out of git.
 kit_path: ""
-# Vault playbook (prompts, inventory, RSI log). Not required by the kit today;
-# wrappers may export it as IMPS_VAULT_PROMPT for humans and future hooks.
+# Vault playbook (prompts, inventory, RSI log). Not required by the kit; when a
+# wrapper exports it as IMPS_VAULT_PROMPT the kit uses it to find the vault root
+# for bounded repo-hub injection (nitsuah/.github#620). Unset = no injection.
 vault_prompt: agent/prompts/IMPS.md
