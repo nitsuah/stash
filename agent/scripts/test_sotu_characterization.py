@@ -117,6 +117,30 @@ def fake_urlopen(req, timeout=None):
     return io.BytesIO(json.dumps(data).encode())
 
 urllib.request.urlopen = fake_urlopen
+
+# One fixed clock for every child run, so the ISO week, timestamps and the
+# verification cutoff do not depend on when the test happens to run.
+import datetime as _dt
+
+FIXED = _dt.datetime(2026, 12, 9, 12, 0, tzinfo=_dt.timezone.utc)
+
+
+class _FixedDate(_dt.date):
+    @classmethod
+    def today(cls):
+        return cls(FIXED.year, FIXED.month, FIXED.day)
+
+
+class _FixedDateTime(_dt.datetime):
+    @classmethod
+    def now(cls, tz=None):
+        fixed = FIXED if tz is not None else FIXED.replace(tzinfo=None)
+        return cls(fixed.year, fixed.month, fixed.day, fixed.hour, fixed.minute,
+                   fixed.second, fixed.microsecond, tzinfo=fixed.tzinfo)
+
+
+_dt.date = _FixedDate
+_dt.datetime = _FixedDateTime
 '''
 
 RUNS = [
@@ -203,13 +227,14 @@ def _build_tree(tmp: Path) -> dict:
     return env
 
 
+FIXED_DAY = dt.date(2026, 12, 9)  # must match the clock frozen in SITECUSTOMIZE
+
+
 def _scrub(text: str, tmp: Path) -> str:
-    today = dt.date.today()
+    today = FIXED_DAY
     y, w, _ = today.isocalendar()
     text = text.replace(str(tmp), "<TMP>").replace(f"{y}-W{w:02d}", "<WEEK>")
-    now = dt.datetime.now(dt.timezone.utc)
-    for day in {now.date(), today}:
-        text = text.replace(day.isoformat() + "T", "<TODAY>T")
+    text = text.replace(today.isoformat() + "T", "<TODAY>T")
     text = re.sub(r"<TODAY>T\d\d:\d\d\+00:00", "<NOW>", text)
     text = text.replace(today.isoformat(), "<TODAY>")
     return text.replace((today - dt.timedelta(days=28)).isoformat(), "<TODAY-28>")

@@ -22,6 +22,14 @@ import requests
 
 from atlassian.jira import validate_project as vp
 
+# The validator picks its status symbols from sys.stdout's encoding at import time, so an
+# ASCII terminal (PYTHONIOENCODING=ascii pytest -s) would record "P"/"F" instead of the
+# UTF-8 glyphs the golden traces were hashed with. Pin the glyphs the golden traces use.
+for _mod in list(sys.modules.values()):
+    _symbols = getattr(_mod, "SYMBOL", None)
+    if isinstance(_symbols, dict) and getattr(_mod, "__name__", "").endswith("validate_models"):
+        _symbols.update({vp.Status.PASS: "\u2713", vp.Status.FAIL: "\u2717"})
+
 JIRA_DIR = Path(__file__).resolve().parents[1] / "atlassian" / "jira"
 HOST = "https://fake.atlassian.invalid/"
 
