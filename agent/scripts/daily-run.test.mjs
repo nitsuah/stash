@@ -156,8 +156,9 @@ test('staleHubNames: an invalid calendar date is ignored, so the hub is stale', 
     assert.deepEqual(staleHubNames([{ name: 'e', text: 'Reviewed: 2026-02-31' }], '2026-12-05'), ['e']);
 });
 
-test('parseStaleHubs: a line without "):" lists no hubs', () => {
-    assert.deepEqual(parseStaleHubs('- **Stale hubs** [[repos/alpha|alpha]]\n'), []);
+test('parseStaleHubs: a line without "):" still lists its hubs, keeping the first character', () => {
+    assert.deepEqual(parseStaleHubs('- **Stale hubs** [[repos/alpha|alpha]]\n'), ['alpha']);
+    assert.deepEqual(parseStaleHubs('**Stale hubs** [[repos/beta|beta]]\n'), ['beta']);
 });
 
 test('handoff shape and skip_model', () => {
