@@ -7,5 +7,7 @@
 kit_path: ""
 # Vault playbook (prompts, inventory, RSI log). Not required by the kit; when a
 # wrapper exports it as IMPS_VAULT_PROMPT the kit uses it to find the vault root
-# for bounded repo-hub injection (nitsuah/.github#620). Unset = no injection.
+# for bounded repo-hub injection (nitsuah/.github#620). The wrapper (scripts/imp-run.ps1)
+# sets IMPS_VAULT_PROMPT from this value when the env var is unset, so injection is on
+# by default; set it to "" to disable.
 vault_prompt: agent/prompts/IMPS.md
