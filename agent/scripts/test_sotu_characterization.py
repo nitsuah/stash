@@ -10,6 +10,7 @@ import hashlib
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -185,7 +186,8 @@ def _build_tree(tmp: Path) -> dict:
     gh_impl.write_text(FAKE_GH.format(log=str(tmp / "gh.log")), encoding="utf-8")
     gh = bin_dir / "gh"
     # A shell launcher keeps working when the interpreter path contains spaces.
-    gh.write_text('#!/bin/sh\nexec "' + sys.executable + '" "' + str(gh_impl) + '" "$@"\n', encoding="utf-8")
+    gh.write_text(f'#!/bin/sh\nexec {shlex.quote(sys.executable)} {shlex.quote(str(gh_impl))} "$@"\n',
+                  encoding="utf-8")
     gh.chmod(0o755)
     (tmp / "site").mkdir()
     (tmp / "site" / "sitecustomize.py").write_text(SITECUSTOMIZE, encoding="utf-8")
