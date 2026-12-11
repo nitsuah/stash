@@ -174,6 +174,7 @@ def _check(name, trace):
     digest = hashlib.sha256(text.encode()).hexdigest()
     dump = os.environ.get("CHARACTERIZE_DUMP")
     if dump:
+        Path(dump).mkdir(parents=True, exist_ok=True)
         Path(dump, f"{name}.json").write_text(text, encoding="utf-8")
         print(f"GOLDEN {name} {digest}")
     assert digest == GOLDEN.get(name), f"{name} changed (set CHARACTERIZE_DUMP to compare traces)"
@@ -282,7 +283,8 @@ def test_script_entry_point_finds_env_file_and_log_dir(tmp_path, env_dir):
 
 @pytest.mark.skipif(sys.version_info[:2] != (3, 11), reason="argparse wording varies; CI runs 3.11")
 def test_help_text_is_unchanged():
-    env = dict(os.environ, COLUMNS="100")
+    env = dict(os.environ, COLUMNS="100", LC_ALL="C")
+    env.pop("LANGUAGE", None)
     run = subprocess.run([sys.executable, str(JIRA_DIR / "validate_project.py"), "--help"],
                          capture_output=True, text=True, encoding="utf-8", env=env, timeout=60)
     assert run.returncode == 0

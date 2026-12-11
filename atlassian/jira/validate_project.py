@@ -43,7 +43,7 @@ if sys.platform == "win32":
 
 
 # The pieces live in the validate_*.py modules beside this file.
-try:
+if __package__:
     from .validate_client import (
         JiraClient,
     )
@@ -96,7 +96,7 @@ try:
         suite_story_lifecycle,
         suite_task_lifecycle,
     )
-except ImportError:  # script mode
+else:  # script mode
     from validate_client import (
         JiraClient,
     )

@@ -73,8 +73,7 @@ LEDGER = """| ID | First | Last | Seen | Src | Repo | Finding | Class | Status |
 | F-5 | 2020-01-01 | 2020-02-01 | 1 | a | app | closed row | agent | done | z |
 """
 
-FAKE_GH = '''#!{python}
-import json, sys
+FAKE_GH = '''import json, sys
 a = sys.argv[1:]
 with open({log!r}, "a") as fh:
     fh.write(json.dumps(a) + "\\n")
@@ -137,9 +136,17 @@ GOLDEN = {
 }
 
 
+def _clean_git_env():
+    """Drop the caller's GIT_* selectors so fixture commands only touch the throwaway repos."""
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    env.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull)
+    return env
+
+
 def _git(cwd, *args):
     subprocess.run(["git", "-c", "user.email=t@example.invalid", "-c", "user.name=t",
-                    "-c", "init.defaultBranch=main", *args], cwd=cwd, check=True, capture_output=True)
+                    "-c", "init.defaultBranch=main", "-c", "commit.gpgsign=false", *args],
+                   cwd=cwd, check=True, capture_output=True, env=_clean_git_env())
 
 
 def _build_tree(tmp: Path) -> dict:
@@ -174,8 +181,11 @@ def _build_tree(tmp: Path) -> dict:
         _git(tmp, "clone", "-q", str(origin), str(code / name))
     bin_dir = tmp / "bin"
     bin_dir.mkdir()
+    gh_impl = bin_dir / "gh_impl.py"
+    gh_impl.write_text(FAKE_GH.format(log=str(tmp / "gh.log")), encoding="utf-8")
     gh = bin_dir / "gh"
-    gh.write_text(FAKE_GH.format(python=sys.executable, log=str(tmp / "gh.log")), encoding="utf-8")
+    # A shell launcher keeps working when the interpreter path contains spaces.
+    gh.write_text('#!/bin/sh\nexec "' + sys.executable + '" "' + str(gh_impl) + '" "$@"\n', encoding="utf-8")
     gh.chmod(0o755)
     (tmp / "site").mkdir()
     (tmp / "site" / "sitecustomize.py").write_text(SITECUSTOMIZE, encoding="utf-8")
@@ -184,7 +194,8 @@ def _build_tree(tmp: Path) -> dict:
     (tmp / "routines.json").write_text(json.dumps(
         {"routines": [{"name": "r", "note": "n"}], "quota": {"weekly": 5, "five_hour": 6}}), encoding="utf-8")
     env = {k: v for k, v in os.environ.items() if not k.startswith(("VIGIL_", "GIT_", "SOTU_", "FAKE_"))}
-    env.update(PATH=f"{bin_dir}{os.pathsep}{env['PATH']}", PYTHONPATH=str(tmp / "site"),
+    env.pop("LANGUAGE", None)
+    env.update(PATH=f"{bin_dir}{os.pathsep}{env['PATH']}", PYTHONPATH=str(tmp / "site"), LC_ALL="C",
                SOTU_TASKS_DIR=str(tmp / "tasks"), HOME=str(tmp), PYTHONDONTWRITEBYTECODE="1",
                PYTHONIOENCODING="utf-8", COLUMNS="100")
     return env
