@@ -156,6 +156,10 @@ test('staleHubNames: an invalid calendar date is ignored, so the hub is stale', 
     assert.deepEqual(staleHubNames([{ name: 'e', text: 'Reviewed: 2026-02-31' }], '2026-12-05'), ['e']);
 });
 
+test('parseStaleHubs: a line without "):" lists no hubs', () => {
+    assert.deepEqual(parseStaleHubs('- **Stale hubs** [[repos/alpha|alpha]]\n'), []);
+});
+
 test('handoff shape and skip_model', () => {
     const base = { today: '2026-10-30', changed: [], stale: [], reflectionsDue: false, mondayGoals: null, saturdayReview: null, noteFile: 'agent/notes/2026-10-30.md' };
     const quiet = buildHandoff(base);
@@ -339,4 +343,22 @@ test('a failed visibility lookup still masks the repo name, and held prunes are 
     assert.match(note, /integrate \[private repo\] deployment/);
     assert.match(note, /Mirror prune held for 1 repo\(s\)/);
     assert.ok(!/beta/.test(note), note);
+});
+
+test('runMergeGate leaves a PR open when its ref cannot be fetched', async () => {
+    const { runMergeGate } = await import('./daily-run-lib/merge-gate.mjs');
+    const pr = { number: 7, title: 'obn: daily note', headRefName: 'obn/daily-note', isCrossRepository: false, author: { login: 'nitsuah' }, createdAt: new Date(2026, 9, 29, 12).toISOString() };
+    const ghCalls = [];
+    const lines = [];
+    const results = runMergeGate({
+        today: '2026-10-30',
+        apply: true,
+        gh: (args) => { ghCalls.push(args[1]); return { code: 0, stdout: JSON.stringify([pr]), stderr: '' }; },
+        git: () => ({ code: 128, stdout: '', stderr: 'remote not found\n' }),
+        py: () => assert.fail('the diff check must not run on a stale FETCH_HEAD'),
+        out: (line) => lines.push(line),
+    });
+    assert.deepEqual(results, [{ number: 7, outcome: 'left open: git fetch failed (remote not found)' }]);
+    assert.deepEqual(lines, ['gate: #7 would NOT merge (git fetch failed)']);
+    assert.deepEqual(ghCalls, ['list']);
 });

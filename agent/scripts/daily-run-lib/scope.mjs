@@ -27,7 +27,8 @@ export function parseScope(text) {
 export function parseStaleHubs(vaultMap) {
     const line = vaultMap.split(/\r?\n/).find((l) => l.includes('**Stale hubs**'));
     if (!line) return [];
-    const after = line.slice(line.indexOf('):') + 2 || 0);
+    const idx = line.indexOf('):');
+    const after = idx === -1 ? '' : line.slice(idx + 2);
     return [...after.matchAll(/\[\[([^\]]+)\]\]/g)].map((m) => {
         const target = m[1].split('|');
         return (target[1] || target[0].split('/').pop()).replace(/\.md$/, '').trim();

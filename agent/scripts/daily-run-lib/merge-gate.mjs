@@ -66,7 +66,12 @@ export function runMergeGate(ctx) {
     const results = [];
     for (const pr of cands) {
         const n = pr.number;
-        ctx.git(['fetch', 'origin', 'main', `pull/${n}/head`]);
+        const fetch = ctx.git(['fetch', 'origin', 'main', `pull/${n}/head`]);
+        if (fetch.code !== 0) {
+            results.push({ number: n, outcome: `left open: git fetch failed (${(fetch.stderr || '').trim().slice(0, 120)})` });
+            ctx.out(`gate: #${n} would NOT merge (git fetch failed)`);
+            continue;
+        }
         const diff = ctx.py('check-generated-diff.py', ['origin/main', 'FETCH_HEAD']);
         const view = readJson(ctx.gh(['pr', 'view', String(n), '--repo', REPO_SLUG, '--json', 'isDraft,statusCheckRollup,reviews']), `gh pr view ${n}`);
         const d = gateDecision({ diffOk: diff.code === 0, ci: ciState(view.statusCheckRollup), isDraft: view.isDraft });

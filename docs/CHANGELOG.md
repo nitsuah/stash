@@ -8,6 +8,8 @@ Notable additions and changes to this repository.
 
 ## [Unreleased]
 
+- Fix: `parseStaleHubs` no longer drops the first character when `):` is missing from the Stale hubs line.
+- Fix: `runMergeGate` skips PR on failed `git fetch` instead of using stale `FETCH_HEAD`; logs the failure.
 - CI: attach visual-diff review artifacts with before/after renders, pixel heatmaps, annotated regions and provenance to generated visual-docs runs.
 - Security: ignore local `.env.*` variants and AWS credential caches; create the AWS SSO token cache as a private atomic replacement with POSIX mode 0600 (permission hardening applies only on POSIX platforms).
 
