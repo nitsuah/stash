@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- CI: removed the PR Annotate workflow. GitHub's default Actions policy blocks its `pull_request_target` event here, and it only added labels and a generic comment.
+
 - Pages: pin the showcase `expand.js` script to an immutable commit with a subresource integrity hash.
 - CI: run Semgrep against PRs and the current tree on a weekly schedule; run Gitleaks on PRs and scan full Git history weekly via the pinned shared workflow.
 
