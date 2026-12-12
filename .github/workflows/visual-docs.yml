@@ -89,7 +89,7 @@ jobs:
           [ ! -d docs/screenshots ] || { mkdir -p "$RUNNER_TEMP/visual-after/docs"; cp -R docs/screenshots "$RUNNER_TEMP/visual-after/docs/screenshots"; }
           [ ! -d docs/diagrams ] || { mkdir -p "$RUNNER_TEMP/visual-after/docs"; cp -R docs/diagrams "$RUNNER_TEMP/visual-after/docs/diagrams"; }
           npm install --prefix "$RUNNER_TEMP/visual-diff-runtime" --no-save --no-package-lock sharp@0.35.5
-          VISUAL_DIFF_SHARP_MODULE="$RUNNER_TEMP/visual-diff-runtime/node_modules/sharp/lib/index.js" node scripts/visual-diff.mjs --before "$RUNNER_TEMP/visual-before" --after "$RUNNER_TEMP/visual-after" --out "$RUNNER_TEMP/visual-review"
+          VISUAL_DIFF_SHARP_MODULE="$RUNNER_TEMP/visual-diff-runtime/node_modules/sharp/dist/index.mjs" node scripts/visual-diff.mjs --before "$RUNNER_TEMP/visual-before" --after "$RUNNER_TEMP/visual-after" --out "$RUNNER_TEMP/visual-review"
         env:
           VISUAL_BASE_SHA: ${{ github.event.before }}
           VISUAL_BROWSER: chromium
