@@ -7,6 +7,32 @@ Headless Claude workers (via 9router) that turn **one GitHub issue into one smal
 - **Target architecture:** [[repos/motor-pool/docs/IMPS-PLAN|motor-pool IMPS-PLAN]] (durable queue, `imp-runner` container, GitHub App). Today's kit is the smoke-test loop that already runs from a desktop scheduled task.
 - **Showcase page:** [pages/imps.html](https://nitsuah.github.io/stash/imps.html).
 
+## Obsidian memory bridge & AQE (vault-backed context & evidence)
+
+Stash's canonical IMPS playbook now aligns with the `.github` kit behavior introduced in nitsuah/.github#620:
+
+- **Bounded repo-hub injection**: The kit resolves the vault root via `IMPS_VAULT_PROMPT` (this file) or `IMPS_VAULT_DIR` override, then reads only the public-safe `agent/repos/<repo>.md` hub for the target repo. Each hub must carry a `Reviewed:` front-matter date within **45 days**; stale hubs are skipped. The selected sections are stripped of Obsidian link syntax (`[[…]]`) and capped at **~1,600 characters** before being appended to the imp prompt.
+- **Privacy boundary**: Only the curated repo hub (`agent/repos/<repo>.md`) is ever read. The kit **never** reads raw daily notes, Smart Connections plugin state, Nexus workspace internals, local embeddings, or the loopback MCP endpoint. The vault remains the human knowledge interface; GitHub remains the distributed work-state source of truth.
+- **Kit separation unchanged**: This playbook is not duplicated into the kit. The kit's runtime code remains canonical in `nitsuah/.github/imps/`. Stash only wires the kit (`scripts/imp-run.ps1`, `.github/imps-config.yml`, `.imps/kit-path.txt`).
+
+### AQE — Advisory Quality Evidence evaluator
+
+AQE is a deterministic, advisory evidence evaluator (nitsuah/.github#620) that runs **independently** of the implementation/fix loop:
+
+| Stage | Role | Authority |
+|-------|------|-----------|
+| **Implementation** | `imp.mjs run` → commits | Proposes changes |
+| **CodeRabbit / Bugbot** | Automated review | Advisory; no merge authority |
+| **Risk Guard** | Policy checks (secrets, scope) | Blocks on violations |
+| **AQE** | Evidence policy evaluator (criteria, CI evidence, independent reviewer, scope, risk ack) | **Advisory only**; never merges |
+| **Owner** | Sets merge policy (required checks, auto-merge path) and decides manual merges | Final authority; the runner may only arm auto-merge inside that policy (see *Honest vs older docs*) |
+
+AQE evaluates an evidence packet (JSON) against a policy and exits with a structured verdict. It is opt-in and has **no merge authority**. It does not replace CodeRabbit, Bugbot, Risk Guard, branch protection, or owner review.
+
+**Follow-ups** (tracked separately):
+- Felguard consumes versioned AQE evidence packets and remediates by category → [nitsuah/.github#621](https://github.com/nitsuah/.github/issues/621)
+- Optional Obsidian MCP semantic retrieval using the existing Stash stack → [nitsuah/.github#622](https://github.com/nitsuah/.github/issues/622)
+
 ## Split (do not vendor the kit here)
 
 | Layer | Where | Why |
@@ -109,7 +135,7 @@ Required: `repo`, `issue`. The runner runs `test` / `lint` / optional `format`. 
 
 1. Detached kit checkout (outside this repo). Prefer the kit setup script when the `.github` PR that adds it has landed; otherwise STANDARD § Scheduling (`imps-dispatch` → hourly wrapper that resets the checkout then runs `dispatch.mjs`).
 2. Point this repo at the kit: `IMPS_KIT_PATH`, or ignored `.imps/kit-path.txt`, or `kit_path` in `.github/imps-config.yml`.
-3. `pwsh scripts/imp-run.ps1 <command> …` → `node <kit>/imps/imp.mjs …`. Optional: `IMPS_VAULT_PROMPT` points at this file for humans and future kit hooks.
+3. `pwsh scripts/imp-run.ps1 <command> …` → `node <kit>/imps/imp.mjs …`. Optional: when `IMPS_VAULT_PROMPT` (or `IMPS_VAULT_DIR`) is set, the kit (nitsuah/.github#620) uses it to find the vault root and injects the bounded repo hub described under *Obsidian memory bridge*; `scripts/imp-run.ps1` exports `IMPS_VAULT_PROMPT` itself from `vault_prompt` in `.github/imps-config.yml` (checked in as this file) when the variable is unset, so injection is on by default through the wrapper; blank `vault_prompt` to turn it off.
 4. Commit trailer helper: `scripts/imp-add-trailer.ps1` amends/creates the **commit** `Co-Authored-By` line the gate checks (it does not write a fake trailer into the brief file).
 
 ## Run log
