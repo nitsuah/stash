@@ -9,14 +9,13 @@ repo: fire
 # Using the fire app
 
 Where things live, so you can send the user straight to the right control.
-Hosted demo: https://lifefire.netlify.app/. Self-hosted: `docker compose up -d`
+Hosted demo: https://fire.nitsuah.io/. Self-hosted: `docker compose up -d`
 → https://localhost.
 
 ## Header (every tab)
 
-Estimated Net Worth (with allocation mini-bars), Annual Income (plus
-interest/yield and side income), Annual Spend Rate, and a **FIRE Progress**
-bar showing the target and years to FIRE. The 🔔 bell lists alerts (CD
+Estimated Net Worth, Annual Income (plus
+interest/yield and side income), Annual Spend Rate. The 🔔 bell lists alerts (CD
 maturities, FIRE milestones, big price moves). On phones these collapse into
 one tappable summary bar.
 

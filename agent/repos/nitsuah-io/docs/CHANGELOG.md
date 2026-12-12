@@ -19,10 +19,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Fixed:** the free tool pages blocked the Cloudflare Web Analytics beacon that is injected at the edge, which failed the post-deploy check; their policy allows the beacon and its reporting endpoint again. `/sw.js` now has its own response policy.
+
+### Security
+
+- **Security:** every exported page now carries a Content-Security-Policy that allows only same-origin scripts, listed script hosts and the hashes of its own inline scripts, with no `'unsafe-inline'` or `'unsafe-eval'` (`scripts/inject-csp.js`, run by the static export build). `public/_headers` and the rollback `netlify.toml` match.
+- **Security:** CI no longer passes API keys to a build step; `src/generated.ts` is committed and is regenerated locally with `npm run wagmi`.
+
+### Added
+
+- **Added:** `.github/workflows/risk-guard.yml` adopts the shared risk guard (`nitsuah/.github@b5fab82`, `pull_request_target`): a pull request fails when non-docs files change without a CHANGELOG line (unless labelled `no-changelog`), or when a `risk:high` change has no owner-added `risk-ack` (#641).
+
+### Changed
+
+- **Added:** CI now checks the artifact production serves (#629). A `static-export` job builds with `STATIC_EXPORT=1` and runs `tests/pages` against `wrangler pages dev out`: sitemap URLs, the real 404, the `/clients` redirect, security and cache headers, header nav by role, every blog post, `/resume` against `src/data/resume.json`, the signed-out Labs message and `/tools`. `post-deploy.yml` runs the same suite against https://nitsuah.io after Cloudflare Pages reports a successful `main` deploy (it posts a check run, not a `deployment_status`), plus the `www` 301. Journeys now build and serve the static export too; all 8 passed against it with their existing baselines.
+
+- **Changed:** `repo-health` workflow pins the shared kit to `nitsuah/.github@a0df883` (kit lockfile: msgpack 1.2.4, urllib3 2.8.0, certifi 2026.10.23), clearing the Python rows in the repo-health advisory issue (#611).
+
+### Fixed
+
+- **Fixed:** the Visual docs workflow failed at "Render diagrams" on every push since mermaid-cli 12 made `puppeteer` a peer dependency, which `legacy-peer-deps` in `.npmrc` skips; the step now installs `puppeteer@^25` alongside mermaid-cli (browser download skipped, the runner's Chrome is used).
 - **Fixed:** removed the `Sitemap: https://nitsuah.io/sitemap-index.xml` line from `public/robots.txt`. That URL does not exist (the app serves `/sitemap.xml`), so crawlers following robots.txt got about 95 404s a week, each one a function invocation.
 
 ### Changed
 
+- **Changed:** Node 26.13.1 across every pin (`.nvmrc`, Dockerfiles, compose, husky hooks, `netlify.toml`) and Playwright 1.65.1 in lockstep (`@playwright/test`, `config/Dockerfile.test`, Journeys image).
+- **Changed:** dependency updates: Playwright 1.65 in lockstep (`@playwright/test`, `config/Dockerfile.test` and the Journeys workflow image), Next 16.4.6, hono 4.13.18, plus the minor/patch group (wagmi, viem, x402, Spline, TanStack Query, ESLint tooling) and an in-range lockfile refresh.
 - **Changed:** `netlify.toml` gains a production-only `ignore` command, so a push to `main` deploys only when something outside docs, tests, CI config or promo assets changed. Each production deploy costs 15 Netlify credits, and docs/test-only merges no longer spend them. Deploy previews are unaffected, and a missing `CACHED_COMMIT_REF` makes the check fail open so the build still runs.
 
 ### Added

@@ -40,6 +40,14 @@ pip install pre-commit && pre-commit install && pre-commit install --hook-type p
 pip install -r config/requirements.txt
 ```
 
+**Install the optional inference stack** (PyTorch, Diffusers, Transformers and checkpoint support):
+
+```bash
+pip install -r config/requirements-inference.txt
+```
+
+This optional file includes the base requirements and Gradio for the web UI (python -m avatar.gradio_ui <model_path>, which binds to 127.0.0.1 unless --host is given). For GPU-specific PyTorch builds, use the install command recommended by the [PyTorch selector](https://pytorch.org/get-started/locally/) before installing the remaining inference packages. The inference API uses the upstream Diffusers `StableDiffusionPipeline.from_single_file` API for `.ckpt` checkpoints. By default `load_pipeline` uses a `DDIMScheduler` for diffusers model folders and uses the scheduler selected by `from_single_file` for `.ckpt` checkpoints; pass `scheduler=` (any Diffusers scheduler instance) to override it for either format. The training notebook's forked Diffusers environment is separate.
+
 > **Python version note:** Python 3.12 is used consistently across the Docker image, CI pipeline, and `pyproject.toml` lint/format targets. Use Python 3.12 for local development outside Docker.
 
 ### Notes
@@ -86,6 +94,26 @@ Key training settings:
 - Step 9: Inference — generate images from the trained model
 - Step 10: Generate images with custom prompts
 - Step 11: Upload your trained model to HuggingFace
+
+## Reproduce the training command locally
+
+The notebook's `accelerate launch train_dreambooth.py` command is produced by `avatar.utils.build_training_command`; print the equivalent command locally with:
+
+```python
+from avatar.utils import create_concepts_list, save_concepts_json, build_training_command
+
+concepts = create_concepts_list("nitsuah", "man", base_data_dir="data")
+save_concepts_json(concepts, "concepts_list.json")
+print(build_training_command(
+    "runwayml/stable-diffusion-v1-5",
+    "out",
+    "concepts_list.json",
+    700,
+    "photo of nitsuah man",
+))
+```
+
+Optional arguments are `resolution` (512), `train_batch_size` (1), and `learning_rate` (1e-6).
 
 ## Community Standards
 

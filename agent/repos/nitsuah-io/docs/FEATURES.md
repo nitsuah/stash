@@ -150,7 +150,7 @@ Automated deployment pipeline with continuous integration and preview environmen
 Proactive security measures with automated vulnerability scanning and best practices.
 
 - **Dependency Audits**: Automated npm audit in CI with zero high/critical vulnerabilities
-- **Content Security Policy**: Restrictive CSP headers to prevent XSS and injection attacks
+- **Content Security Policy**: Each exported page allows only same-origin scripts, listed script hosts and its own hashed inline scripts (no `unsafe-inline` or `unsafe-eval`)
 - **HTTPS Enforcement**: All traffic forced to secure connections with HSTS headers
 - **Environment Isolation**: Secrets never committed, API keys in environment variables only
 - **Rate Limiting**: API route protection with request throttling and abuse prevention

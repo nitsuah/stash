@@ -127,9 +127,21 @@ For NVIDIA GPU passthrough in a supported Docker runtime:
 docker compose --env-file .env -f config/docker-compose.yml -f config/docker-compose.gpu.yml up -d
 ```
 
-The root `.env` is used for Compose interpolation and the dashboard's `env_file`. The optional GPU overlay is NVIDIA/CUDA-only; AMD and runtime-aware selection are tracked in [issue #117](https://github.com/nitsuah/motor-pool/issues/117).
+The root `.env` is used for Compose interpolation and the dashboard's `env_file`. Before the first `up`, set two values in it: `DASHBOARD_TOKEN` (required under Compose; a random string of at least 24 characters) and `POSTGRES_PASSWORD` (required; letters, digits and `. _ ~ -` only, because it is embedded in `DATABASE_URL`). The optional GPU overlay is NVIDIA/CUDA-only; AMD and runtime-aware selection are tracked in [issue #117](https://github.com/nitsuah/motor-pool/issues/117).
 
-Open [http://localhost:3000](http://localhost:3000) — that's it.
+Open [http://localhost:3000/login](http://localhost:3000/login) and sign in with your `DASHBOARD_TOKEN`. The first start downloads the default model `llama3.1:8b-instruct-q4_K_M` (about 4.9 GB); follow it with `docker logs -f ollama-init`. On smaller hosts set `PRIMARY_LLM_MODEL=llama3.2:3b` (about 2 GB). `.env.example` names the default; Compose falls back to `llama3.2:3b` only when `PRIMARY_LLM_MODEL` is unset.
+
+**API tokens.** Shell exec, agent worktrees and `/api/admin` need a principal's API token. Set `MP_BOOTSTRAP_TOKEN` in `.env` before the first start (`node dashboard/scripts/mp-auth.mjs gen-bootstrap` prints one), then mint a token per person or device and revoke the bootstrap one:
+
+```powershell
+$env:MP_TOKEN = '<bootstrap token>'
+docker exec -e MP_TOKEN agent-dashboard node scripts/mp-auth.mjs add-principal austin --role superadmin
+docker exec -e MP_TOKEN agent-dashboard node scripts/mp-auth.mjs mint austin --label laptop
+docker exec -e MP_TOKEN agent-dashboard node scripts/mp-auth.mjs tokens --principal superadmin   # find the bootstrap token's id
+docker exec -e MP_TOKEN agent-dashboard node scripts/mp-auth.mjs revoke <id>
+```
+
+Sign in at `/login` with the minted token to act as that principal in the dashboard. For local development outside Compose, `MP_AUTH_DEV_MODE=1` treats loopback requests as a local superadmin (off by default, never in production). Details: [docs/API.md](./docs/API.md#authentication).
 
 Add opt-in profiles as needed:
 
@@ -202,7 +214,7 @@ scripts/                      # Setup & management scripts
 
 ## Models & Loading
 
-At startup, `ollama-init` pulls and preloads the single model selected by `PRIMARY_LLM_MODEL` (default: `llama3.2:3b`); the dashboard's model-management panel can pull additional models on demand. `config/model-manifest.json` is a portfolio draft and is not currently consumed by the runtime, so editing its `enabled` array does not load models.
+At startup, `ollama-init` pulls and preloads the single model selected by `PRIMARY_LLM_MODEL` (default: `llama3.1:8b-instruct-q4_K_M`); the dashboard's model-management panel can pull additional models on demand. `config/model-manifest.json` is a portfolio draft and is not currently consumed by the runtime, so editing its `enabled` array does not load models.
 
 To change the startup model, set `PRIMARY_LLM_MODEL` in the root `.env` file (or override it in the Compose environment) and restart the stack. To pull an additional model without changing startup selection, use the dashboard's Models panel or run `docker exec ollama ollama pull <model>`.
 
@@ -219,8 +231,9 @@ To change the startup model, set `PRIMARY_LLM_MODEL` in the root `.env` file (or
 
 | Model | Size | Use |
 | --- | --- | --- |
-| `llama3.2:3b` | 2 GB | **Default** — modern, fast on CPU, fits in RAM |
-| `llama2:latest` | 3.8 GB | Legacy baseline; superseded by llama3.2:3b |
+| `llama3.1:8b-instruct-q4_K_M` | 4.9 GB | **Default** — tool calls verified; ~11–14 s for 200 tokens on CPU |
+| `llama3.2:3b` | 2 GB | Smaller, faster option |
+| `llama2:latest` | 3.8 GB | Legacy baseline; superseded by the 8B default |
 | `qwen3-coder:latest` | 18 GB | Code generation (requires ~18 GB free RAM) |
 | `qwen3:latest` | 5.2 GB | General (MoE, loads as 17.7 GB at runtime) |
 
@@ -268,13 +281,51 @@ paired with a tool workbench panel that lists the server's MCP tools and execute
 Both are gated behind the `tools` compose profile:
 
 ```powershell
-docker compose --env-file .env -f config/docker-compose.yml --profile tools up -d --build tool-content-gen tool-website
+docker compose --env-file .env -f config/docker-compose.yml --profile tools up -d --build tool-content-gen tool-website tool-tokeneconomizer
 ```
 
 If a tool server is offline, the workbench shows the exact start command (and a Start
 button when `AGENT_BOARD_ENABLE_DOCKER_CONTROL=true`). The dashboard talks to the
 servers via `POST /api/tools/:toolKey/call`, which proxies MCP `tools/call` over
 Streamable HTTP — no MCP client is needed in the browser.
+
+### TokenEconomizer (optional)
+
+Microsoft TokenEconomizer reduces coding agent costs by learning from past sessions in
+a repository. It provides three mechanisms:
+
+1. **Micro-skills** — remembers repo-specific facts (commands, env vars, build steps)
+   from repeated failures and a model proposer run every *k* sessions (default 3).
+2. **Tool pruning** — removes unused tools/capability packages after *p* unused prompts
+   across *m* sessions (default 10/2) or *s* sessions (default 5).
+3. **Failure-loop intervention** — a judge model detects stuck turns (confidence ≥ *c*,
+   default 0.7) and injects a redirect, up to *r* times per turn (default 1).
+
+Enable TokenEconomizer via the `tools` compose profile (same as other tools):
+
+```powershell
+docker compose --env-file .env -f config/docker-compose.yml --profile tools up -d --build tool-tokeneconomizer
+```
+
+**Prerequisites:**
+- Install TokenEconomizer locally: `git clone https://github.com/microsoft/TokenEconomizer`
+- Set `TE_PYTHON` in `.env` to your python3 path (e.g., `TE_PYTHON=python3`)
+- The container mounts `tokeneconomizer_data` volume for learned data persistence
+- Set `TOKEN_ECONOMIZER_TOKEN` (24 to 505 characters, e.g. `openssl rand -hex 24`; the dashboard caps the `Bearer` header at 512) and `TOKEN_ECONOMIZER_HTTP_ENABLED=true` to enable the HTTP wrapper. The dashboard plugin sends `Authorization: Bearer ${TOKEN_ECONOMIZER_TOKEN}` from the server side only; it is never exposed to browser code.
+- Forwarded headers are ignored unless `TOKEN_ECONOMIZER_TRUSTED_PROXIES` lists the proxy IPs/CIDRs.
+- After setting or changing `TOKEN_ECONOMIZER_TOKEN`, recreate the dashboard too so both containers share the token (otherwise plugin calls get 401):
+
+  ```powershell
+  docker compose --env-file .env -f config/docker-compose.yml --profile tools up -d --force-recreate tool-tokeneconomizer agent-dashboard
+  ```
+
+TokenEconomizer runs model calls through your existing agent on the same plan/login —
+no API keys needed. All data stays in the `tokeneconomizer_data` volume.
+
+The plugin exposes read-only CLI commands as HTTP tools: `status`, `microskills`, `toolprune`
+(show/measure), `repomap`, `repos` (list), `doctor`. Mutating operations are
+disabled over HTTP, and the service has no published host port (private `tokeneconomizer-network`). See the plugin manifest at
+`dashboard/config/plugins/tokeneconomizer.plugin.json`.
 
 ### Docker control & model pulls (opt-in)
 
@@ -337,6 +388,8 @@ With the overlay applied:
 - `POST /api/config/endpoints` — Register a runtime endpoint (`{ key, url, name, apiStyle, defaultModel, apiKey }`)
 - `DELETE /api/config/endpoints/:key` — Remove a runtime endpoint (built-ins cannot be removed)
 
+Endpoint targets are checked when saved and again on each `/api/proxy-models` call: the host is resolved, every address must pass, and the request connects to the checked address. Loopback (`127.0.0.0/8`, `::1`, `localhost`) is always allowed. Private and LAN ranges (`10/8`, `172.16/12`, `192.168/16`, `100.64/10`, `fc00::/7`, and their IPv4-mapped IPv6 forms) are refused unless listed in `DASHBOARD_ENDPOINT_ALLOW_HOSTS`, a comma-separated list of `host[:port]` or CIDR entries read once at startup (see `.env.example`). Metadata and link-local addresses are always refused.
+
 ### Product Surface
 
 - `GET /api/experiences` — List available experience configs
@@ -363,7 +416,29 @@ Reset the sandbox with `docker volume rm <project>_agent_workspace`.
 
 To let agents edit a real project instead, set `WORKSPACE_PATH` in `.env` and
 apply the `docker-compose.workspace.yml` overlay (it sets `WORKSPACE_SANDBOX=false`).
-Paths are always confined to the workspace root to prevent traversal.
+Paths are always confined to the workspace root to prevent traversal, and opened
+files are verified against the real root before any data is read or written.
+This needs descriptor pinning (`/proc` on Linux); without it, workspace file operations
+are refused on every platform. For local development only, `WORKSPACE_REQUIRE_PINNED_FS=0`
+selects an unpinned best-effort check; it is ignored under `NODE_ENV=production` or a
+non-loopback `HOST`. Under the opt-out, a read, write, delete, mkdir or rename can reach or change files outside the workspace during a directory swap, and a delete, mkdir or rename can already have taken effect when the request fails, and a directory swapped and restored during a listing is not detected; it is for local development only.
+
+Shell execution (the `/workspace/exec` route and the agent `bash` tool) is off by
+default. Set `WORKSPACE_EXEC=1` in `.env` to enable it. Under Compose, enabled
+commands run in the `exec-worker` sidecar container, not in the dashboard. Compose
+starts it with the stack; it is non-root, has a read-only root filesystem, mounts only
+the workspace, has no published port or outbound network, and gets a shared token
+that the one-shot `exec-init` service generates on first `up` — nothing else to
+configure by hand. Each command has a timeout and an output cap. Public demo mode
+always keeps shell execution off.
+
+| Variable | Default (Compose) | Purpose |
+|---|---|---|
+| `WORKSPACE_EXEC` | unset | `1`/`true` enables shell exec; anything else (or unset) leaves it off |
+| `WORKSPACE_EXEC_URL` | `http://exec-worker:3300` | Where enabled commands run (the exec-worker); never enables exec by itself. Unset runs them in the dashboard |
+| `EXEC_WORKER_TOKEN_FILE` | `/run/exec-token/token` | Shared dashboard/worker token, written by `exec-init` (or set `EXEC_WORKER_TOKEN`) |
+| `EXEC_TIMEOUT_MS` | `30000` | Per-command timeout in the worker |
+| `EXEC_MAX_OUTPUT_BYTES` | `1048576` | Combined stdout+stderr cap in the worker; the command is killed past it |
 
 - `GET /api/workspace/status` — Workspace mount status and git repo info
 - `GET /api/workspace/ls` — List a workspace directory
@@ -393,6 +468,9 @@ Paths are always confined to the workspace root to prevent traversal.
 
 ### Runtime Config
 
+- `HOST` — Interface the dashboard binds to (default `127.0.0.1`). The Compose stack sets `0.0.0.0` inside the container and publishes the port on `127.0.0.1` only.
+- `ALLOWED_HOSTS` — Extra hostnames (comma-separated) the dashboard answers to. Loopback names (`localhost`, `127.0.0.1`, `[::1]`), the Compose service name `agent-dashboard` and the hosts of `CORS_ALLOWED_ORIGINS` are always allowed; any other `Host` header gets a 403.
+- `CORS_ALLOWED_ORIGINS` — Comma-separated exact browser origins allowed to call the API cross-origin (default when unset: `http://localhost:3000`, `http://127.0.0.1:3000`, `http://localhost:5173`, `http://127.0.0.1:5173`; setting it replaces the defaults; no wildcard; credentials are never allowed); other non-GET requests carrying a foreign `Origin` get a 403.
 - `PRIMARY_LLM_URL` — Default primary Ollama URL fallback.
 - `PRIMARY_LLM_URL_CANDIDATES` — Comma-separated discovery candidates for primary Ollama URL resolution.
 - `AGENT_BOARD_ENABLE_DOCKER_CONTROL` — Set `true` to enable service action API endpoints.
@@ -488,7 +566,7 @@ cd dashboard && npm run test:integration
 
 - Check Ollama has models: `docker exec ollama ollama list`
 - Check memory — large models (qwen3-coder 18 GB) need enough free RAM
-- Default model is `llama3.2:3b` which is safe for ~8 GB+ systems
+- Default model is `llama3.1:8b-instruct-q4_K_M`; on smaller hosts set `PRIMARY_LLM_MODEL=llama3.2:3b`
 
 > **Container unhealthy**
 
@@ -540,6 +618,8 @@ services:
 ```
 
 ## Safety & Security
+
+- Principals and API tokens: per-principal roles, hashed expiring revocable tokens, and per-owner visibility of job events (see [docs/API.md](./docs/API.md#authentication))
 
 - The default Ollama-first setup keeps model inference local; configuring a BYOK provider sends requests to that provider
 - NemoClaw's optional sandbox profile is currently deferred and should not be treated as the active safe-mode enforcement path

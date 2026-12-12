@@ -24,7 +24,7 @@ Status guide: `[shipped]` is available now, `[planned]` is backlog work.
 
 ## Auth & Sharing
 
-- `[shipped]` **Google OAuth** — optional sign-in; leave `GOOGLE_CLIENT_ID` blank for single-user mode
+- `[shipped]` **Google OAuth** — required for hosted/production deployments; local single-user mode requires `AUTH_DISABLED=1` with non-production `NODE_ENV` and OAuth variables unset
 - `[shipped]` **Public Collection Sharing** — toggle a shareable `/c/<uuid>` URL per user
 - `[shipped]` **Write-gate UI** — Add/Import buttons hidden when auth is on and user is not logged in
 - `[shipped]` **Legacy tape migration** — `LEGACY_OWNER_EMAIL` claims un-owned tapes on first login
@@ -32,7 +32,8 @@ Status guide: `[shipped]` is available now, `[planned]` is backlog work.
 ## Scanning
 
 - `[shipped]` **Barcode Scanning** — webcam-based barcode scanning with auto-confirm and staging flow
-- `[shipped]` **AI Photo Scanning** — batch photo upload; uses Claude Vision API when `ANTHROPIC_API_KEY` is set, otherwise falls back to Ollama (llava:7b) via server-side job queue
+- `[shipped]` **AI Photo Scanning** — batch photo upload; on Cloudflare uses Workers AI (`@cf/meta/llama-3.2-11b-vision-instruct`) with a 200-scan/day free-tier cap, and falls back to Ollama (`llava:7b`) when that backend is configured (`VISION_BACKEND=ollama` or as a fallback if the cap is hit or Workers AI errors). Settings → Scan backend lists what the server can run right now (`GET /api/vision/backends`) and sends the chosen backend with each scan
+- `[shipped]` **Per-user daily limits** — each signed-in user gets 20 Workers AI scans and 200 lookups per UTC day (configurable); local single-user mode is not limited
 - `[shipped]` **Capture Queue** — Space stages frames; Enter sends all to AI at once
 - `[shipped]` **UPC Lookup** — UPCitemdb.com auto-fills title on barcode scan
 
@@ -56,8 +57,10 @@ Status guide: `[shipped]` is available now, `[planned]` is backlog work.
 
 ## Enrichment & Verification
 
+- `[shipped]` **Artwork Search & Links** — on-demand cover/spine artwork search with source, license and attribution metadata; independent Use/Clear controls
 - `[shipped]` **StacksUp Integration** — spine rotation enrichment
 - `[shipped]` **OMDb Verification** — AI scan results cross-checked against movie database
+- `[shipped]` **Fill finds missing artwork** — Fill review cards flag tapes with no cover/spine art and search licensed Commons images on demand; Use saves a link only
 - `[shipped]` **Batch AI Metadata Fill** — ⚡ Fill button auto-fills year, label, value for incomplete tapes
 - `[shipped]` **Analytics** — basic collection analytics
 

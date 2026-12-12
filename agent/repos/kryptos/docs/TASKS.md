@@ -10,7 +10,7 @@ repo: kryptos
 
 > 🧭 [kryptos](../README.md) · [Index](./INDEX.md) · [Features](./FEATURES.md) · [Roadmap](./ROADMAP.md) · **Tasks** · [Changelog](./CHANGELOG.md) · [Metrics](./METRICS.md) <!-- nav -->
 
-Last Updated: 2026-10-09
+Last Updated: 2026-11-24
 
 ---
 
@@ -49,13 +49,18 @@ right tier (see `docs/GOVERN.md`).
 
 ### Platform
 
-- [ ] **"Try a hypothesis" endpoint** — `POST /api/k4/hypothesis` taking a family and parameters and returning the crib verdict and a decryption; a dashboard module on top.
+- [ ] **Retire Netlify leftovers** — delete `netlify.toml` and the `kryptos-k4.netlify.app` CORS entries (`render.yaml`, `app.py`) once the Netlify site is cancelled.
+  - Priority: P3
+  - Type: Owner + code
+- [ ] **"Try a hypothesis" dashboard module** — the rate-limited `POST /api/k4/hypothesis` endpoint is implemented by #334; only the UI module remains.
   - Priority: P3
   - Type: Code
 - [ ] **Candidate submission gate** — before any $1 Paradigm guess, run every crib and ledger check and require the candidate to reproduce from its stated method. Also needs a written policy from the owner.
+  - Done: length, crib and reproduction checks (#346). Remaining: ledger checks and the owner policy.
   - Priority: P3
   - Type: Code + policy
 - [ ] **Re-score stored candidates** — anything in `candidates` ranked before 2026-09-28 used the placeholder n-gram tables.
+  - Done: dry-run script (#347). Remaining: run it against the live database.
   - Priority: P3
   - Type: Code
 
@@ -113,6 +118,7 @@ right tier (see `docs/GOVERN.md`).
 
 ## Done
 
+- **2026-11-24 — Dashboard browser journeys (#328).** Playwright specs in `frontend/e2e/journeys.spec.ts` run against `vite preview` with every `/api` call stubbed: the K4 grid renders 97 cell buttons with the 24 known-plaintext cells labelled, every module opens by hash deep link and by the next arrow (with wrap-around), and an unreachable or 503 API shows OFFLINE and the unreachable notice instead of stale ONLINE. New `frontend-e2e` CI job in the pinned Playwright image.
 - **2026-10-09 — Long clue-derived columnar frontier.** Added an exact crib-gated test of conventional column orders derived from transcribed World Clock city labels and city+K1/K2-key combinations at widths 15–26. Tests both layer orders, periods 1–22, three alphabet seeds and five substitution families; a planted control verifies the checker. This is a bounded null/coverage expansion, not closure of the broader irregular-transposition or per-letter-clock-key tasks. See `docs/analysis/K4_KEYED_COLUMNAR_FRONTIER.md`.
 - **2026-09-30 — Single-page dashboard.** Tabs replaced by one fixed-height screen: five modules (K4, Ledger, Attacks, Lab, System) on a ring, each fitting the viewport without page scrolling; a drawing of the Weltzeituhr replaces the Mengenlehreuhr lamp clock; paper-and-lavender styling instead of teal screens; ledger and job history now have UI (`docs/reference/DASHBOARD.md`).
 - **2026-09-30 — Docs pass.** README rewritten around where K4 stands; ROADMAP, TASKS, INDEX, FEATURES, METRICS, GOVERN and the analysis docs brought up to date; the unbuilt Akira spec archived.

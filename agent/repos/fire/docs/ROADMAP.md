@@ -23,9 +23,9 @@ updated: 2026-09-28
 
 The Sep 28 browser/hosted deployment pass closed the eBay Hub UX, hosted metals routing, and hosted ENS routing in PR #138. The remaining integration work is now tracked as explicit Q1 close-out work rather than treating a JSON-safe fallback as a completed provider integration.
 
-- [~] Serve the complete Plaid Link → exchange → accounts → positions → transactions workflow on `lifefire.netlify.app` _(the Function shipped in #146; a live Link run is pending)_
-- [~] Split `app/routes/sync.js` into focused eBay, Plaid, transaction, and webhook/template route modules while preserving existing contracts (F-20260916-05) _(eBay/Plaid split in #146; the shared Plaid module is pending)_
-- [x] Hosted gold/silver, crypto and ENS refreshes work on `lifefire.netlify.app` (#154, #155)
+- [~] Serve the complete Plaid Link → exchange → accounts → positions → transactions workflow on `fire.nitsuah.io` _(implementation done: the Function runs the shared Plaid service since 2026-11-23. Live verification is pending until the Plaid env vars are set on Netlify; see TASKS)_
+- [~] Split `app/routes/sync.js` into focused eBay, Plaid, transaction, and webhook/template route modules while preserving existing contracts (F-20260916-05) _(eBay/Plaid split in #146; the shared Plaid module `app/lib/plaid-service.js` landed 2026-11-23)_
+- [x] Hosted gold/silver, crypto and ENS refreshes work on `fire.nitsuah.io` (#154, #155)
 - [x] Crypto accounts: keyless multichain value (native + tokens, 7 EVM chains)
 - [~] CoinTracker wallets via read-only MCP (#153, #154). Implemented; blocked until CoinTracker enables MCP early access for the account. An export-file fallback is tracked in TASKS
 - [ ] Complete Google Drive browser-first OAuth + real upload/download/decrypt verification before rollout
@@ -34,7 +34,7 @@ The Sep 28 browser/hosted deployment pass closed the eBay Hub UX, hosted metals 
 
 PROD Phase 1 (real-time data connectors: eBay API, Web3 wallets across 8 registered chains, vehicle value, encrypted Drive backup) is shipped; these are what's left, plus open 2026 Q4 items.
 
-- [ ] Model real eBay marginal fee brackets per category (needs per-category cap/tier data) *(PROD Phase 1)*
+- [x] Model real eBay marginal fee brackets per category (needs per-category cap/tier data) *(PROD Phase 1)*
 - [x] Marketplace hookups beyond eBay: Etsy OAuth (PKCE) receipts sync with hosted parity, Mercari/Poshmark/FB Marketplace CSV import, Mercari/Poshmark fee calculators *(PROD Phase 1)*
 - [ ] Etsy exact fees from the payment-account ledger (replaces the fee-schedule estimate) and a live run against a real shop *(PROD Phase 1)*
 - [ ] Tax drag estimation engine (custom federal/state brackets, capital gains) *(carried from 2026 Q4; side-gig tax tagging #120 is a first input)*

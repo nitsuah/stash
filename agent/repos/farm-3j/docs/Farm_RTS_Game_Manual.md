@@ -665,10 +665,10 @@ _Last updated: Project inception. Update this document with each milestone compl
 
 ## Related
 
-- [farm.png](https://github.com/nitsuah/farm-3j/blob/main/docs/farm.png) — RTS map/asset reference image
+- [farm.png](https://github.com/nitsuah/farm-3j/blob/main/docs/farm.png) — concept art, not the shipped game
 - [[repos/farm-3j/docs/FARM-RTS-NORTH-STAR|FARM-RTS-NORTH-STAR]] — project north star and MVP goals
 - [[repos/farm-3j/docs/FARM-RTS-TODO|FARM-RTS-TODO]] — active implementation checklist
 
 ## Assets
 
-- ![farm.png](https://github.com/nitsuah/farm-3j/blob/main/docs/farm.png) — RTS map reference image
+- ![farm.png](https://github.com/nitsuah/farm-3j/blob/main/docs/farm.png) — concept art, not the shipped game
