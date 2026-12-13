@@ -48,6 +48,8 @@ from marshmallow import Schema, ValidationError, fields, validate  # type: ignor
 # ---------------------------------------------------------------------------
 
 DEFAULT_DEMO_PASSWORD = "password"
+# Signing keys that shipped in earlier revisions of this file; never accepted.
+KNOWN_DEMO_JWT_SECRETS = frozenset({"change-me-in-production"})
 
 
 def demo_login_status(env=None) -> tuple:
@@ -369,8 +371,11 @@ def create_app(config: type = Config) -> Flask:
     app = Flask(__name__)
     app.config.from_object(config)
 
-    if not app.config.get("JWT_SECRET_KEY"):
+    secret = app.config.get("JWT_SECRET_KEY")
+    if not secret or not str(secret).strip():
         raise RuntimeError("JWT_SECRET must be set")
+    if str(secret) in KNOWN_DEMO_JWT_SECRETS:
+        raise RuntimeError("JWT_SECRET must not be a published demonstration value")
 
     db.init_app(app)
     jwt.init_app(app)

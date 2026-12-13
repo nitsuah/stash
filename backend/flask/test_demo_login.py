@@ -141,3 +141,12 @@ def test_default_config_has_no_fallback_secret():
                        env=env, capture_output=True, text=True)
     assert r.returncode != 0
     assert "JWT_SECRET must be set" in r.stderr
+
+
+@pytest.mark.parametrize("secret", ["", "   ", "change-me-in-production"])
+def test_create_app_rejects_empty_or_published_demo_secret(secret):
+    class Weak(TestConfig):
+        JWT_SECRET_KEY = secret
+
+    with pytest.raises(RuntimeError, match="JWT_SECRET"):
+        flask_app.create_app(Weak)

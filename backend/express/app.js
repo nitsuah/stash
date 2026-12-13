@@ -57,8 +57,14 @@ const config = {
   isDev:       normalizeNodeEnv() !== "production",
 };
 
-if (!config.jwtSecret) {
+// Signing keys that shipped in earlier revisions of this file; never accepted.
+const KNOWN_DEMO_JWT_SECRETS = new Set(["change-me-in-production"]);
+
+if (!config.jwtSecret || !config.jwtSecret.trim()) {
   throw new Error("JWT_SECRET must be set");
+}
+if (KNOWN_DEMO_JWT_SECRETS.has(config.jwtSecret)) {
+  throw new Error("JWT_SECRET must not be a published demonstration value");
 }
 
 // ---------------------------------------------------------------------------

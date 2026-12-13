@@ -135,6 +135,19 @@ test('app fails to start when JWT_SECRET is unset', () => {
   }
 });
 
+test('app refuses empty or published demo JWT_SECRET values', () => {
+  const { spawnSync } = require('node:child_process');
+  const appPath = join(__dirname, 'app.js');
+  for (const secret of ['', '   ', 'change-me-in-production']) {
+    const env = { ...process.env, NODE_ENV: 'test', DATABASE_URL: 'sqlite::memory:', JWT_SECRET: secret };
+    const res = spawnSync(process.execPath, ['-e', `require(${JSON.stringify(appPath)})`], {
+      cwd: __dirname, env, encoding: 'utf8', timeout: 120000,
+    });
+    assert.notEqual(res.status, 0, `app.js should refuse JWT_SECRET=${JSON.stringify(secret)}`);
+    assert.match(res.stderr, /JWT_SECRET must/);
+  }
+});
+
 // --- TLS Certificate Verification Tests ---
 
 test('dbDialectOptions defaults to rejectUnauthorized true for postgres URLs', () => {
