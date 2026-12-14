@@ -133,6 +133,14 @@ num_files, num_folders = count_files_and_folders('folder_id')
 copy_child_objects('source_id', 'destination_id')
 ```
 
+## Code layout
+
+- `gcp/copy_folder.py`: the `drive-copy` entry point (authentication, recursive copy, `main`); it re-exports
+  everything else, so imports from `gcp.copy_folder` keep working.
+- `gcp/copier/`: argument parsing, counting, destination lookups, single-file copy, permissions, progress,
+  duplicate detection and validation.
+- `apps/server.js`: dashboard server setup; shared logic is in `apps/lib/`, HTTP routes in `apps/routes/`.
+
 ## Output Schema
 
 ### CSV Format

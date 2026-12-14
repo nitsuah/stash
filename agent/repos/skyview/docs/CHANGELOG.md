@@ -37,6 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- Bugbash 2026-12-13: re-validated nine open security advisories against `main`. Seven are already fixed with regression tests (#236, #237, #240, #241, #246, #247); #248 is only mitigated: `client-portal.js` strips the access code from the address bar and history, but the `?code=` link still sends it in the first page request, so moving it to a URL fragment is tracked in `docs/TASKS.md`; the portal download redirect (GHSA-33vq-w39r-53w7) stays open as the tracked per-client storage task in `docs/TASKS.md`. No code change was needed.
 - Add handler-level regressions proving pending bookings cannot be completed by clients and booking totals are calculated from verified operator rates, ignoring client-supplied amounts.
 
 ### Changed

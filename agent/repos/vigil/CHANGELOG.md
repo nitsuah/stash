@@ -10,6 +10,7 @@ repo: vigil
 
 ## Unreleased
 
+- Security: reject non-string file content in the PR helpers and fix-doc route before any allocation or GitHub call (GHSA-rggq-65h6-x3wx). Bugbash 2026-12-13 re-validated the other open advisories as already fixed on main.
 - Harden visual-docs generation with read-only capture, trusted patch validation, and deterministic screenshot review evidence.
 
 > 🧭 [vigil](./README.md) · [Features](./FEATURES.md) · [Roadmap](./ROADMAP.md) · [Tasks](./TASKS.md) · **Changelog** · [Metrics](./METRICS.md) <!-- nav -->
@@ -21,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Fix: Fix All and its previews detect the repo stack from the repo root and no longer emit Node, Docker, vitest, eslint, pre-commit, CI or `.env` templates for a repo without a package.json, never a Dockerfile without a `start` script, and drop the npm block from the Dependabot template; skipped practices are returned with the reason.
 - Pages: pin the showcase `expand.js` script to an immutable commit with a subresource integrity hash.
 - Refactor: split `app/api/mcp/route.ts` into `lib/mcp/` (tool definitions, handlers, scopes, helpers) and `lib/github.test.ts` into four files by area; no behaviour change, pinned by `tests/mcp-characterization.test.ts`.
 - Fix: bundle scripts/visual-docs-readme.mjs into the template store, so the visual-docs best-practice fix reads it with readTemplate() and works on Cloudflare Workers (#658, #644).

@@ -14,6 +14,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- Security: `/api/lookup` and `/api/lookup/barcode/:code` (which spend the server's OMDB/TMDB keys and Ollama compute) now have their own 20 requests/minute limit, counted per signed-in user (per client IP in open mode, `AUTH_DISABLED=1`, where there is no user). Bugbash 2026-12-13 re-verified that the auth fail-closed, Ollama proxy allowlist, tape/queue owner scoping and loopback-only compose fixes are already on main.
 - Deploy: remove a stray line from `public/_headers` that made Cloudflare reject every Worker upload.
 - Security: `/api/fetch-image` now checks and fetches the same parsed URL, refuses private addresses again at connect time, and answers 403 instead of crashing when an allowlisted host does not resolve.
 - Pages: pin the showcase `expand.js` script to an immutable commit with a subresource integrity hash.

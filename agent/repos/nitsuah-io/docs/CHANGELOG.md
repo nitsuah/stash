@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Security
 
 - **Security:** every exported page now carries a Content-Security-Policy that allows only same-origin scripts, listed script hosts and the hashes of its own inline scripts, with no `'unsafe-inline'` or `'unsafe-eval'` (`scripts/inject-csp.js`, run by the static export build). `public/_headers` and the rollback `netlify.toml` match.
+- **Security:** blog pages (`github-pages-blog/**` and the `scripts/generate-articles.js` template) load the showcase expand script pinned to a `nitsuah/.github` commit with an `integrity` hash, instead of the moving `@main` ref.
 - **Security:** CI no longer passes API keys to a build step; `src/generated.ts` is committed and is regenerated locally with `npm run wagmi`.
 
 ### Added

@@ -47,7 +47,13 @@ Open 2026 items are tracked below and in `docs/ROADMAP.md` 2027 Q1.
 - [x] Trim `docs/FEATURES.md` to what users can see or do. Done 2026-11-28: removed the A/B framework (gated off), funnel tracking and server-side validation entries (folded into Local Dashboard and Time-Bound Token Expiry), the Security & Infrastructure section and Nightly Journeys; removed the matching `promo/spots.json` entries, plus the stale `admin-hardening` one (#264).
   - Priority: P3
 
+- [ ] Keep the client-portal access code out of request URLs.
+  - Priority: P3
+  - Context: `scripts/portal-token.js:52` builds links with `?code=`; the browser sends it to the server before `scripts/client-portal.js` (~L230) strips it. Mitigates advisory #248 only partially.
+  - Acceptance Criteria: links carry the code in the URL fragment (`#code=`) and `client-portal.js` reads it from `location.hash`; a test asserts the generated link has no `code` query parameter.
+
 - [ ] Build a real per-client storage backend for the client portal.
+  - Tracks advisory GHSA-33vq-w39r-53w7 (download links redirect to the public gallery). Needs owner: a private store (e.g. Netlify Blobs) and per-client manifests; harmless while only public demo imagery is served.
   - Priority: P2
   - Context: today's demo files live under `/assets/gallery`, the site's own public marketing gallery (already served statically with no auth), so the signed-link flow (`generateSignedDownloadToken`) doesn't yet demonstrate real access control end-to-end. The manifest itself is also a single shared demo manifest, not per-client, and bulk ZIP download is a placeholder. See `docs/CLIENT_PORTAL.md`.
   - Acceptance Criteria: delivered files live outside any statically-published directory (served as bytes, or via a private-bucket presigned URL) and the manifest is scoped per client.

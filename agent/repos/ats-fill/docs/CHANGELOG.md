@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Security: the preview server resolves symlinks before serving a file, so a link inside the repo can no longer expose files outside it (GHSA-ph5h-f8cv-p3f9).
+
 - CI: removed the PR Annotate workflow. GitHub's default Actions policy blocks its `pull_request_target` event here, and it only added labels and a generic comment.
 
 - Pages: pin the showcase `expand.js` script to an immutable commit with a subresource integrity hash.
