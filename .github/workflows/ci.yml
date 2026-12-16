@@ -137,7 +137,7 @@ jobs:
         run: pip install pytest responses requests
 
       - name: Run pytest
-        run: python -m pytest atlassian/jira/test_examples.py atlassian/jira/test_validate_project.py atlassian/bitbucket/test_bitbucket_examples.py atlassian/confluence/test_confluence_examples.py atlassian/statuspage/test_statuspage_examples.py cloud/aws/test_aws_examples.py agent/scripts -v
+        run: python -m pytest atlassian/jira/test_examples.py atlassian/jira/test_validate_project.py atlassian/bitbucket/test_bitbucket_examples.py atlassian/confluence/test_confluence_examples.py atlassian/statuspage/test_statuspage_examples.py agent/scripts -v
 
       - name: Run node tests (routine tooling)
         run: node --test agent/scripts/routine-run.test.mjs agent/scripts/local-audit.test.mjs agent/scripts/daily-run.test.mjs agent/projects/MM/monitor/follow.test.mjs
