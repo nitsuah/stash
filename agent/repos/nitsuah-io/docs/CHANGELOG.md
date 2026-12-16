@@ -17,7 +17,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Refactor:** extracted tag-filter logic (`sortFeaturedFirst`, `filterByTags`, `getAvailableTags`) from `src/app/crypto/page.tsx` into `src/app/crypto/tagFilter.ts` with unit tests (#687)
+- **Changed:** blog posts data moved from `scripts/generate-articles.js` into `scripts/blog-posts.js` as a separate module, with unit tests added (#684).
+
 ### Fixed
+
+- **Fixed:** the nightly journey run uses the Playwright v1.66.0 container so it matches `@playwright/test`; it failed before any test started on the old v1.65.1 image (#680; refs #675 #676 #677 #678 #679).
 
 - **Fixed:** the free tool pages blocked the Cloudflare Web Analytics beacon that is injected at the edge, which failed the post-deploy check; their policy allows the beacon and its reporting endpoint again. `/sw.js` now has its own response policy.
 

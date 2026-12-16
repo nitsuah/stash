@@ -160,7 +160,6 @@ Performance monitoring is built-in (development mode):
 - `convert-to-webp.js`: Node.js build script not loaded in the browser bundle
 - `conversion-tracking.js`: integration/runtime behavior verified via interaction tests
 - `drone-cursor.js`: visual interaction module verified in runtime/browser tests
-- `form.js`: interaction-heavy flow verified via integration and browser tests
 - `gallery-loader-v2.js`: runtime hydration path verified via browser-style unit tests
 - `gallery.js`: lightbox behavior verified in interaction tests
 - `interactive-polish.js`: visual hover behavior verified in runtime tests

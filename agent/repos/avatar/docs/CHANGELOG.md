@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Added `AvatarGenerator`, a managed pipeline wrapper for web UIs, with tests (#81).
 
+- Added a Gradio web UI (`python -m avatar.gradio_ui <model_path>`) for single-image avatar generation (#84).
+
 - CI: add PR and weekly full-history Semgrep/Gitleaks scans through the pinned shared security workflow.
 
 - CI: add PR and weekly full-history Semgrep/Gitleaks scans through the pinned shared security workflow.

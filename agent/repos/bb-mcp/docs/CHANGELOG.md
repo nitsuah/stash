@@ -22,10 +22,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fix: the promo image installs the browser that matches its renderer, so `promo/build.sh` can launch it.
 
 - OAuth: the browser authorization flow now sets a short-lived callback cookie, and `/oauth/callback` requires it before exchanging the code. `format=json` flows are unchanged.
+- Refactor: move the parent upcoming-assignments and announcements tools from `src/tools/parent.ts` into `src/tools/parent-activity.ts`, with shared helpers in `src/tools/parent-shared.ts`; the original re-exports them, no behavior change (#223).
 - Refactor: split `src/index.ts` into `server.ts`, `http-server.ts`, `http-request-handler.ts`, `oidc-failure-response.ts` and `tool-registrations/{index,shared}.ts`, with no behavior change; added process-level characterization tests for the registered tools and HTTP routes (#223).
+- Refactor: move the enrollment tools from `src/tools/admin.ts` into `src/tools/admin-enrollments.ts`; `admin.ts` re-exports them, no behavior change (#223).
 
 - Pages: pin the showcase `expand.js` script to an immutable commit with a subresource integrity hash.
+- Refactor: move the grade distribution, discussion summary, at-risk students and draft announcement tools from `src/tools/instructor.ts` into `src/tools/instructor-insights.ts`; the original re-exports them, no behavior change (#223).
 - CI: run Semgrep against PRs and the current tree on a weekly schedule; run Gitleaks on PRs and scan full Git history weekly via the pinned shared workflow.
+- Refactor: move the grade update, delete and exempt tools from `src/tools/grade-writeback.ts` into `src/tools/grade-writeback-grades.ts`; the original re-exports them, no behavior change (#223).
 
 - CI: nightly journeys pin moved to nitsuah/.github#472: if the report upload fails, no issues are filed or closed.
 

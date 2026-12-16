@@ -214,7 +214,7 @@ app/
 
 ### Recent Milestones
 
-- ✅ All 9 games fully playable (7 React/Three.js games, plus Memory Match and Dodge Blocks as sandboxed HTML5 embeds); Memory Match and Dodge Blocks have unit/E2E tests pending (see TASKS.md)
+- ✅ All 9 games fully playable (7 React/Three.js games, plus Memory Match and Dodge Blocks as sandboxed HTML5 embeds); Memory Match and Dodge Blocks are covered by unit and Playwright E2E tests
 - ✅ Code quality improvements (TypeScript types, documentation)
 - ✅ Performance optimizations (game loops, physics)
 - ✅ Comprehensive test coverage (1017 unit tests, 98.58% statement coverage; CI enforces 85%)

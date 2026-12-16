@@ -36,7 +36,7 @@ _Shipped work lives in [FEATURES](./FEATURES.md) (capabilities) and [CHANGELOG](
 - [x] Document the `build_training_command` utility in README — local reproduction example added (#58).
   - Priority: P3
   - Type: Docs
-- [ ] Add Gradio or Streamlit inference UI — wrap the trained model in a simple web form for non-technical users.
+- [x] Add Gradio inference UI — `python -m avatar.gradio_ui <model_path>` wraps the trained model in a simple web form for non-technical users (#84, #82).
   - Priority: P2
   - Type: Feature
 - [x] Add a `CONTRIBUTING.md` entry (or link to `nitsuah/.github`) to the local repo root for discoverability (#59). GitHub already serves the org defaults: as of the 2026-09-24 PMO audit, `gh api repos/nitsuah/avatar/community/profile` resolves `contributing`, `code_of_conduct` and `pull_request_template` from `nitsuah/.github`. This item is only about in-repo discoverability, so P3.
