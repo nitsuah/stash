@@ -17,6 +17,7 @@ Notable additions and changes to this repository.
 - Fix: `runMergeGate` skips PR on failed `git fetch` instead of using stale `FETCH_HEAD`; logs the failure.
 - CI: attach visual-diff review artifacts with before/after renders, pixel heatmaps, annotated regions and provenance to generated visual-docs runs.
 - Security: ignore local `.env.*` variants and AWS credential caches; create the AWS SSO token cache as a private atomic replacement with POSIX mode 0600 (permission hardening applies only on POSIX platforms).
+- Refactor: split `cloud/aws/examples.py` into per-service modules (`aws_common.py`, `aws_compute.py`, `aws_storage_iam.py`, `aws_ops.py`) with re-exports in `examples.py` (#562).
 
 - CI: nightly journeys pin moved to nitsuah/.github#472: if the report upload fails, no issues are filed or closed.
 
