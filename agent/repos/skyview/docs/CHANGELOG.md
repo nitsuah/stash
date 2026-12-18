@@ -17,6 +17,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Split `tests/unit/api-bookings.test.js` (841 lines) into 7 endpoint-specific test files plus a shared setup module, resolving repo-health issue #346 (source files over 650 lines). Each new file is under 300 lines; all 78 tests pass with no behavior changes.
+
+### Security
+
+- Client portal: deliverables are now served from a private Netlify Blobs store (`portal-files`) by the `api-portal` function itself, keyed by clientId, instead of redirecting to the public `/assets/gallery` path (GHSA-33vq-w39r-53w7). A session for one client cannot list or fetch another client's files. Files are fetched with the `Authorization` header only (query-string credentials are rejected), and responses are `private, no-store`, `nosniff` attachments with sanitized filenames. The signed-download-link route and tokens are removed. Upload with `scripts/portal-upload.js`; see `docs/FINAL_SETUP.md`.
+- Client portal: `scripts/portal-token.js` links already carry the code in the URL fragment (#331); docs updated to match and the task closed.
+
+### Changed
+
+- Fix Playwright Docker image version (v1.65.1 → v1.66.0) to resolve nightly journey infra failures (#335).
+- Disable A/B experiments in journey tests for consistent visual baselines; fixes hero headline mismatch (#326) and phone visual diff (#327).
+- Wire experiment variant into analytics forwarding (Plausible) for A/B experiment activation (#322).
+- Update client portal manifest paths from `/assets/gallery/` to `/private-assets/` and add demo files.
+- Drop the `contact_submit` step from the conversion funnel; the contact form no longer exists so it never fired.
+- Remove the dead contact-form script (`scripts/form.js`), its tests and the unused `.contact-*` landing styles.
+- Pages: pin the showcase `expand.js` script to an immutable commit with a subresource integrity hash.
+- Deps: `stylelint` 18 with `stylelint-config-standard` 41 (#320).
+- CI: add PR-triggered Semgrep and Gitleaks checks using the shared reusable workflow, plus weekly full-history scans and manual dispatch.
+
 - Config: keep the testimonials flag enabled as a preparation setting; actual section display remains blocked on restored markup and at least three verified reviews.
 
 - Dependencies: refreshed `http-proxy-middleware` to 3.0.11 in the lockfile (dev dependency of netlify-cli).
@@ -33,6 +54,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- Bugbash 2026-12-13: re-validated nine open security advisories against `main`. Seven are already fixed with regression tests (#236, #237, #240, #241, #246, #247); #248 is only mitigated: `client-portal.js` strips the access code from the address bar and history, but the `?code=` link still sends it in the first page request, so moving it to a URL fragment is tracked in `docs/TASKS.md`; the portal download redirect (GHSA-33vq-w39r-53w7) stays open as the tracked per-client storage task in `docs/TASKS.md`. No code change was needed.
 - Add handler-level regressions proving pending bookings cannot be completed by clients and booking totals are calculated from verified operator rates, ignoring client-supplied amounts.
 
 ### Changed

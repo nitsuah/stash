@@ -48,7 +48,9 @@ The Skyview Client Portal provides a secure, professional way for clients to acc
   simple checksum. `PORTAL_SALT` is a mandatory production secret with no
   fallback value.
 - Codes can be sent via email with a direct link:
-  `https://yourdomain.com/pages/client-portal.html?code=<token>`
+  `https://yourdomain.com/pages/client-portal.html#code=<token>` (the code is
+  in the URL fragment, so it is never sent to the server or logged; links
+  with the old `?code=` form still work and are scrubbed on landing)
 - On submit, `pages/client-portal.html` calls `POST /api/portal/verify`
   (`netlify/functions/api-portal.mjs`), which recomputes the HMAC signature
   and checks expiry server-side using a timing-safe comparison. The
@@ -76,32 +78,26 @@ The Skyview Client Portal provides a secure, professional way for clients to acc
   token>`; the server re-verifies the session (`verifySessionToken` in
   `netlify/functions/utils/portal.js`) and returns the client's file
   manifest, or a 401 that sends the client back to login.
-- The manifest itself (`netlify/functions/utils/portal-manifest.js`) is
-  still a single demo manifest shared by every client — a real per-client
-  store (Netlify Blobs, S3, etc.) is future work — but it's now served
-  from the backend after re-verification instead of being hardcoded into
-  the page, and it points at real files under `/assets/gallery` instead of
-  placeholder filenames that never existed. **Important caveat:** those
-  demo files are the site's own public marketing images, already served
-  statically at that same `/assets/gallery/*` path with no auth at all —
-  so today's flow demonstrates the session/signed-link *plumbing* end to
-  end, but doesn't yet demonstrate real access control, since the
-  underlying bytes were never gated in the first place. A real per-client
-  store must not repeat this: those files need to live outside any
-  statically-published directory (`dist/assets` today) entirely, with
-  `serveFile` in `netlify/functions/api-portal.mjs` reading and returning
-  the bytes directly (or issuing a presigned URL to a private bucket)
-  instead of redirecting to a public path.
+- The manifest is **per client**, read from the private Netlify Blobs store
+  `portal-files` (`netlify/functions/utils/portal-manifest.js`) at
+  `clients/<clientId>/manifest.json`; the clientId comes only from the
+  verified session token. A session for one client can never list or fetch
+  another client's files, and ids that are not plain key segments are
+  rejected (404). Upload with `scripts/portal-upload.js`
+  (see `docs/FINAL_SETUP.md`).
 
 ### 3. Downloads
 
-- Individual files are served via **time-bound signed download links**:
-  `GET /api/portal/download?file=<id>` (session-authenticated) mints a
-  single-file, 5-minute-TTL signed token (`generateSignedDownloadToken`),
-  and `GET /api/portal/file?token=<signed>` verifies it and 302-redirects
-  to the real asset. This is the same presigned-URL pattern as S3 —
-  short-lived and scoped to one file, so a leaked link has minimal blast
-  radius (unlike the original access code).
+- `GET /api/portal/file?file=<id>` with `Authorization: Bearer <session>`
+  streams the bytes straight from the private store. There is no redirect to
+  any public URL, and credentials are never read from the query string
+  (`?token=` / `?session=` are ignored and get a 401). Responses carry
+  `Cache-Control: private, no-store`, `X-Content-Type-Options: nosniff`, the
+  stored content type (only an allowlist of image/video/pdf/zip types;
+  anything else is `application/octet-stream`) and
+  `Content-Disposition: attachment` with a sanitized filename. The gallery
+  page fetches the file with the header and hands it to the browser as a
+  blob URL.
 - "Download All" (bulk ZIP) is still a placeholder — bundling isn't part
   of this fix; files download individually.
 - Every login attempt, manifest fetch, download-link request, and file
@@ -117,11 +113,11 @@ The Skyview Client Portal provides a secure, professional way for clients to acc
 | Access-code login gate | ✅ Server-verified (HMAC-SHA256, fail-closed) |
 | Token-in-URL (CWE-598) | ✅ Fixed — session token via URL fragment, original code never reused after login |
 | Rate limiting on login | ✅ Client-side (localStorage), acceptable as a UX layer given the server check |
-| Per-client file manifest | ✅ Server-verified fetch; manifest content itself is still a shared demo manifest, not per-client storage |
-| Signed download links | ✅ Time-bound (5 min), single-file-scoped |
+| Per-client file manifest | ✅ Private Netlify Blobs store, keyed by clientId, checked server-side |
+| File delivery | ✅ Bytes streamed by the function after session check; no public path, no redirect, no query-string credentials |
 | Access logging | ✅ Structured console logging via `logPortalAccess()` |
 | Bulk ZIP download | ❌ Not implemented (placeholder message) |
-| Real per-client storage backend | ❌ Not implemented — see `docs/ASSET_MANAGEMENT.md` for options (Netlify Blobs / S3 / Cloudinary) |
+| Real per-client storage backend | ✅ Netlify Blobs (`portal-files`); upload with `scripts/portal-upload.js` |
 
 If that's more than you need right now, the lower-effort alternatives below
 are still reasonable stopgaps for actually getting files to clients.
@@ -161,7 +157,7 @@ Hi [Client Name],
 Your project is complete and ready for download! 
 
 Access your files here:
-https://yourdomain.com/client-portal.html?code=PROJ2025-12345
+https://yourdomain.com/client-portal.html#code=PROJ2025-12345
 
 Your Access Code: PROJ2025-12345
 
@@ -196,12 +192,12 @@ Follow us: [Instagram] [YouTube]
 
 - ✅ Access token no longer travels in the URL query string after login (CWE-598) — session token via URL fragment, scrubbed from the visible URL after read
 - ✅ `client-gallery.html` re-verifies the session server-side before showing or serving any files
-- ✅ Time-bound (5 min), single-file-scoped signed download links
+- ✅ Files streamed from a private per-client store behind a session check (no public path, no redirect)
 - ✅ Access logging for login, manifest fetch, and download/file-serve events
 
 ### Still Open
 
-- ❌ The file manifest itself is a single shared demo manifest, not a real per-client store (Netlify Blobs / S3 / Cloudinary — see `docs/ASSET_MANAGEMENT.md`)
+- ❌ Very large files (streamed responses are capped by Netlify Functions) need another delivery route
 - ❌ Bulk ZIP download ("Download All") is still a placeholder
 
 ---
@@ -210,7 +206,7 @@ Follow us: [Instagram] [YouTube]
 
 1. Generate a token: `PORTAL_SALT=test-salt node scripts/portal-token.js --client test-client --days 1`
 2. Set `PORTAL_SALT=test-salt` in your Netlify dev environment (`netlify dev`, not the static Docker preview — that image doesn't run Netlify Functions)
-3. Open `pages/client-portal.html?code=<token>` — it should verify and redirect to the gallery (session token via URL fragment), which then fetches the demo manifest server-side
+3. Seed the demo client (`node scripts/portal-upload.js --seed-demo`, see `docs/FINAL_SETUP.md`), generate a token with `--client demo`, and open `pages/client-portal.html#code=<token>` — it should verify and redirect to the gallery (session token via URL fragment), which then fetches the manifest and files from the private store
 4. Try an expired or tampered code — it should be rejected with a generic "invalid or expired" message
 5. Try it with `PORTAL_SALT` unset — the login should fail closed (temporarily-unavailable message, not silently pass)
 

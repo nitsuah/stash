@@ -47,10 +47,12 @@ Open 2026 items are tracked below and in `docs/ROADMAP.md` 2027 Q1.
 - [x] Trim `docs/FEATURES.md` to what users can see or do. Done 2026-11-28: removed the A/B framework (gated off), funnel tracking and server-side validation entries (folded into Local Dashboard and Time-Bound Token Expiry), the Security & Infrastructure section and Nightly Journeys; removed the matching `promo/spots.json` entries, plus the stale `admin-hardening` one (#264).
   - Priority: P3
 
-- [ ] Build a real per-client storage backend for the client portal.
+- [x] Keep the client-portal access code out of request URLs. Done 2026-12-16 (#331): links carry the code in `#code=`, `client-portal.js` reads `location.hash` and still accepts and scrubs legacy `?code=`, and `portal-token-link.test.js` asserts no `code` query parameter.
+  - Priority: P3
+
+- [x] Build a real per-client storage backend for the client portal. Done 2026-12-16 (GHSA-33vq-w39r-53w7): private Netlify Blobs store `portal-files`, per-client manifests, bytes streamed by `api-portal`, no redirect to a public path.
   - Priority: P2
-  - Context: today's demo files live under `/assets/gallery`, the site's own public marketing gallery (already served statically with no auth), so the signed-link flow (`generateSignedDownloadToken`) doesn't yet demonstrate real access control end-to-end. The manifest itself is also a single shared demo manifest, not per-client, and bulk ZIP download is a placeholder. See `docs/CLIENT_PORTAL.md`.
-  - Acceptance Criteria: delivered files live outside any statically-published directory (served as bytes, or via a private-bucket presigned URL) and the manifest is scoped per client.
+  - Owner follow-up: upload real deliverables with `scripts/portal-upload.js` and seed the demo client (`--seed-demo`); bulk ZIP download is still a placeholder.
 
 - [ ] Bring the marketplace backend live in production (the site's booking CTA now points at it).
   - Priority: P1 — Calendly has been removed from the marketing site; "Find an operator" / "Post a job" / the hero CTA now link straight to `/app/register`, so registration, job posting and booking must work in production.
@@ -78,7 +80,7 @@ Open 2026 items are tracked below and in `docs/ROADMAP.md` 2027 Q1.
   - Stylelint fixed 2026-11-28 (#264): the naming rules now accept the BEM and camelCase names the HTML/JS already use (no renames), the rest was autofixed, and `npm run lint:css` runs in the Unit Tests workflow.
   - `tests/site.spec.ts` "gallery interaction" times out intermittently under heavy parallel load (passes alone and with `--workers=2`); CI uses 1 worker, so low risk, but worth de-flaking.
     - `vite preview` logs `/api/notifications` proxy errors during e2e (the `Layout` bell polls an unmocked endpoint); mock it in the specs to quiet the noise.
-  - Dead code left after the contact form was removed (2026-09-19; people are sent to the platform, contact email/phone live only on `pages/privacy.html`): the `.contact-*` styles in `styles/style.css`, `scripts/form.js` (no-ops without the form), the `contact_submit` step in the admin funnel panel (`scripts/conversion-tracking.js` + tests). (The orphaned thank-you page, its script, redirect and sitemap entry were removed in #263.) Also: the privacy page's phone number is still the `+1 (555) 123-4567` placeholder (see the production-identity item).
+  - Dead code left after the contact form was removed (the `.contact-*` styles and `scripts/form.js` were removed 2026-12-16) (2026-09-19; people are sent to the platform, contact email/phone live only on `pages/privacy.html`). The `contact_submit` funnel step was also removed 2026-12-16. (The orphaned thank-you page, its script, redirect and sitemap entry were removed in #263.) Also: the privacy page's phone number is still the `+1 (555) 123-4567` placeholder (see the production-identity item).
   - Add a tablet-width check for the Services cards (only desktop and 375px mobile were measured).
   - CodeRabbit was rate-limited on the native-scheduling PR (#139), so that PR never received an automated review; run one on `main` once capacity resets.
 

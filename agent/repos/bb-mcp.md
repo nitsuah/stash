@@ -5,7 +5,7 @@ repo: bb-mcp
 
 # bb-mcp PMO Runbook
 
-> Reviewed: 2026-11-30
+> Reviewed: 2026-12-18
 
 ## Overview
 
