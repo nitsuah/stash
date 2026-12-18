@@ -21,7 +21,6 @@ sys.path.insert(
         "scripts",
     ),
 )
-from safe_path import SafePathError
 
 ROOT = pathlib.Path(__file__).parent
 OUT = ROOT / "out4"

@@ -39,9 +39,9 @@ def main():
     try:
         safe_inp = safe_resolve("/work", inp)
     except SafePathError:
-        raise SystemExit(f"input path not allowed: {inp}")
+        raise SystemExit(f"input path not allowed: {inp}") from None
     if safe_inp is None:
-        raise SystemExit(f"input video not found or not allowed: {inp}")
+        raise SystemExit(f"input video not found or not allowed: {inp}") from None
 
     cfg = json.loads(pathlib.Path("/work/brand.json").read_text(encoding="utf-8"))
     brands = cfg.get("brands", {})
