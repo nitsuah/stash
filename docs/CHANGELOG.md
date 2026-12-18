@@ -10,6 +10,7 @@ Notable additions and changes to this repository.
 
 ### Added
 
+- **Added:** `SAAS/github/test_github_examples.py` — pytest smoke tests for GitHub REST API examples; CI runs it in `test-python` job
 - **Added:** `cloud/aws/test_aws_examples.py` — moto-based smoke tests for AWS boto3 examples (EC2, S3, IAM, Lambda); CI runs it in `test-python` job
 
 ### Fixed
