@@ -16,6 +16,27 @@ Notable additions and changes to this repository.
 
 ## [Unreleased]
 
+### Added
+
+- **Added:** `SAAS/slack/test_slack_examples.py` — pytest smoke tests for Slack API examples; CI runs it in `test-python` job
+- **Added:** `SAAS/github/test_github_examples.py` — pytest smoke tests for GitHub REST API examples; CI runs it in `test-python` job
+- **Added:** `cloud/aws/test_aws_examples.py` — moto-based smoke tests for AWS boto3 examples (EC2, S3, IAM, Lambda); CI runs it in `test-python` job
+
+### Fixed
+
+- **Fixed:** Backend fails to start when JWT_SECRET is unset
+
+- Security: 2026-12-13 bugbash re-validated GHSA-mqv3-g45r-rmqw, GHSA-6qrw-3hw2-66w4, GHSA-25vh-754r-mmh9, GHSA-9879-8v4r-qp3v, GHSA-jg74-p35f-83rm, GHSA-xjfc-gmrm-67h3 and GHSA-w599-hgj6-wff3 against main: all already fixed (#383, #410, #412, #424, #425, #430, #492); added Flask regression tests that a missing, empty or demo `JWT_SECRET` fails startup.
+- Security: the seven Apify actors override `css-what` to `^8.1.0` (GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff).
+- Fix: the Visual docs workflow loads `sharp` from the entry file the pinned version ships, so the visual review step runs again.
+- Pages: pin the showcase `expand.js` script to an immutable commit with a subresource integrity hash.
+- Docs: IMPS playbook covers the Obsidian memory bridge (bounded repo-hub injection) and the advisory AQE evaluator (#543).
+- Fix: `parseStaleHubs` no longer drops the first character when `):` is missing from the Stale hubs line.
+- Fix: `runMergeGate` skips PR on failed `git fetch` instead of using stale `FETCH_HEAD`; logs the failure.
+- CI: attach visual-diff review artifacts with before/after renders, pixel heatmaps, annotated regions and provenance to generated visual-docs runs.
+- Security: ignore local `.env.*` variants and AWS credential caches; create the AWS SSO token cache as a private atomic replacement with POSIX mode 0600 (permission hardening applies only on POSIX platforms).
+- Refactor: split `cloud/aws/examples.py` into per-service modules (`aws_common.py`, `aws_compute.py`, `aws_storage_iam.py`, `aws_ops.py`) with re-exports in `examples.py` (#562).
+
 - CI: nightly journeys pin moved to nitsuah/.github#472: if the report upload fails, no issues are filed or closed.
 
 - Fix: when the SOTU model step fails, the report shows a plain recovery note instead of the raw router output (#502).
@@ -26,6 +47,7 @@ Notable additions and changes to this repository.
 
 ### Changed
 
+- Split `validate_project.py`, `sotu.py` and `daily-run.mjs` into smaller modules (#520). Commands and arguments are unchanged; `daily-run` now also re-runs itself when a pull changes one of its modules.
 - `daily-run`'s stale-worktree sweep now removes imp worktrees left behind by finished runs, even when they hold leftover files: once the PR is merged, or 48 hours after the run with no open PR. Live runs and PRs still in fix rounds are kept, and branches are never deleted. 223 such worktrees had piled up in `~/code`.
 
 ### Docs

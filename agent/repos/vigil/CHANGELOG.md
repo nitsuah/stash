@@ -8,6 +8,19 @@ repo: vigil
 
 # Changelog
 
+## Unreleased
+
+- Refactor: extract EmptyRepoState and DashboardTableHead from app/HomeDashboard.tsx. (#688)
+- Refactor: extract the logo and title cluster from components/Header.tsx into components/header/HeaderBrand.tsx. (#687)
+- Refactor: extract DocStatusDisplay from components/dashboard/RepoTableRow.tsx into repo-row/DocStatusDisplay.tsx. (#683)
+- Security: reject non-string file content in the PR helpers and fix-doc route before any allocation or GitHub call (GHSA-rggq-65h6-x3wx). Bugbash 2026-12-13 re-validated the other open advisories as already fixed on main.
+- Add unit tests for the OAuth config text helpers and MCP JSON-RPC helpers. (#674)
+- Harden visual-docs generation with read-only capture, trusted patch validation, and deterministic screenshot review evidence.
+- Add direct unit tests for the weekly-rollup portfolio helpers.
+- Refactor: split lib/best-practices.ts (770 lines) into focused modules under lib/best-practices/ (branch-protection, ruleset-matching, badge-detection, workflow-reader, actions-pr-permission). (#680)
+- Refactor: split lib/sync.ts (763 lines) into focused modules under lib/sync/ (repo-metadata, metrics-collector, doc-syncer, practice-checker, health-scorer). (#681)
+- Refactor: split hooks/useRepoActions.ts into hooks/repo-actions/ modules (PR creation, practice file helpers). (#682)
+
 > 🧭 [vigil](./README.md) · [Features](./FEATURES.md) · [Roadmap](./ROADMAP.md) · [Tasks](./TASKS.md) · **Changelog** · [Metrics](./METRICS.md) <!-- nav -->
 
 All notable changes to Vigil (formerly Overseer) will be documented in this file.
@@ -17,6 +30,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Fix: Fix All and its previews detect the repo stack from the repo root and no longer emit Node, Docker, vitest, eslint, pre-commit, CI or `.env` templates for a repo without a package.json, never a Dockerfile without a `start` script, and drop the npm block from the Dependabot template; skipped practices are returned with the reason.
+- Pages: pin the showcase `expand.js` script to an immutable commit with a subresource integrity hash.
+- Refactor: split `app/api/mcp/route.ts` into `lib/mcp/` (tool definitions, handlers, scopes, helpers) and `lib/github.test.ts` into four files by area; no behaviour change, pinned by `tests/mcp-characterization.test.ts`.
+- Fix: bundle scripts/visual-docs-readme.mjs into the template store, so the visual-docs best-practice fix reads it with readTemplate() and works on Cloudflare Workers (#658, #644).
+- Fix: add templates/.env.example (un-ignored in .gitignore) and point every env_template caller at it, so the Fix All preview, single fix and generation include an environment template (#655).
+- Fix: on Cloudflare Workers, the Fix All dialog again shows previews for template-backed practices; preview-templates reads templates from the bundled store (#651, #644).
+- Fix: single best-practice fixes, Fix All PR creation and best-practice generation read templates from the bundled store, so they work on Cloudflare Workers; fix-best-practice also points at the real docker/, gitignore/ and pre-commit/ template paths (#652, #644).
+- Fix: bundle templates/ into lib/templates.generated.json with a readTemplate() store so template reads work on Cloudflare Workers (#650, part of #644).
+- Fix: branch-protection "Fix in Settings" links include the repo owner (#645).
+- Fix: the individual best-practice Fix button sends the full owner/repo name to generate-best-practice, so it no longer fails with "Invalid repository owner or name" (#646).
 - CI: add PR and weekly full-history Semgrep/Gitleaks scans through the pinned shared security workflow.
 
 - Dependencies: minor and patch updates (14 packages, including `@anthropic-ai/sdk`, `openai`, `vitest` and the Cloudflare and Netlify adapters), with `package-lock.json` resynced (#636).
@@ -37,6 +60,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - CI: run the risk guard from the trusted base-branch workflow after bootstrap.
 
 - CI: pull requests now run the shared risk guard check (`.github/workflows/risk-guard.yml`) (#527).
+
 ### Added
 
 - Tests for the read-only open-issue snapshot collector, and `docs/ISSUE-COUNT-VERIFICATION.md` with the command to run it (#567).

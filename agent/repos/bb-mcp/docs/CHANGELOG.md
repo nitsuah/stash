@@ -17,6 +17,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Refactor: split `src/tools/student.ts` into `student-courses.ts`, `student-assignments.ts`, `student-grades.ts`, `student-announcements.ts`, `student-submissions.ts`; barrel re-export in `student.ts` (#264).
+- Refactor: split `src/tools/webhook-tools.ts` into `webhook-list.ts`, `webhook-get.ts`, `webhook-create.ts`, `webhook-update.ts`, `webhook-delete.ts`; barrel re-export in `webhook-tools.ts` (#265).
+- Security: identity is now always asserted by the server and never by the caller. Request-supplied `caller_identity` `role` and `ferpa_authorized` are ignored (with or without OIDC), and a `userId` is now only an expected-subject check: if it differs from the server-asserted user the call is refused, rather than silently acting for someone else; with OIDC the principal comes from the verified token and `OIDC_ROLE_MAP`, and without OIDC (loopback/stdio) it comes from new operator config `BB_LOCAL_ROLE`, `BB_LOCAL_USER_ID` and `BB_LOCAL_FERPA_AUTHORIZED`, defaulting to role `student` with FERPA access off. **Breaking for local deployments** that relied on clients self-declaring their identity. Migration: set `BB_LOCAL_USER_ID` to the Blackboard user the deployment should act as (it selects whose data user-scoped tools read, e.g. `get_my_courses`), then `BB_LOCAL_ROLE` and `BB_LOCAL_FERPA_AUTHORIZED=true` if needed. Tool schemas (and `/manifest`) no longer mark `caller_identity.userId`/`role` as required. The SSE search route no longer reads `userId`, `role` or `ferpa_authorized` query parameters, and conflicting OIDC `role`/`ferpa_authorized` claims are ignored and logged rather than rejected. GHSA-2fw8-64fq-83w4.
+- Security: /health, /metrics, /manifest gated by auth on non-loopback (GHSA-rwcr-77cg-2h8j); OAuth programmatic JSON flows gated, browser /oauth/authorize and /oauth/callback remain open; Docker default HOST=0.0.0.0 (container reachable), Compose host publication restricted by BIND_ADDRESS=127.0.0.1 (GHSA-2fw8-64fq-83w4). Other GHSA mitigations (course entitlement GHSA-gc2p-2957-h972, read-tool IDOR GHSA-rp8q-xgh4-g7x7, OIDC role-map GHSA-q39p-mrp4-qvfw) were already present in the codebase.
+- Security: the Docker images now run as the unprivileged `node` user. If you mount TLS keys or certificates into the container, make sure that user (uid 1000) can read them.
+- CI: pin the remaining GitHub Actions to commit SHAs and add a 7-day Dependabot cooldown, clearing the Semgrep findings on `main`.
+- Fix: the promo image installs the browser that matches its renderer, so `promo/build.sh` can launch it.
+
+- OAuth: the browser authorization flow now sets a short-lived callback cookie, and `/oauth/callback` requires it before exchanging the code. `format=json` flows are unchanged.
+- Refactor: move the parent upcoming-assignments and announcements tools from `src/tools/parent.ts` into `src/tools/parent-activity.ts`, with shared helpers in `src/tools/parent-shared.ts`; the original re-exports them, no behavior change (#223).
+- Refactor: split `src/index.ts` into `server.ts`, `http-server.ts`, `http-request-handler.ts`, `oidc-failure-response.ts` and `tool-registrations/{index,shared}.ts`, with no behavior change; added process-level characterization tests for the registered tools and HTTP routes (#223).
+- Refactor: move the enrollment tools from `src/tools/admin.ts` into `src/tools/admin-enrollments.ts`; `admin.ts` re-exports them, no behavior change (#223).
+
+- Pages: pin the showcase `expand.js` script to an immutable commit with a subresource integrity hash.
+- Refactor: move the grade distribution, discussion summary, at-risk students and draft announcement tools from `src/tools/instructor.ts` into `src/tools/instructor-insights.ts`; the original re-exports them, no behavior change (#223).
+- CI: run Semgrep against PRs and the current tree on a weekly schedule; run Gitleaks on PRs and scan full Git history weekly via the pinned shared workflow.
+- Refactor: move the grade update, delete and exempt tools from `src/tools/grade-writeback.ts` into `src/tools/grade-writeback-grades.ts`; the original re-exports them, no behavior change (#223).
+
 - CI: nightly journeys pin moved to nitsuah/.github#472: if the report upload fails, no issues are filed or closed.
 
 - CI: nightly journeys use the shared kit revision that runs tests and issue filing in separate jobs (nitsuah/.github#466).

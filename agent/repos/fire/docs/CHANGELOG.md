@@ -17,7 +17,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Test: split `tests/unit/cointracker-connector.test.mjs` (991 lines) into `cointracker-connector.test.mjs` and `cointracker-connector-handlers.test.mjs`; the tests are moved unchanged (#840).
+- Test: split `tests/unit/mcp-tools.test.mjs` (968 lines) into `mcp-tools.test.mjs` and `mcp-tools-paging.test.mjs`; the tests are moved unchanged (#840).
+- Refactor (#851): move the mitigation table out of `app/lib/chaos-events.js` (705 lines) into `app/lib/chaos-mitigations.js`. No behavior change.
+- Refactor (#849): move the category lookup tables out of `app/lib/finance-parsing.js` (669 lines) into `app/lib/finance-category-maps.js`. No behavior change.
+- Refactor (#847): split `app/lib/chaos-catalog.js` (752 lines) into two data files; housing, auto, windfall, legal and follow-up events now live in `chaos-catalog-life.js`. No behavior change.
+- Revert the app.js split into five modules (#843); it turned main CI red. The split will return once the e2e suite passes with it.
+- Refactor (#842): split `app/mcp-tools.mjs` (734 lines) into focused modules: `mcp-tools-financial.mjs` (fire_status_summary, get_net_worth, get_accounts, get_portfolio, get_cds, get_upcoming_events, get_expenses, get_insurances, get_projection_settings), `mcp-tools-side-gig.mjs` (get_side_gig_income, get_side_gig_tax_summary), `mcp-tools-risk.mjs` (get_concentration_risk, simulate_rebalance, get_swr_sensitivity, get_diversification_score), `mcp-tools-transactions.mjs` (get_transactions, get_recurring_charges, get_emergency_runway, get_net_worth_trend), `mcp-tools-crypto.mjs` (get_wallets), `mcp-tools-helpers.mjs` (pagingFingerprint, MAX_PAGE_SIZE). Original `mcp-tools.mjs` becomes a thin re-export layer. All existing MCP tool tests pass.
+- CI: bump the Playwright image pin to v1.66.0 in ci.yml, journeys.yml and the e2e Dockerfile to match @playwright/test 1.66.0.
+- Security: bugbash 2026-12-13 re-validated 11 open advisories against main; all were already fixed (API-key gate order and constant-time compare, key rotation re-encrypting tokens and local backups, table-renderer escaping, OAuth nonce binding, Drive backup account binding and plaintext rejection, JSONata worker timeout, vehicle year bounds, isolated Playwright data dir). Added a regression test for an imported string `taxRate` in the tax-harvest summary.
+- Pages: pin the showcase `expand.js` script to an immutable commit with a subresource integrity hash.
 - CI: run Semgrep against PRs and the current tree on a weekly schedule; run Gitleaks on PRs and scan full Git history weekly via the pinned shared workflow.
+
+- Test: unit tests pin the hustle-accelerator dismissal state and rendering (#836).
 
 - Fix (#788): startup waits at most 5 seconds for a missing split script, and finishes its setup if the script arrives later.
 - Fix (#788): if cached pre-split HTML is served beside the new scripts during an upgrade, startup now loads `projections-controls.js` and `tables/diversification-tips.js` itself.
@@ -55,6 +67,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - CI: run the risk guard from the trusted base-branch workflow after bootstrap.
 
 - CI: pull requests now run the shared risk guard check (`.github/workflows/risk-guard.yml`) (#638).
+
+- Test: unit tests pin the merchant-mapping editor and spending transaction table (#835).
+
 ### Fixed
 - Site Quick Start now shows configuration before startup, as separate steps (#665).
 - Settings → Projection Defaults now shows the same values as a fresh Projections tab ($25,000 savings, 8% return, 2.5% inflation) from one shared defaults object (#690).

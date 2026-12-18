@@ -17,9 +17,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Added `AvatarGenerator`, a managed pipeline wrapper for web UIs, with tests (#81).
+
+- Added a Gradio web UI (`python -m avatar.gradio_ui <model_path>`) for single-image avatar generation (#84).
+
 - CI: add PR and weekly full-history Semgrep/Gitleaks scans through the pinned shared security workflow.
 
 - CI: add PR and weekly full-history Semgrep/Gitleaks scans through the pinned shared security workflow.
+
+- Python deps: committed `config/requirements.lock` with SHA-256 hashes for reproducible installs; Dockerfile and CI now install from lock with `--require-hashes` and verify freshness via `pip-compile` diff (#80).
 
 ### Added
 - README now documents how to reproduce the training command with `build_training_command` (#58).
