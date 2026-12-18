@@ -6,7 +6,7 @@ date: 2026-10-15
 
 # ENG LOC Report — vhs (2026-10-15)
 
-> 🧭 [[repos/vhs|vhs]] · ← [[reports/eng-loc-vhs-2026-07-29|2026-07-29]] <!-- nav -->
+> 🧭 [[repos/vhs|vhs]] · ← [[reports/eng-loc-vhs-2026-07-29|2026-07-29]] · [[reports/eng-loc-vhs-2026-12-03|2026-12-03]] → <!-- nav -->
 
 HEAD: 717e7abc02fe0fb438fd563373668b5eb968d955
 

@@ -126,7 +126,11 @@ ats-fill/
 
 > The gallery is generated from deterministic fictional Playwright fixture data; never use personal resume, API-key, or application data in committed screenshots.
 > The UI screenshot workflow refreshes these images and the version/date metadata automatically after UI changes.
+<<<<<<< HEAD
 > Last refreshed: 2026-12-16 · UI snapshot: v1.0.5 ("Ledger" UI refresh: paper & ink design system, bundled type, dark mode, seeded demo data)
+=======
+> Last refreshed: 2026-12-07 · UI snapshot: v1.0.5 ("Ledger" UI refresh: paper & ink design system, bundled type, dark mode, seeded demo data)
+>>>>>>> origin/main
 
 ### Main dashboard
 

@@ -4,6 +4,7 @@ title: "kryptos · K4-FRONTEND"
 source: https://github.com/nitsuah/kryptos/blob/main/docs/archive/K4-FRONTEND.md
 kind: repo-doc
 repo: kryptos
+status: archived
 ---
 
 # Frontend design spec

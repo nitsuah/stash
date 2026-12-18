@@ -4,6 +4,7 @@ title: "motor-pool · agent-board-roadmap"
 source: https://github.com/nitsuah/motor-pool/blob/master/docs/archive/agent-board-roadmap.md
 kind: repo-doc
 repo: motor-pool
+status: archived
 ---
 
 # motor-pool — Product Improvement Roadmap

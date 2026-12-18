@@ -16,6 +16,7 @@ Notable additions and changes to this repository.
 
 ## [Unreleased]
 
+<<<<<<< HEAD
 - Security: 2026-12-13 bugbash re-validated GHSA-mqv3-g45r-rmqw, GHSA-6qrw-3hw2-66w4, GHSA-25vh-754r-mmh9, GHSA-9879-8v4r-qp3v, GHSA-jg74-p35f-83rm, GHSA-xjfc-gmrm-67h3 and GHSA-w599-hgj6-wff3 against main: all already fixed (#383, #410, #412, #424, #425, #430, #492); added Flask regression tests that a missing, empty or demo `JWT_SECRET` fails startup.
 - Security: the seven Apify actors override `css-what` to `^8.1.0` (GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff).
 - Fix: the Visual docs workflow loads `sharp` from the entry file the pinned version ships, so the visual review step runs again.
@@ -27,6 +28,8 @@ Notable additions and changes to this repository.
 - Security: ignore local `.env.*` variants and AWS credential caches; create the AWS SSO token cache as a private atomic replacement with POSIX mode 0600 (permission hardening applies only on POSIX platforms).
 - Refactor: split `cloud/aws/examples.py` into per-service modules (`aws_common.py`, `aws_compute.py`, `aws_storage_iam.py`, `aws_ops.py`) with re-exports in `examples.py` (#562).
 
+=======
+>>>>>>> origin/main
 - CI: nightly journeys pin moved to nitsuah/.github#472: if the report upload fails, no issues are filed or closed.
 
 - Fix: when the SOTU model step fails, the report shows a plain recovery note instead of the raw router output (#502).
@@ -37,7 +40,10 @@ Notable additions and changes to this repository.
 
 ### Changed
 
+<<<<<<< HEAD
 - Split `validate_project.py`, `sotu.py` and `daily-run.mjs` into smaller modules (#520). Commands and arguments are unchanged; `daily-run` now also re-runs itself when a pull changes one of its modules.
+=======
+>>>>>>> origin/main
 - `daily-run`'s stale-worktree sweep now removes imp worktrees left behind by finished runs, even when they hold leftover files: once the PR is merged, or 48 hours after the run with no open PR. Live runs and PRs still in fix rounds are kept, and branches are never deleted. 223 such worktrees had piled up in `~/code`.
 
 ### Docs

@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+<<<<<<< HEAD
 - Refactor: move LEDGER data literal from `hypothesis_ledger.py` into new module `hypothesis_ledger_data.py` to separate data from logic (#487).
 
 - CI: linked visual-docs screenshots to features in promo/spots.json (6 features: vigen-re-cipher, hypothesis-ledger, crib-constraint-engine-p21, modules, responsive). Visual-docs workflow fix, README update, and diagram/screenshot capture are in main via PR #470, #471, #472.
@@ -36,6 +37,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Refactor, no behaviour change: split `kryptos.k4.frontier_checks`, `crib_constraints`, `transposition_analysis` and `hypotheses` into smaller `frontier_*`, `crib_*`, `transposition_*` and `hypotheses_*` modules (each under 500 lines). Existing import paths keep working through the original modules. `patch.object` and `monkeypatch.setattr` on those modules reach the moved code; direct writes to `vars(module)` or `module.__dict__`, such as `patch.dict`, do not, and reloading those modules is not supported (#385).
 
+=======
+>>>>>>> origin/main
 - CI: add PR and weekly full-history Semgrep/Gitleaks scans through the pinned shared security workflow.
 
 - Fixed mypy `var-annotated` error in `tests/functional/test_pipeline_artifacts.py` (#422).

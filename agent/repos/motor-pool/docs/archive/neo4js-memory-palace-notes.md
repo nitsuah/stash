@@ -4,6 +4,7 @@ title: "motor-pool · neo4js-memory-palace-notes"
 source: https://github.com/nitsuah/motor-pool/blob/master/docs/archive/neo4js-memory-palace-notes.md
 kind: repo-doc
 repo: motor-pool
+status: archived
 ---
 
 # 3D Memory Palace — Design Notes (raw)

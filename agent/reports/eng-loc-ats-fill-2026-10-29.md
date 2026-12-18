@@ -6,7 +6,7 @@ date: 2026-10-29
 
 # eng-loc · ats-fill · 2026-10-29
 
-> 🧭 [[repos/ats-fill|ats-fill]] · ← [[reports/eng-loc-ats-fill-2026-10-08|2026-10-08]] <!-- nav -->
+> 🧭 [[repos/ats-fill|ats-fill]] · ← [[reports/eng-loc-ats-fill-2026-10-08|2026-10-08]] · [[reports/eng-loc-ats-fill-2026-12-03|2026-12-03]] → <!-- nav -->
 
 HEAD: d619b02d6671fe28dd46eb21f09e991942cf0793
 

@@ -6,7 +6,7 @@ date: 2026-10-08
 
 # LOC Report — stash
 
-> 🧭 [[repos/stash|stash]] · ← [[reports/eng-loc-stash-2026-09-01|2026-09-01]] <!-- nav -->
+> 🧭 [[repos/stash|stash]] · ← [[reports/eng-loc-stash-2026-09-01|2026-09-01]] · [[reports/eng-loc-stash-2026-12-03|2026-12-03]] → <!-- nav -->
 
 HEAD: 6921cdd105b7819aab23b0e981c7fdbd5daf47fb
 

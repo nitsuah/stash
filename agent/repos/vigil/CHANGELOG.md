@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+<<<<<<< HEAD
 - Fix: Fix All and its previews detect the repo stack from the repo root and no longer emit Node, Docker, vitest, eslint, pre-commit, CI or `.env` templates for a repo without a package.json, never a Dockerfile without a `start` script, and drop the npm block from the Dependabot template; skipped practices are returned with the reason.
 - Pages: pin the showcase `expand.js` script to an immutable commit with a subresource integrity hash.
 - Refactor: split `app/api/mcp/route.ts` into `lib/mcp/` (tool definitions, handlers, scopes, helpers) and `lib/github.test.ts` into four files by area; no behaviour change, pinned by `tests/mcp-characterization.test.ts`.
@@ -34,6 +35,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fix: bundle templates/ into lib/templates.generated.json with a readTemplate() store so template reads work on Cloudflare Workers (#650, part of #644).
 - Fix: branch-protection "Fix in Settings" links include the repo owner (#645).
 - Fix: the individual best-practice Fix button sends the full owner/repo name to generate-best-practice, so it no longer fails with "Invalid repository owner or name" (#646).
+=======
+>>>>>>> origin/main
 - CI: add PR and weekly full-history Semgrep/Gitleaks scans through the pinned shared security workflow.
 
 - Dependencies: minor and patch updates (14 packages, including `@anthropic-ai/sdk`, `openai`, `vitest` and the Cloudflare and Netlify adapters), with `package-lock.json` resynced (#636).
@@ -54,7 +57,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - CI: run the risk guard from the trusted base-branch workflow after bootstrap.
 
 - CI: pull requests now run the shared risk guard check (`.github/workflows/risk-guard.yml`) (#527).
+<<<<<<< HEAD
 
+=======
+>>>>>>> origin/main
 ### Added
 
 - Tests for the read-only open-issue snapshot collector, and `docs/ISSUE-COUNT-VERIFICATION.md` with the command to run it (#567).

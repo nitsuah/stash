@@ -4,6 +4,7 @@ title: "motor-pool · README-orchestration"
 source: https://github.com/nitsuah/motor-pool/blob/master/docs/archive/README-orchestration.md
 kind: repo-doc
 repo: motor-pool
+status: archived
 ---
 
 # Agent Ecosystem - Local Development Stack

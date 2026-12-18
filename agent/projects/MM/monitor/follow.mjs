@@ -3,14 +3,20 @@
 // original URL (a leading "www." and an http -> https upgrade are tolerated).
 const MAX_HOPS = 5;
 const bare = h => h.toLowerCase().replace(/^www\./, '');
+<<<<<<< HEAD
 
+=======
+>>>>>>> origin/main
 const BLOCKED_METADATA_HOSTS = new Set([
   'metadata', 'metadata.google.internal', 'instance-data',
   '169.254.169.254', '169.254.170.2', '100.100.100.200', 'fd00:ec2::254',
   // WHATWG URL serializes IPv4-mapped IPv6 literals in canonical hexadecimal form.
   '::ffff:a9fe:a9fe', '::ffff:a9fe:aa02', '::ffff:6464:64c8',
 ]);
+<<<<<<< HEAD
 
+=======
+>>>>>>> origin/main
 function isAllowedTarget(url) {
   const host = url.hostname.toLowerCase().replace(/^\[|\]$/g, '').replace(/\.$/, '');
   return ['http:', 'https:'].includes(url.protocol)
@@ -40,4 +46,8 @@ export async function fetchFollow(url, init, fetchImpl = fetch) {
     if (hop >= MAX_HOPS) throw new Error('too-many-redirects');
     current = next;
   }
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> origin/main

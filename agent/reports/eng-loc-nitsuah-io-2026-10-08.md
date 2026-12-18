@@ -6,7 +6,7 @@ date: 2026-10-08
 
 # LOC Report — nitsuah-io
 
-> 🧭 [[repos/nitsuah-io|nitsuah-io]] · ← [[reports/eng-loc-nitsuah-io-2026-07-29|2026-07-29]] <!-- nav -->
+> 🧭 [[repos/nitsuah-io|nitsuah-io]] · ← [[reports/eng-loc-nitsuah-io-2026-07-29|2026-07-29]] · [[reports/eng-loc-nitsuah-io-2026-12-03|2026-12-03]] → <!-- nav -->
 
 HEAD: ad5e92b9370ff31dc50f5ef3e7ee75070770b156
 

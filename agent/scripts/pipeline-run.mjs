@@ -114,7 +114,11 @@ function commitAndPr(root, wt, branch, title, body, prefixes) {
     const c = sh('git', ['-C', wt, '-c', 'core.autocrlf=false', 'commit', '-q', '-m',
         `${title}\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`]);
     if (c.code) return `commit failed: ${c.err.trim()}`;
-    const p = sh('git', ['-C', wt, 'push', '-q', '-u', 'origin', branch]);
+    // Fetch URL, not 'origin': the PMO loop leaves remote.origin.pushurl = no_push.
+    const remote = sh('git', ['-C', wt, 'remote', 'get-url', 'origin']);
+    const url = remote.code ? '' : remote.out.trim();
+    if (!url) return `cannot read origin URL: ${(remote.err || '').trim()}`;
+    const p = sh('git', ['-C', wt, 'push', '-q', url, `HEAD:refs/heads/${branch}`]);
     if (p.code) return `push failed: ${p.err.trim()}`;
     const pr = sh('gh', ['pr', 'create', '--repo', 'nitsuah/stash', '--base', 'main', '--head', branch,
         '--title', title, '--body', `${body}\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)`]);
@@ -142,7 +146,11 @@ function runSotu(o) {
         let note = quiet ? 'No change since last run.' : null;
         if (!quiet && !o.noModel) {
             const m = routineRun(wt, 'sotu');
-            if (m.code) note = `Model step failed (${m.out.trim().split('\n').pop() || m.err.trim()}); review the hinted items by hand.`;
+            if (m.code) {
+                // The raw output is often a cut-off tool call: log it, keep the published note plain.
+                log(o.root, `sotu: model step failed: ${m.out.trim().split('\n').pop() || m.err.trim()}`);
+                note = `Model step failed (exit ${m.code}); rerun \`pipeline-run.mjs sotu\` or review the hinted items by hand.`;
+            }
         } else if (!quiet) {
             note = 'Model step skipped (--no-model); review the hinted items by hand.';
         }

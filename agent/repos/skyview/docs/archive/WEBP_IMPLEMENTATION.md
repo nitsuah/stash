@@ -4,6 +4,7 @@ title: "skyview · WEBP_IMPLEMENTATION"
 source: https://github.com/nitsuah/skyview/blob/main/docs/archive/WEBP_IMPLEMENTATION.md
 kind: repo-doc
 repo: skyview
+status: archived
 ---
 
 # WebP Optimization - Implementation Summary

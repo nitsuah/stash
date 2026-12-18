@@ -6,7 +6,7 @@
 
 ## Scope
 
-- **In scope:** repos that vigil tiers T1 (Critical) or T2 (Important). `sotu.py` reads the tiers live from vigil's `GET https://gh-vigil.netlify.app/api/context` (`repos[].tier`, with `$VIGIL_MCP_KEY`). If vigil can't be read, it falls back to the Tier column in `agent/projects/scope.md` and says so in the report.
+- **In scope:** repos that vigil tiers T1 (Critical) or T2 (Important). `sotu.py` reads the tiers live from vigil's `GET https://vigil.nitsuah.io/api/context` (`repos[].tier`, with `$VIGIL_MCP_KEY`). If vigil can't be read, it falls back to the Tier column in `agent/projects/scope.md` and says so in the report.
 - **Out of scope:** T3/T4 and repos vigil doesn't track (`—` in scope.md), stash included. Their tasks, kickoff items and ledger rows are left out. Cross-cutting ledger rows (for example `cloud routines`) stay. To see everything, run with `--all-tiers`, but don't publish that build.
 - **Tier drift:** when vigil and scope.md disagree, the report ends with a `scope.md Tier column differs from vigil` line, and the page shows it in the header. Fix it in step 5.
 - To move a repo in or out of scope, change its tier in vigil, not here.
@@ -48,7 +48,7 @@
 - stash is PUBLIC. Task titles from public repos are fine. For private repos (scope.md Visibility = private), `sotu.py` keeps titles only and drops criteria, owner and section before writing either output.
 - `VIGIL_MCP_KEY` must be a Windows **user** environment variable, so scheduled tasks inherit it. Restart the desktop app after setting it. Without it, tiers come from scope.md and the report says `tiers from scope.md`.
 - The user edits `- Owner: you` sub-bullets in TASKS.md to route items into **Needs you**. Don't hand-edit the JSON to move items.
-- To change what the page shows, change `sotu.py` or `sotu-page.html` in a PR. Never regenerate the page by hand.
+- To change what the page shows, change `sotu.py` (its modules are in `agent/scripts/sotu_lib/`) or `sotu-page.html` in a PR. Never regenerate the page by hand.
 
 ## Initiatives vs single-app work (added 2026-09-26, user direction)
 

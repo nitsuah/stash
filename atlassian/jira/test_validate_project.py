@@ -34,4 +34,8 @@ def test_comment_failures_does_not_post_for_clean_suite():
 
     comment_failures(client, "TEST-1", suite)
 
+<<<<<<< HEAD
     client.post.assert_not_called()
+=======
+    client.post.assert_not_called()
+>>>>>>> origin/main

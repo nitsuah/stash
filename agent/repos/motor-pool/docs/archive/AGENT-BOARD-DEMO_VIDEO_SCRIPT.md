@@ -4,6 +4,7 @@ title: "motor-pool · AGENT-BOARD-DEMO_VIDEO_SCRIPT"
 source: https://github.com/nitsuah/motor-pool/blob/master/docs/archive/AGENT-BOARD-DEMO_VIDEO_SCRIPT.md
 kind: repo-doc
 repo: motor-pool
+status: archived
 ---
 
 # motor-pool 2-Minute Demo Script (Ready to Record)

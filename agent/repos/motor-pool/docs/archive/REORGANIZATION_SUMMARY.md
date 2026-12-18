@@ -4,6 +4,7 @@ title: "motor-pool · REORGANIZATION_SUMMARY"
 source: https://github.com/nitsuah/motor-pool/blob/master/docs/archive/REORGANIZATION_SUMMARY.md
 kind: repo-doc
 repo: motor-pool
+status: archived
 ---
 
 # Reorganization Summary

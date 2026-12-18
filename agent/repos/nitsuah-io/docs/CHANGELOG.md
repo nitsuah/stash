@@ -24,14 +24,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+<<<<<<< HEAD
 - **Fixed:** the nightly journey run uses the Playwright v1.66.0 container so it matches `@playwright/test`; it failed before any test started on the old v1.65.1 image (#680; refs #675 #676 #677 #678 #679).
 
+=======
+>>>>>>> origin/main
 - **Fixed:** the free tool pages blocked the Cloudflare Web Analytics beacon that is injected at the edge, which failed the post-deploy check; their policy allows the beacon and its reporting endpoint again. `/sw.js` now has its own response policy.
 
 ### Security
 
 - **Security:** every exported page now carries a Content-Security-Policy that allows only same-origin scripts, listed script hosts and the hashes of its own inline scripts, with no `'unsafe-inline'` or `'unsafe-eval'` (`scripts/inject-csp.js`, run by the static export build). `public/_headers` and the rollback `netlify.toml` match.
+<<<<<<< HEAD
 - **Security:** blog pages (`github-pages-blog/**` and the `scripts/generate-articles.js` template) load the showcase expand script pinned to a `nitsuah/.github` commit with an `integrity` hash, instead of the moving `@main` ref.
+=======
+>>>>>>> origin/main
 - **Security:** CI no longer passes API keys to a build step; `src/generated.ts` is committed and is regenerated locally with `npm run wagmi`.
 
 ### Added

@@ -4,6 +4,7 @@ title: "bb-mcp · README"
 source: https://github.com/nitsuah/bb-mcp/blob/main/docs/archive/README.md
 kind: repo-doc
 repo: bb-mcp
+status: archived
 ---
 
 # Archived docs

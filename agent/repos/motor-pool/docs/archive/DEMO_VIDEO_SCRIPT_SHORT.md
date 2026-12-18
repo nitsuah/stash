@@ -4,6 +4,7 @@ title: "motor-pool · DEMO_VIDEO_SCRIPT_SHORT"
 source: https://github.com/nitsuah/motor-pool/blob/master/docs/archive/DEMO_VIDEO_SCRIPT_SHORT.md
 kind: repo-doc
 repo: motor-pool
+status: archived
 ---
 
 # motor-pool Short Demo Script (60-75s)

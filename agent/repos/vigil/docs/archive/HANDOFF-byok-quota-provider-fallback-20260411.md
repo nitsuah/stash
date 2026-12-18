@@ -4,6 +4,7 @@ title: "vigil · HANDOFF-byok-quota-provider-fallback-20260411"
 source: https://github.com/nitsuah/vigil/blob/main/docs/archive/HANDOFF-byok-quota-provider-fallback-20260411.md
 kind: repo-doc
 repo: vigil
+status: archived
 ---
 
 > 🧭 [vigil](../../README.md) · [Features](../../FEATURES.md) · [Roadmap](../../ROADMAP.md) · [Tasks](../../TASKS.md) · [Changelog](../../CHANGELOG.md) · [Metrics](../../METRICS.md) <!-- nav -->

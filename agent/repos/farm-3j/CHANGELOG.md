@@ -17,8 +17,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+<<<<<<< HEAD
 - CI: bump the Playwright container image to v1.66.0 in the journeys and live-crawl workflows to match the pinned `@playwright/test` 1.66.0 (browser revision mismatch broke the nightly run).
 
+=======
+>>>>>>> origin/main
 - CI: add PR and weekly full-history Semgrep/Gitleaks scans through the pinned shared security workflow.
 
 - Refactor: split the four remaining RTS files over 1,000 lines with no behaviour or visual change (#474). `RTSMap` moves its damage log, alert, save, achievement, revive, respawn, demo and minimap logic into `components/rts/hooks/` and its map and command bar wiring into `map/RTSMapCanvas` and `hud/CommandBar`; `BuildingsLayer` draws each building type from `map/buildings/`; `RTSUI` renders its three columns from `ui/panel/`; `useRTSGameState` composes domain hooks in `hooks/state/`. Import paths and exported names are unchanged. Golden-master tests recorded against the old code cover all four (`components/rts/__tests__/characterization/`).

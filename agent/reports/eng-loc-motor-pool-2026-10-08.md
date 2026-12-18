@@ -6,7 +6,7 @@ date: 2026-10-08
 
 # LOC Report — motor-pool
 
-> 🧭 [[repos/motor-pool|motor-pool]] · ← [[reports/eng-loc-agent-board-2026-07-29|2026-07-29]] <!-- nav -->
+> 🧭 [[repos/motor-pool|motor-pool]] · ← [[reports/eng-loc-agent-board-2026-07-29|2026-07-29]] · [[reports/eng-loc-motor-pool-2026-12-03|2026-12-03]] → <!-- nav -->
 
 HEAD: 42cb1f47749b054551b50d2cd833680ac3f07ce0
 

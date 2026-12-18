@@ -4,6 +4,7 @@ title: "kryptos · 2026-completed-roadmap-and-tasks"
 source: https://github.com/nitsuah/kryptos/blob/main/docs/archive/2026-completed-roadmap-and-tasks.md
 kind: repo-doc
 repo: kryptos
+status: archived
 ---
 
 # 2026 Completed Roadmap Phases & Done Tasks (Archive)

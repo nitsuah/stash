@@ -1,3 +1,13 @@
+# Local environment files and secrets. Keep explicit example templates tracked.
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Local cloud credentials and runtime SSO token caches.
+**/.aws/
+**/.sso_token_cache.json
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
@@ -226,3 +236,7 @@ agent/reports/tire-input.json
 agent/reports/pmo-prep.json
 agent/reports/usage-data.json
 agent/reports/daily-handoff.json
+
+# Journeys (tests/journeys)
+journeys-report/
+test-results/

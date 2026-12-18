@@ -4,6 +4,7 @@ title: "motor-pool · MIGRATION"
 source: https://github.com/nitsuah/motor-pool/blob/master/docs/archive/MIGRATION.md
 kind: repo-doc
 repo: motor-pool
+status: archived
 ---
 
 # Migration Notes

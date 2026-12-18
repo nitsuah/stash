@@ -9,6 +9,9 @@ spec = importlib.util.spec_from_file_location("sotu", os.path.join(HERE, "sotu.p
 sotu = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(sotu)
 
+# Patches go on the sotu_lib module where the patched name is looked up.
+from sotu_lib import sotu_gh, sotu_routines, sotu_tasks, sotu_verify, sotu_vigil  # noqa: E402
+
 TODAY = dt.date(2026, 10, 30)
 
 
@@ -20,7 +23,8 @@ def fake_gh(monkeypatch, responses):
         calls.append(args)
         return responses(args)
 
-    monkeypatch.setattr(sotu, "run_gh", run)
+    monkeypatch.setattr(sotu_gh, "run_gh", run)
+    monkeypatch.setattr(sotu_verify, "run_gh", run)
     return calls
 
 
@@ -44,6 +48,8 @@ def test_auto_routines_happy_path(monkeypatch, tmp_path):
     def resp(args):
         if args[0] == "run":
             return 0, json.dumps([{"conclusion": "success", "status": "completed", "createdAt": "2026-10-29T10:00:00Z"}]), ""
+        if args[:2] == ["repo", "view"]:
+            return 0, json.dumps({"visibility": "PUBLIC"}), ""
         owner = args[args.index("--owner") + 1]
         repos = [{"repository": {"name": "fire"}}, {"repository": {"name": "fire"}}] if owner == "nitsuah" else []
         return 0, json.dumps(repos), ""
@@ -54,6 +60,8 @@ def test_auto_routines_happy_path(monkeypatch, tmp_path):
     assert by["obn-health"]["status"] == "succeeded" and by["obn-health"]["last_run"] == "2026-10-29"
     assert by["repo-health issues"]["status"] == "issues" and "fire 2" in by["repo-health issues"]["note"]
     assert out["repo_health_issues"] == {"fire": 2, "vigil": 0}
+    assert len(out["repo_health_issue_links"]) == 2
+    assert out["repo_health_issue_links"][0]["url"].startswith("https://github.com/")
     assert out["quota"] is None
 
 
@@ -88,6 +96,19 @@ def test_delta_new_closed_moved():
     assert d["kickoff"]["new"] == [] and d["empty"] is False
     md = "\n".join(sotu.delta_markdown(d))
     assert "## Changes since last run" in md and "new" in md
+
+
+def test_delta_ignores_title_only_changes():
+    full = "Principals and API tokens: tables, bootstrap superadmin, per-principal event filtering."
+    prev = {"generated_at": "w1", "needs_you": [], "kickoff": [], "tasks": [
+        t("a", full[:60] + "..."), {**t("a", "reworded before"), "criteria": "ships"}, t("a", "gone")]}
+    cur = {"needs_you": [], "kickoff": [], "tasks": [
+        {**t("a", full), "ref": "TASKS.md:9"}, {**t("a", "reworded after"), "criteria": "ships"}, t("a", "brand new")]}
+    d = sotu.compute_delta(prev, cur)
+    assert [i["title"] for i in d["tasks"]["new"]] == ["brand new"]
+    assert [i["title"] for i in d["tasks"]["closed"]] == ["gone"]
+    md = " ".join(sotu.delta_markdown(d))
+    assert "Tasks added (1)" in md and "Tasks closed (1)" in md
 
 
 def test_delta_empty_and_no_baseline():
@@ -180,3 +201,180 @@ def test_routines_none_and_file_backcompat(tmp_path, monkeypatch):
     d = sotu.build(str(f), False, fetch=False)
     assert d["routines"] == [{"name": "x"}] and d["quota"] == {"weekly": 5}
     assert sotu.build("none", False, fetch=False)["routines"] == []
+
+def test_delta_distinguishes_scope_exclusions_and_kickoff_queue_removals():
+    prev = {"generated_at": "w1", "tasks": [t("fire", "still open"), t("bb-mcp", "search_users")],
+            "needs_you": [], "kickoff": [t("fire", "queued"), t("bb-mcp", "also queued")]}
+    cur = {"scope": {"repos": ["fire"], "excluded": ["bb-mcp"]}, "tasks": [t("fire", "still open")],
+           "needs_you": [], "kickoff": []}
+    delta = sotu.compute_delta(prev, cur)
+    assert [item["title"] for item in delta["tasks"]["closed"]] == []
+    assert [item["title"] for item in delta["tasks"]["out_of_scope"]] == ["search_users"]
+    assert [item["title"] for item in delta["kickoff"]["removed"]] == ["queued", "also queued"]
+    assert "closed" not in delta["kickoff"]
+    markdown = "\n".join(sotu.delta_markdown(delta))
+    assert "Kickoff removed from queue" in markdown
+    assert "Tasks out of scope" in markdown
+
+def test_parse_tasks_preserves_long_titles():
+    long_title = "Capture for promo: interactive-3d-scenes, spline-3d-scene-on-3d-route (the `/3d` scene once it loads, ENS registrations, and domain registration) [#568](https://github.com/Nitsuah-Labs/nitsuah-io/issues/568)"
+    parsed = sotu.parse_tasks(f"## P1\n- [ ] {long_title}\n", "nitsuah-io", "docs/TASKS.md")
+    assert parsed[0]["title"] == long_title
+
+
+def _ctx(monkeypatch, ctx):
+    monkeypatch.setattr(sotu_vigil, "_CONTEXT_CACHE", ctx)
+
+
+def test_metrics_digest_comes_from_vigil_context(monkeypatch):
+    digest = "### Delivery metrics (2026-W48)\n\nclosed 7 issues"
+    _ctx(monkeypatch, {"repos": [], "metrics": {"week": "2026-W48", "digest": digest}})
+    assert sotu.vigil_metrics_digest().startswith("### Delivery metrics (2026-W48)")
+
+
+def test_metrics_digest_absent_or_unreadable_is_none(monkeypatch):
+    _ctx(monkeypatch, {"repos": [], "metrics": None})
+    assert sotu.vigil_metrics_digest() is None
+    _ctx(monkeypatch, sotu._CONTEXT_FAILED)  # a failed read is cached so it is not retried per call
+    assert sotu.vigil_metrics_digest() is None
+
+
+def test_markdown_includes_the_digest_section(monkeypatch):
+    d = {"generated_at": "t", "source": "local", "counts": {"P0": 0}, "scope": {"tiers": ["1"], "repos": ["vigil"], "excluded": [], "tier_source": "vigil"},
+         "needs_you": [], "kickoff": [], "initiatives": [], "routines": [], "aging": [], "tasks": [], "missing_tasks_file": [],
+         "metrics_digest": "### Delivery metrics (2026-W48)\n\nclosed 7 issues"}
+    md = sotu.to_markdown(d, "2026-W48")
+    assert "### Delivery metrics (2026-W48)" in md
+    assert md.index("Delivery metrics") < md.index("## Needs you")
+    d["metrics_digest"] = None
+    assert "Delivery metrics" not in sotu.to_markdown(d, "2026-W48")
+
+
+def test_empty_but_valid_context_is_not_a_failure(monkeypatch):
+    _ctx(monkeypatch, {})
+    assert sotu.vigil_context() == {}
+    assert sotu.vigil_tiers() == {}
+    assert sotu.vigil_metrics_digest() is None
+
+
+def test_repo_health_is_unknown_when_visibility_cannot_be_checked(monkeypatch, tmp_path):
+    found = [{"repository": {"name": "fire", "nameWithOwner": "o/fire"}, "number": 1, "url": "u", "title": "t"}]
+    monkeypatch.setattr(sotu_routines, "gh_json", lambda args: found if args[0] == "search" else None)
+    assert sotu.repo_health_counts(["fire"]) is None
+    out = sotu.auto_routines(["fire"], tmp_path)
+    row = {r["name"]: r for r in out["routines"]}["repo-health issues"]
+    assert row["status"] == "unknown"
+    assert out["repo_health_issues"] is None and out["repo_health_issue_links"] == []
+
+
+def test_repo_health_leaves_out_private_repos(monkeypatch):
+    def issue(name, n):
+        return {"repository": {"name": name, "nameWithOwner": f"o/{name}"}, "number": n,
+                "url": f"https://github.com/o/{name}/issues/{n}", "title": f"title {name}"}
+
+    def fake(args):
+        if args[0] == "search":
+            found = [issue("open", 1), issue("secret", 2), issue("untracked", 3)]
+            return found if args[args.index("--owner") + 1] == sotu.HEALTH_OWNERS[0] else []
+        return {"o/open": {"visibility": "PUBLIC"}, "o/secret": {"visibility": "PUBLIC"},
+                "o/untracked": {"visibility": "PRIVATE"}}[args[2]]
+
+    monkeypatch.setattr(sotu_routines, "gh_json", fake)
+    counts, links = sotu.repo_health_counts(["open", "secret", "quiet"], {"secret", "o/secret"})
+    assert counts == {"open": 1, "quiet": 0}
+    assert [x["repo"] for x in links] == ["open"]
+
+
+def test_findings_naming_a_private_repo_are_left_out():
+    rows = [{"id": "a", "repo": "secret", "finding": "x"},
+            {"id": "b", "repo": "secret, open", "finding": "x"},
+            {"id": "c", "repo": "open", "finding": "same bug as Secret #4"},
+            {"id": "d", "repo": "open", "finding": "x", "link": "https://github.com/o/secret/pull/1"},
+            {"id": "e", "repo": "open", "finding": "secretive-name is fine"}]
+    assert [r["id"] for r in sotu.public_findings(rows, {"secret", "o/secret"})] == ["e"]
+    assert sotu.public_lines("open ok\nsecret 3 PRs", {"secret"}) == "open ok"
+    assert sotu.public_lines(None, {"secret"}) is None
+
+
+def test_removed_private_findings_do_not_return_as_closed():
+    prev = {"generated_at": "t", "needs_you": [{"kind": "ledger", "repo": "secret", "finding": "hidden"},
+                                               {"kind": "ledger", "repo": "open", "finding": "shown"}]}
+    cur = {"needs_you": [{"kind": "ledger", "repo": "open", "finding": "shown"}]}
+    delta = sotu.compute_delta(sotu.public_baseline(prev, {"secret"}), cur)
+    assert delta["needs_you"] == {"new": [], "closed": []}
+    assert sotu.public_baseline(None, {"secret"}) is None
+
+
+def test_local_tasks_no_clone_no_vault(tmp_path):
+    # No local clone and no vault mirror
+    stash_root = tmp_path / "stash"
+    stash_root.mkdir()
+    old_stash = sotu_tasks.STASH
+    sotu_tasks.STASH = stash_root
+    try:
+        result, missing = sotu.local_tasks([{"repo": "fire", "path": "/absent/fire"}])
+        assert result == []
+        assert missing == ["fire"]
+    finally:
+        sotu_tasks.STASH = old_stash
+
+
+def test_local_tasks_vault_mirror_exists(tmp_path):
+    # No local clone but vault mirror exists
+    stash_root = tmp_path / "stash"
+    stash_root.mkdir()
+    (stash_root / "agent" / "repos" / "fire").mkdir(parents=True)
+    (stash_root / "agent" / "repos" / "fire" / "TASKS.md").write_text("## P1\n- [ ] Task one\n  - Acceptance Criteria: passes", encoding="utf-8")
+    old_stash = sotu_tasks.STASH
+    sotu_tasks.STASH = stash_root
+    try:
+        result, missing = sotu.local_tasks([{"repo": "fire", "path": "/absent/fire"}])
+        assert len(result) == 1
+        assert missing == []
+        assert result[0]["repo"] == "fire"
+        assert result[0]["ref"] == "vault:TASKS.md:2"
+        assert result[0]["criteria"] == "passes"
+    finally:
+        sotu_tasks.STASH = old_stash
+
+
+def test_local_tasks_local_clone_preferred(tmp_path):
+    # Local clone exists and is preferred
+    stash_root = tmp_path / "stash"
+    stash_root.mkdir()
+    (stash_root / "agent" / "repos" / "fire").mkdir(parents=True)
+    (stash_root / "agent" / "repos" / "fire" / "TASKS.md").write_text("## P9\n- [ ] Vault task", encoding="utf-8")
+    old_stash = sotu_tasks.STASH
+    sotu_tasks.STASH = stash_root
+    old_git_show = sotu_tasks.git_show
+    try:
+        sotu_tasks.git_show = lambda path, rel: "## P2\n- [ ] Doc task"
+        result, missing = sotu.local_tasks([{"repo": "fire", "path": "/valid/clone"}])
+        assert len(result) == 1
+        assert missing == []
+        assert result[0]["repo"] == "fire"
+        assert result[0]["ref"] == "TASKS.md:2"
+    finally:
+        sotu_tasks.STASH = old_stash
+        sotu_tasks.git_show = old_git_show
+
+
+def test_local_tasks_stale_clone_vault_fallback(tmp_path):
+    # Local clone exists but is stale (no content), vault mirror has content
+    stash_root = tmp_path / "stash"
+    stash_root.mkdir()
+    (stash_root / "agent" / "repos" / "fire" / "docs").mkdir(parents=True)
+    (stash_root / "agent" / "repos" / "fire" / "docs/TASKS.md").write_text("## P2\n- [ ] Doc task", encoding="utf-8")
+    old_stash = sotu_tasks.STASH
+    sotu_tasks.STASH = stash_root
+    old_git_show = sotu_tasks.git_show
+    try:
+        sotu_tasks.git_show = lambda path, rel: None
+        result, missing = sotu.local_tasks([{"repo": "fire", "path": "/stale/clone"}])
+        assert len(result) == 1
+        assert missing == []
+        assert result[0]["repo"] == "fire"
+        assert result[0]["ref"] == "vault:docs/TASKS.md:2"
+    finally:
+        sotu_tasks.STASH = old_stash
+        sotu_tasks.git_show = old_git_show

@@ -4,6 +4,7 @@ title: "motor-pool · SETUP_INSTRUCTIONS"
 source: https://github.com/nitsuah/motor-pool/blob/master/docs/archive/SETUP_INSTRUCTIONS.md
 kind: repo-doc
 repo: motor-pool
+status: archived
 ---
 
 # Setup Instructions

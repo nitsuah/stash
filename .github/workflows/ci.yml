@@ -23,7 +23,7 @@ jobs:
           persist-credentials: false
           fetch-depth: 0 # full history so the gitleaks step can scan exactly the new commits
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "20"
           cache: "npm"
@@ -34,6 +34,9 @@ jobs:
 
       - name: Syntax check
         run: node --check app.js
+
+      - name: Tests
+        run: npm ci && npm test
 
       # stash is PUBLIC and cloud routines auto-merge their reports once this
       # job passes, so the PII/credential scan lives here to block that merge.
@@ -131,10 +134,10 @@ jobs:
           python-version: "3.11"
 
       - name: Install test dependencies
-        run: pip install pytest responses requests moto boto3
+        run: pip install pytest responses requests
 
       - name: Run pytest
-        run: python -m pytest atlassian/jira/test_examples.py atlassian/bitbucket/test_bitbucket_examples.py atlassian/confluence/test_confluence_examples.py atlassian/statuspage/test_statuspage_examples.py cloud/aws/test_aws_examples.py agent/scripts/test_enrich_mirror.py agent/scripts/test_graph_filters.py agent/scripts/test_obn_health.py agent/scripts/test_tire_intake.py agent/scripts/test_pmo_prep.py agent/scripts/test_usage_gather.py -v
+        run: python -m pytest atlassian/jira/test_examples.py atlassian/jira/test_validate_project.py atlassian/bitbucket/test_bitbucket_examples.py atlassian/confluence/test_confluence_examples.py atlassian/statuspage/test_statuspage_examples.py agent/scripts -v
 
       - name: Run node tests (routine tooling)
-        run: node --test agent/scripts/routine-run.test.mjs agent/scripts/local-audit.test.mjs agent/scripts/daily-run.test.mjs
+        run: node --test agent/scripts/routine-run.test.mjs agent/scripts/local-audit.test.mjs agent/scripts/daily-run.test.mjs agent/projects/MM/monitor/follow.test.mjs

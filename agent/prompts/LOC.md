@@ -104,9 +104,7 @@ When given a list of repos (e.g. from `scope.md`):
 
 Files the scan **must** flag on every run and that we will never fix. They prove detection still works; don't file them as findings or refactor them.
 
-| Repo | File | Why it's a canary |
-|------|------|-------------------|
-| stash | `atlassian/jira/validate_project.py` (~1,051 LOC) | Finished interview take-home, not maintained. |
+None right now. `stash/atlassian/jira/validate_project.py` was the canary until it was split into modules (nitsuah/stash#520).
 
 - **Seen:** list it in the report under a one-line `Canaries: 1/1 detected` and nowhere else. Don't open a ledger row or a TASKS item for it.
 - **Missing:** if a canary that still exists at that size is *not* flagged, detection is broken (threshold, file walk or exclusions changed). Report that as the run's top finding, and don't trust the run's other "no issues" results until it's fixed.

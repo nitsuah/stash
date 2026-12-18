@@ -4,6 +4,7 @@ title: "skyview · README"
 source: https://github.com/nitsuah/skyview/blob/main/docs/archive/README.md
 kind: repo-doc
 repo: skyview
+status: archived
 ---
 
 # Archived Documentation

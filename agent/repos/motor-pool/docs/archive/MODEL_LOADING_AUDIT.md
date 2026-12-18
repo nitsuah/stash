@@ -4,6 +4,7 @@ title: "motor-pool · MODEL_LOADING_AUDIT"
 source: https://github.com/nitsuah/motor-pool/blob/master/docs/archive/MODEL_LOADING_AUDIT.md
 kind: repo-doc
 repo: motor-pool
+status: archived
 ---
 
 # Ollama Model Loading Performance Audit

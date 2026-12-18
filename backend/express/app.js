@@ -17,6 +17,12 @@
  *   JWT_SECRET     random 32+ char string
  *   NODE_ENV       development | production
  *   PORT           8080 (default)
+ *   PGSSL_CA       PEM string or file path for a custom database CA (optional)
+ *   PGSSL_REJECT_UNAUTHORIZED  set to "false" to skip database cert verification
+ *   DEMO_EMAIL     demo account email (default user@example.com)
+ *   DEMO_PASSWORD  demo account password (default "password"; the default is refused
+ *                  when NODE_ENV=production)
+ *   DEMO_LOGIN_ENABLED  demo login is off unless this is exactly "true" or "1"
  *
  * Usage:
  *   node backend/express/app.js
@@ -27,6 +33,7 @@
 "use strict";
 
 require("dotenv").config();
+const fs = require("fs");
 const rateLimit = require("express-rate-limit");
 
 const express    = require("express");
@@ -38,27 +45,65 @@ const { Sequelize, DataTypes, Op } = require("sequelize");
 // Config
 // ---------------------------------------------------------------------------
 
+function normalizeNodeEnv(env = process.env) {
+  return String(env.NODE_ENV ?? "").trim().toLowerCase();
+}
+
 const config = {
   databaseUrl: process.env.DATABASE_URL || "sqlite::memory:",
   jwtSecret:   process.env.JWT_SECRET,
   jwtExpiry:   "1h",
   port:        parseInt(process.env.PORT || "8080", 10),
-  isDev:       process.env.NODE_ENV !== "production",
+  isDev:       normalizeNodeEnv() !== "production",
 };
 
-if (!config.jwtSecret) {
+// Signing keys that shipped in earlier revisions of this file; never accepted.
+const KNOWN_DEMO_JWT_SECRETS = new Set(["change-me-in-production"]);
+
+if (!config.jwtSecret || !config.jwtSecret.trim()) {
   throw new Error("JWT_SECRET must be set");
+}
+if (KNOWN_DEMO_JWT_SECRETS.has(config.jwtSecret)) {
+  throw new Error("JWT_SECRET must not be a published demonstration value");
 }
 
 // ---------------------------------------------------------------------------
 // Database
 // ---------------------------------------------------------------------------
 
+// Postgres connections use verified TLS. PGSSL_CA may hold a PEM string or a
+// path to a PEM file; PGSSL_REJECT_UNAUTHORIZED=false is an explicit opt-out
+// allowed only when NODE_ENV is 'development' or 'test' (trimmed, lowercased).
+// In production (or unset/unknown NODE_ENV), the opt-out is refused.
+function dbDialectOptions(url, env = process.env) {
+  if (!url.startsWith("postgres")) return {};
+  const ssl = { require: true, rejectUnauthorized: true };
+  const nodeEnv = String(env.NODE_ENV ?? process.env.NODE_ENV ?? "").trim().toLowerCase();
+  const allowOptOut = nodeEnv === "development" || nodeEnv === "test";
+  if (env.PGSSL_REJECT_UNAUTHORIZED === "false") {
+    if (!allowOptOut) {
+      throw new Error("PGSSL_REJECT_UNAUTHORIZED=false is not allowed when NODE_ENV=production");
+    }
+    ssl.rejectUnauthorized = false;
+    console.warn("PGSSL_REJECT_UNAUTHORIZED=false: database certificate verification is disabled");
+  }
+  if (env.PGSSL_CA) {
+    if (env.PGSSL_CA.includes("-----BEGIN")) {
+      ssl.ca = env.PGSSL_CA;
+    } else {
+      try {
+        ssl.ca = fs.readFileSync(env.PGSSL_CA, "utf8");
+      } catch (err) {
+        throw new Error(`PGSSL_CA: cannot read CA file "${env.PGSSL_CA}": ${err.message}`);
+      }
+    }
+  }
+  return { ssl };
+}
+
 const sequelize = new Sequelize(config.databaseUrl, {
   logging: config.isDev ? console.log : false,
-  dialectOptions: config.databaseUrl.startsWith("postgres")
-    ? { ssl: { require: true, rejectUnauthorized: false } }
-    : {},
+  dialectOptions: dbDialectOptions(config.databaseUrl),
 });
 
 const User = sequelize.define("User", {
@@ -149,19 +194,44 @@ const itemUpdateSchema = Joi.object({
 // Routes — Auth
 // ---------------------------------------------------------------------------
 
+const DEFAULT_DEMO_PASSWORD = "password";
+
+/**
+ * Demo login is opt-in: it is enabled only when DEMO_LOGIN_ENABLED is exactly
+ * "true" or "1". The default demo password is refused when NODE_ENV=production.
+ * Returns { enabled, reason }.
+ */
+function demoLoginStatus(env = process.env) {
+  const flag = env.DEMO_LOGIN_ENABLED;
+  if (flag !== "true" && flag !== "1") return { enabled: false, reason: "not enabled" };
+  const usingDefault = (env.DEMO_PASSWORD || DEFAULT_DEMO_PASSWORD) === DEFAULT_DEMO_PASSWORD;
+  const nodeEnv = normalizeNodeEnv(env);
+  if (nodeEnv === "production" && usingDefault) {
+    return { enabled: false, reason: "default demo password is not allowed in production; set DEMO_PASSWORD" };
+  }
+  return { enabled: true, reason: "enabled" };
+}
+
+function demoLoginEnabled(env = process.env) {
+  return demoLoginStatus(env).enabled;
+}
+
 const authRouter = express.Router();
 
 authRouter.post("/login", validate(loginSchema), async (req, res) => {
   const { email, password } = req.validated;
 
-  // Demo: accept any email with password "password"
-  if (password !== "password") {
+  // Demo login: one fixed account only, and it can be switched off.
+  const demoEnabled = demoLoginEnabled();
+  const demoEmail   = (process.env.DEMO_EMAIL || "user@example.com").toLowerCase();
+  const demoPassword = process.env.DEMO_PASSWORD || DEFAULT_DEMO_PASSWORD;
+  if (!demoEnabled || password !== demoPassword || email.toLowerCase() !== demoEmail) {
     return res.status(401).json({ error: "Invalid credentials" });
   }
 
-  let user = await User.findOne({ where: { email } });
+  let user = await User.findOne({ where: { email: demoEmail } });
   if (!user) {
-    user = await User.create({ email, name: email.split("@")[0] });
+    user = await User.create({ email: demoEmail, name: demoEmail.split("@")[0] });
   }
 
   const token = jwt.sign({ id: user.id, role: user.role }, config.jwtSecret, {
@@ -290,6 +360,9 @@ async function createApp() {
     res.status(500).json({ error: "Internal server error" });
   });
 
+  const demo = demoLoginStatus();
+  console.log(`Demo login: ${demo.enabled ? "enabled" : "disabled"}`);
+  if (!demo.enabled && demo.reason !== "not enabled") console.warn(`Demo login disabled: ${demo.reason}`);
   await sequelize.sync({ alter: config.isDev });
   return app;
 }
@@ -312,4 +385,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { createApp, User, Item, sequelize };
+module.exports = { createApp, dbDialectOptions, demoLoginEnabled, demoLoginStatus, normalizeNodeEnv, User, Item, sequelize };

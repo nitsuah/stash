@@ -6,7 +6,7 @@ date: 2026-10-29
 
 # eng-loc · bb-mcp · 2026-10-29
 
-> 🧭 [[repos/bb-mcp|bb-mcp]] · ← [[reports/eng-loc-bb-mcp-2026-10-01|2026-10-01]] <!-- nav -->
+> 🧭 [[repos/bb-mcp|bb-mcp]] · ← [[reports/eng-loc-bb-mcp-2026-10-01|2026-10-01]] · [[reports/eng-loc-bb-mcp-2026-12-03|2026-12-03]] → <!-- nav -->
 
 HEAD: 58c2085da73e2b1d26832bcb3ab86701eb121dac
 

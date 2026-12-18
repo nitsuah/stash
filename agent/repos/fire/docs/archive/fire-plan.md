@@ -4,6 +4,7 @@ title: "fire · fire-plan"
 source: https://github.com/nitsuah/fire/blob/main/docs/archive/fire-plan.md
 kind: repo-doc
 repo: fire
+status: archived
 ---
 
 > 🧭 [fire](../../README.md) · [Features](../FEATURES.md) · [Roadmap](../ROADMAP.md) · [Tasks](../TASKS.md) · [Changelog](../CHANGELOG.md) · [Metrics](../METRICS.md) <!-- nav -->
