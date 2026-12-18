@@ -17,7 +17,7 @@ sys.path.insert(
         "scripts",
     ),
 )
-from safe_path import safe_resolve, SafePathError
+from safe_path import SafePathError, safe_resolve
 
 
 def hexc(color):
