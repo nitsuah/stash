@@ -2,13 +2,21 @@
 Usage: render.py <input.mp4> <brand> <variant> "<title>" (paths are relative to /work)."""
 import hashlib
 import json
+import os
 import pathlib
 import re
 import sys
-import os
 
 # Add safe_path to path
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(__file__)))), "scripts"))
+sys.path.insert(
+    0,
+    os.path.join(
+        os.path.dirname(
+            os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
+        ),
+        "scripts",
+    ),
+)
 from safe_path import safe_resolve, SafePathError
 
 

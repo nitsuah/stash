@@ -1,5 +1,6 @@
 """Batch 4 pack builder: static site starters, contrast checker, accessibility checklist, SRT tools, changelog generator,
 env/secrets linter, sitemap generator, SQL practice pack. Stdlib only. Run in python:3-slim."""
+import os
 import json
 import pathlib
 import random
@@ -9,11 +10,18 @@ import subprocess
 import sys
 import textwrap
 import zipfile
-import os
 
 # Add safe_path to path
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(__file__)))), "scripts"))
-from safe_path import safe_resolve, SafePathError
+sys.path.insert(
+    0,
+    os.path.join(
+        os.path.dirname(
+            os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
+        ),
+        "scripts",
+    ),
+)
+from safe_path import SafePathError
 
 ROOT = pathlib.Path(__file__).parent
 OUT = ROOT / "out4"
