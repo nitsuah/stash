@@ -244,10 +244,11 @@ vhs/
 ├── migrations/              ← SQL schema migrations (run on startup)
 ├── public/                  ← browser app static files
 │   └── js/                  ← ES-module frontend
+│       ├── ui.js, ui/       ← UI wiring, one file per area
 │       └── modules/         ← sub-modules (list-view, wall-view, etc.)
 ├── src/
-│   ├── server.js            ← Express entry point
-│   └── modules/             ← auth, config, routes
+│   ├── server.js            ← Express entry point and route table
+│   └── modules/             ← auth, config, boot; route handlers in routes/
 ├── tests/                   ← Jest unit tests
 ├── tests_playwright/        ← Playwright E2E tests
 ├── .env.example             ← copy to .env and fill in

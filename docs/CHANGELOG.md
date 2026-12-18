@@ -8,6 +8,14 @@ Notable additions and changes to this repository.
 
 ## [Unreleased]
 
+### Added
+
+- **Added:** `cloud/aws/test_aws_examples.py` — moto-based smoke tests for AWS boto3 examples (EC2, S3, IAM, Lambda); CI runs it in `test-python` job
+
+### Fixed
+
+- **Fixed:** Backend fails to start when JWT_SECRET is unset
+
 - Security: 2026-12-13 bugbash re-validated GHSA-mqv3-g45r-rmqw, GHSA-6qrw-3hw2-66w4, GHSA-25vh-754r-mmh9, GHSA-9879-8v4r-qp3v, GHSA-jg74-p35f-83rm, GHSA-xjfc-gmrm-67h3 and GHSA-w599-hgj6-wff3 against main: all already fixed (#383, #410, #412, #424, #425, #430, #492); added Flask regression tests that a missing, empty or demo `JWT_SECRET` fails startup.
 - Security: the seven Apify actors override `css-what` to `^8.1.0` (GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff).
 - Fix: the Visual docs workflow loads `sharp` from the entry file the pinned version ships, so the visual review step runs again.

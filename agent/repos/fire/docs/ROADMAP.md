@@ -47,7 +47,7 @@ PROD Phase 1 (real-time data connectors: eBay API, Web3 wallets across 8 registe
 Goal: real-time read-only position and balance sync from major brokerages and banks.
 
 ### Real-Time Price Improvements
-- [ ] Unit tests for `app/lib/prices-provider.js` (Alpha Vantage / Polygon / fallback paths)
+- [x] Unit tests for `app/lib/prices-provider.js` (Alpha Vantage / Polygon / fallback paths) (`tests/unit/prices-provider.test.mjs`)
 
 ### Car Values
 - [ ] KBB API requires Cox Automotive partner agreement

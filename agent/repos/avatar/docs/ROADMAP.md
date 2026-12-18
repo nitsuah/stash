@@ -26,7 +26,6 @@ Last Updated: 2026-09-24
   - *Collection mechanism?* A widget cell in the notebook (e.g. `ipywidgets` buttons), a GitHub issue template, or an external form?
   - *Storage/consumption?* Where does feedback land, and who/what acts on it (retraining trigger, roadmap input, nothing automated)?
   - *Owner?* Single-contributor project — confirm this is worth building vs. simply inviting feedback via GitHub Discussions/Issues.
-- [ ] Web UI for non-technical users (Gradio or Streamlit interface wrapping the notebook workflow) *(carried from 2026 Q3)*
 - [ ] **Batch generation mode** — accept a list of seed values (names, usernames, IDs) and export all generated avatars as a zip archive *(carried from 2026 Q3)*
 - [ ] **Seed interpolation / morph frames** — given two seeds, generate an N-frame interpolation sequence and export as GIF or PNG strip *(carried from 2026 Q3)*
 - [ ] Support for alternative base models (Stable Diffusion XL, SDXL-Turbo) *(carried from 2026 Q3)*

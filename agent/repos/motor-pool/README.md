@@ -195,6 +195,7 @@ Optional endpoints (require profile flags above):
 dashboard/                    # Web UI & API server (React + Express)
   server.js                   # Express entry point — thin; logic in routes/ and modules/
   routes/                     # Route modules (docker.js, sessions.js, …)
+  modules/                    # Server logic; modules/server/ holds what server.js wires together
   src/
     App.jsx                   # React root — session lifecycle, endpoint routing
     components/               # Extracted UI components (StatusBar, ChatColumn, SystemPanel, …)
@@ -388,6 +389,8 @@ With the overlay applied:
 - `POST /api/config/endpoints` — Register a runtime endpoint (`{ key, url, name, apiStyle, defaultModel, apiKey }`)
 - `DELETE /api/config/endpoints/:key` — Remove a runtime endpoint (built-ins cannot be removed)
 
+Endpoint targets are checked when saved and again on each `/api/proxy-models` call: the host is resolved, every address must pass, and the request connects to the checked address. Loopback (`127.0.0.0/8`, `::1`, `localhost`) is always allowed. Private and LAN ranges (`10/8`, `172.16/12`, `192.168/16`, `100.64/10`, `fc00::/7`, and their IPv4-mapped IPv6 forms) are refused unless listed in `DASHBOARD_ENDPOINT_ALLOW_HOSTS`, a comma-separated list of `host[:port]` or CIDR entries read once at startup (see `.env.example`). Metadata and link-local addresses are always refused.
+
 ### Product Surface
 
 - `GET /api/experiences` — List available experience configs
@@ -487,6 +490,9 @@ always keeps shell execution off.
 dashboard/
 ├── server.js              # Express entry point — thin; logic in routes/ and modules/
 ├── routes/                # Route modules (docker.js, sessions.js, …)
+├── modules/               # Server logic (auth, principals, agent tools, …)
+│   └── server/            # server.js internals: config, state, services, LLM resolution,
+│                          #   middleware, health, startup, task dispatch
 ├── src/
 │   ├── App.jsx            # React root — session lifecycle, endpoint state
 │   ├── App.css            # Styles
@@ -496,6 +502,7 @@ dashboard/
 │   │   ├── SystemPanel.jsx, ServiceRow.jsx, ByokEndpointForm.jsx, ServiceDiscovery.jsx
 │   │   ├── SessionHeader.jsx, MessageComposer.jsx, ReplayPanel.jsx
 │   │   ├── StatusBar.jsx, OnboardingStrip.jsx
+│   │   ├── liminal/       # 3D mind map internals: graph, physics, theme, three.js scene
 │   │   └── … (LiminalDashboard, WorkspaceView, TopBar, …)
 │   ├── hooks/             # Stateful logic hooks
 │   │   ├── useWebSocket.js         # WS connection + auto-reconnect

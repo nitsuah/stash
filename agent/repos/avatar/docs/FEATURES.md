@@ -36,6 +36,10 @@ repo: avatar
 - **`validate_image_count`** — Validates that image count is within the 3–10 recommended range and returns a human-readable status message.
 - **`build_training_command`** — Assembles the full `accelerate launch train_dreambooth.py ...` command string from structured parameters. Note: the default `--save_interval=10000` steps exceeds the typical 2000-step training run, so intermediate saves may not occur; the final model is saved after training completes.
 
+## Inference & Web UI
+
+- **Gradio Web UI** — `python -m avatar.gradio_ui <model_path>` launches a local form (prompt, negative prompt, guidance, steps, size, seed) that generates avatars from a trained model through `AvatarGenerator`; binds to 127.0.0.1 unless `--host` is given.
+
 ## Infrastructure
 
 - **Dockerized Development** — Two-stage Dockerfile: `test` target for CI, `notebook` target for the local Jupyter server.

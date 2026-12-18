@@ -40,6 +40,14 @@ pip install pre-commit && pre-commit install && pre-commit install --hook-type p
 pip install -r config/requirements.txt
 ```
 
+**Install the optional inference stack** (PyTorch, Diffusers, Transformers and checkpoint support):
+
+```bash
+pip install -r config/requirements-inference.txt
+```
+
+This optional file includes the base requirements and Gradio for the web UI (python -m avatar.gradio_ui <model_path>, which binds to 127.0.0.1 unless --host is given). For GPU-specific PyTorch builds, use the install command recommended by the [PyTorch selector](https://pytorch.org/get-started/locally/) before installing the remaining inference packages. The inference API uses the upstream Diffusers `StableDiffusionPipeline.from_single_file` API for `.ckpt` checkpoints. By default `load_pipeline` uses a `DDIMScheduler` for diffusers model folders and uses the scheduler selected by `from_single_file` for `.ckpt` checkpoints; pass `scheduler=` (any Diffusers scheduler instance) to override it for either format. The training notebook's forked Diffusers environment is separate.
+
 > **Python version note:** Python 3.12 is used consistently across the Docker image, CI pipeline, and `pyproject.toml` lint/format targets. Use Python 3.12 for local development outside Docker.
 
 ### Notes

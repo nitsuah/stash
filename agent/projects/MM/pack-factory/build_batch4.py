@@ -1,6 +1,7 @@
 """Batch 4 pack builder: static site starters, contrast checker, accessibility checklist, SRT tools, changelog generator,
 env/secrets linter, sitemap generator, SQL practice pack. Stdlib only. Run in python:3-slim."""
 import json
+import os
 import pathlib
 import random
 import shutil
@@ -9,6 +10,17 @@ import subprocess
 import sys
 import textwrap
 import zipfile
+
+# Add safe_path to path
+sys.path.insert(
+    0,
+    os.path.join(
+        os.path.dirname(
+            os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
+        ),
+        "scripts",
+    ),
+)
 
 ROOT = pathlib.Path(__file__).parent
 OUT = ROOT / "out4"
@@ -196,18 +208,22 @@ def main():
     cmd = sys.argv[1]
     if cmd == "shift":
         cues = [[a + float(sys.argv[4]) * 1000, b + float(sys.argv[4]) * 1000, t] for a, b, t in parse(open(sys.argv[2], encoding="utf-8").read())]
-        open(sys.argv[3], "w", encoding="utf-8").write(dump(cues))
+        with open(sys.argv[3], "w", encoding="utf-8") as f:
+            f.write(dump(cues))
     elif cmd == "vtt":
         cues = parse(open(sys.argv[2], encoding="utf-8").read())
-        open(sys.argv[3], "w", encoding="utf-8").write("WEBVTT\\n\\n" + dump(cues, ".").replace("\\n\\n", "\\n\\n", 1))
+        with open(sys.argv[3], "w", encoding="utf-8") as f:
+            f.write("WEBVTT\\n\\n" + dump(cues, ".").replace("\\n\\n", "\\n\\n", 1))
     elif cmd == "clean":
         cues = [[a, b, re.sub(r"<[^>]+>", "", t).strip()] for a, b, t in parse(open(sys.argv[2], encoding="utf-8").read())]
-        open(sys.argv[3], "w", encoding="utf-8").write(dump([c for c in cues if c[2]]))
+        with open(sys.argv[3], "w", encoding="utf-8") as f:
+            f.write(dump([c for c in cues if c[2]]))
     elif cmd == "merge":
         a = parse(open(sys.argv[2], encoding="utf-8").read())
         b = parse(open(sys.argv[3], encoding="utf-8").read())
         off = a[-1][1] if a else 0
-        open(sys.argv[4], "w", encoding="utf-8").write(dump(a + [[x + off, y + off, t] for x, y, t in b]))
+        with open(sys.argv[4], "w", encoding="utf-8") as f:
+            f.write(dump(a + [[x + off, y + off, t] for x, y, t in b]))
     else:
         sys.exit(__doc__)
 
@@ -349,7 +365,19 @@ import html, os, re, sys
 from urllib.parse import urlparse, unquote
 
 def main():
-    root, base = os.path.abspath(sys.argv[1]), sys.argv[2].rstrip("/")
+    # Use safe_resolve to prevent path traversal
+    import os
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "scripts"))
+    from safe_path import safe_resolve, SafePathError
+    try:
+        root = safe_resolve(os.getcwd(), sys.argv[1])
+        if root is None:
+            raise SystemExit("root path not allowed")
+    except SafePathError:
+        raise SystemExit("root path not allowed")
+    import html, os, re, sys
+    from urllib.parse import urlparse, unquote
+    base = sys.argv[2].rstrip("/")
     pages = []
     for d, _, files in os.walk(root):
         for f in files:
@@ -357,20 +385,35 @@ def main():
                 pages.append(os.path.relpath(os.path.join(d, f), root).replace(os.sep, "/"))
     pages.sort()
     urls = [base + "/" + ("" if p == "index.html" else p) for p in pages]
-    open(os.path.join(root, "sitemap.xml"), "w", encoding="utf-8").write(
-        '<?xml version="1.0" encoding="UTF-8"?>\\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\\n' + "".join(f"  <url><loc>{html.escape(u)}</loc></url>\\n" for u in urls) + "</urlset>\\n")
-    open(os.path.join(root, "robots.txt"), "w", encoding="utf-8").write(f"User-agent: *\\nAllow: /\\nSitemap: {base}/sitemap.xml\\n")
+    with open(os.path.join(root, "sitemap.xml"), "w", encoding="utf-8") as f:
+        f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"  <url><loc>{html.escape(u)}</loc></url>\n" for u in urls) + "</urlset>\n")
+    with open(os.path.join(root, "robots.txt"), "w", encoding="utf-8") as f:
+        f.write(f"User-agent: *\nAllow: /\nSitemap: {base}/sitemap.xml\n")
     bad = 0
     for p in pages:
-        text = open(os.path.join(root, p), encoding="utf-8").read()
+        try:
+            safe_p = safe_resolve(root, p)
+            if safe_p is None:
+                continue
+            with open(safe_p, encoding="utf-8") as f:
+                text = f.read()
+        except (SafePathError, FileNotFoundError):
+            continue
         for href in re.findall(r"""href=["']([^"'#?]+)""", text):
             u = urlparse(href)
             if u.scheme or href.startswith(("mailto:", "tel:", "//")):
                 continue
-            target = os.path.normpath(os.path.join(root, os.path.dirname(p), unquote(href))) if not href.startswith("/") else os.path.join(root, href.lstrip("/"))
+            if not href.startswith("/"):
+                target = safe_resolve(root, os.path.join(os.path.dirname(p), unquote(href)))
+            else:
+                target = safe_resolve(root, href.lstrip("/"))
+            if target is None:
+                print(f"broken link in {p}: {href}")
+                bad += 1
+                continue
             if os.path.isdir(target):
-                target = os.path.join(target, "index.html")
-            if not os.path.exists(target):
+                target = safe_resolve(root, os.path.join(os.path.relpath(target, root), "index.html"))
+            if target is None or not os.path.exists(target):
                 print(f"broken link in {p}: {href}")
                 bad += 1
     print(f"{len(pages)} page(s), {bad} broken internal link(s)", file=sys.stderr)
