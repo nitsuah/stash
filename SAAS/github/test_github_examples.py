@@ -302,3 +302,4 @@ def test_http_error_raises(mock_responses, client):
     mock_responses.add(responses.GET, f"{BASE}/repos/owner/nope", json={"message": "Not Found"}, status=404)
     with pytest.raises(requests.HTTPError):
         ex.get_repo(client, "owner/nope")
+
