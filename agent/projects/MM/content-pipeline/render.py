@@ -62,7 +62,7 @@ def main():
     try:
         safe_out_dir = safe_resolve("/work", "out")
     except SafePathError:
-        raise SystemExit("output directory not allowed")
+        raise SystemExit("output directory not allowed") from None
     if safe_out_dir is None:
         out_dir = pathlib.Path("/work/out")
         out_dir.mkdir(parents=True, exist_ok=True)
@@ -99,9 +99,9 @@ def main():
         try:
             safe_output = safe_resolve("/work", output)
         except SafePathError:
-            raise SystemExit(f"output path not allowed: {output}")
+            raise SystemExit(f"output path not allowed: {output}") from None
         if safe_output is None:
-            raise SystemExit(f"output path not allowed: {output}")
+            raise SystemExit(f"output path not allowed: {output}") from None
         argv = ["-y", "-i", inp, "-vf", vf, "-c:v", "libx264", "-crf", "23", "-preset", "veryfast", "-c:a", "copy", output]
         args_path = pathlib.Path(safe_out_dir) / f"ffmpeg-{name}.args"
         args_path.write_bytes(b"\0".join(a.encode("utf-8") for a in argv) + b"\0")

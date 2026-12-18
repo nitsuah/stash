@@ -1,7 +1,7 @@
 """Batch 4 pack builder: static site starters, contrast checker, accessibility checklist, SRT tools, changelog generator,
 env/secrets linter, sitemap generator, SQL practice pack. Stdlib only. Run in python:3-slim."""
-import os
 import json
+import os
 import pathlib
 import random
 import shutil
