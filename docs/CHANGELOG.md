@@ -8,6 +8,10 @@ Notable additions and changes to this repository.
 
 ## [Unreleased]
 
+### Added
+
+- **Added:** `cloud/aws/test_aws_examples.py` — moto-based smoke tests for AWS boto3 examples (EC2, S3, IAM, Lambda); CI runs it in `test-python` job
+
 ### Fixed
 
 - **Fixed:** Backend fails to start when JWT_SECRET is unset
