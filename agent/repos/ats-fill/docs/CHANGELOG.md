@@ -17,16 +17,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-<<<<<<< HEAD
-- CI: bump the Playwright container image to v1.66.0 in the journeys and live-crawl workflows to match the pinned `@playwright/test` 1.66.0 (browser revision mismatch broke the nightly run).
-
-- Security: the preview server resolves symlinks before serving a file, so a link inside the repo can no longer expose files outside it (GHSA-ph5h-f8cv-p3f9).
-
-- CI: removed the PR Annotate workflow. GitHub's default Actions policy blocks its `pull_request_target` event here, and it only added labels and a generic comment.
-
-- Pages: pin the showcase `expand.js` script to an immutable commit with a subresource integrity hash.
-=======
->>>>>>> origin/main
 - CI: run Semgrep against PRs and the current tree on a weekly schedule; run Gitleaks on PRs and scan full Git history weekly via the pinned shared workflow.
 
 - Refactor: `popup/tracker/tracker-ui.js` is split into board rendering (`tracker-ui.js`), card markup (`tracker-card.js`) and card field helpers (`tracker-card-fields.js`), with no behavior change (part of #330).
@@ -56,10 +46,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Tests for popup accessible-name helper.
 - Tests for the tracker CSV export builder.
 - Dedicated test file `tests/ats-detector.test.mjs` covering `detectAts` host rules, embedded sniffing, and edge cases (#289).
-<<<<<<< HEAD
-- Unit tests for ATS detection (`content/ats-detector.js`).
-=======
->>>>>>> origin/main
 
 - Dedicated test file `tests/resume-parser.test.mjs` covering `structureResume` and `resumeDisplayName` behavior (#287).
 

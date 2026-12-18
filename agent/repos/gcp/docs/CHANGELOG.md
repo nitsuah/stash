@@ -17,29 +17,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-<<<<<<< HEAD
-- Tests: add unit tests for the Google client factory (#135).
-
-=======
->>>>>>> origin/main
 - CI: add PR and weekly full-history Semgrep/Gitleaks scans through the pinned shared security workflow.
 
 - CI: add PR and weekly full-history Semgrep/Gitleaks scans through the pinned shared security workflow.
 
 - CI: enforce the risk guard from the trusted base-branch workflow after bootstrap.
 
-<<<<<<< HEAD
-- Tests: add unit tests for the Drive logging helper. (#134)
-
 ### Changed
 
 - CI: pull requests now run the shared risk guard check (`.github/workflows/risk-guard.yml`) (#118).
-- Split `gcp/copy_folder.py` into modules under `gcp/copier/` (it stays the CLI entry point and still exports every name), and `apps/server.js` into `apps/lib/` and `apps/routes/` (`apps/Dockerfile` copies the new directory); no behaviour change apart from the source file and line shown in log records (#124).
-=======
-### Changed
-
-- CI: pull requests now run the shared risk guard check (`.github/workflows/risk-guard.yml`) (#118).
->>>>>>> origin/main
 - Extracted the allowed-host check from server.js into apps/lib/host-allowlist.js with unit tests; no behaviour change.
 - Extracted the login failure limiter from server.js into apps/lib/login-limiter.js with unit tests; no behaviour change.
 - Extracted cookie parsing and constant-time comparison from server.js into apps/lib/http-utils.js with unit tests; no behaviour change.

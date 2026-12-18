@@ -82,8 +82,4 @@ test('fetchFollow refuses an https -> http downgrade after an upgrade, before re
   const fetchImpl = async u => { seen.push(u); return hops[u] ?? res(200); };
   await assert.rejects(fetchFollow('http://a.com/', {}, fetchImpl), /redirect-blocked/);
   assert.deepEqual(seen, ['http://a.com/', 'https://a.com/secure']);
-<<<<<<< HEAD
 });
-=======
-});
->>>>>>> origin/main

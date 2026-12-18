@@ -25,22 +25,13 @@ AQE is a deterministic, advisory evidence evaluator (nitsuah/.github#620) that r
 | **CodeRabbit / Bugbot** | Automated review | Advisory; no merge authority |
 | **Risk Guard** | Policy checks (secrets, scope) | Blocks on violations |
 | **AQE** | Evidence policy evaluator (criteria, CI evidence, independent reviewer, scope, risk ack) | **Advisory only**; never merges |
-<<<<<<< HEAD
-| **Owner** | Human merge decision | Sole merge authority |
-=======
 | **Owner** | Sets merge policy (required checks, auto-merge path) and decides manual merges | Final authority; the runner may only arm auto-merge inside that policy (see *Honest vs older docs*) |
->>>>>>> origin/main
 
 AQE evaluates an evidence packet (JSON) against a policy and exits with a structured verdict. It is opt-in and has **no merge authority**. It does not replace CodeRabbit, Bugbot, Risk Guard, branch protection, or owner review.
 
 **Follow-ups** (tracked separately):
-<<<<<<< HEAD
-- Felguard consumes versioned AQE evidence packets and remediates by category → nitsuah/.github#621
-- Optional Obsidian MCP semantic retrieval using the existing Stash stack → nitsuah/.github#622
-=======
 - Felguard consumes versioned AQE evidence packets and remediates by category → [nitsuah/.github#621](https://github.com/nitsuah/.github/issues/621)
 - Optional Obsidian MCP semantic retrieval using the existing Stash stack → [nitsuah/.github#622](https://github.com/nitsuah/.github/issues/622)
->>>>>>> origin/main
 
 ## Split (do not vendor the kit here)
 

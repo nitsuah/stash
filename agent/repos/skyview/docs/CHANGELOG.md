@@ -17,15 +17,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-<<<<<<< HEAD
-- Drop the `contact_submit` step from the conversion funnel; the contact form no longer exists so it never fired.
-- Remove the dead contact-form script (`scripts/form.js`), its tests and the unused `.contact-*` landing styles.
-- Pages: pin the showcase `expand.js` script to an immutable commit with a subresource integrity hash.
-- Deps: `stylelint` 18 with `stylelint-config-standard` 41 (#320).
-- CI: add PR-triggered Semgrep and Gitleaks checks using the shared reusable workflow, plus weekly full-history scans and manual dispatch.
-
-=======
->>>>>>> origin/main
 - Config: keep the testimonials flag enabled as a preparation setting; actual section display remains blocked on restored markup and at least three verified reviews.
 
 - Dependencies: refreshed `http-proxy-middleware` to 3.0.11 in the lockfile (dev dependency of netlify-cli).
@@ -42,10 +33,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
-<<<<<<< HEAD
-- Bugbash 2026-12-13: re-validated nine open security advisories against `main`. Seven are already fixed with regression tests (#236, #237, #240, #241, #246, #247); #248 is only mitigated: `client-portal.js` strips the access code from the address bar and history, but the `?code=` link still sends it in the first page request, so moving it to a URL fragment is tracked in `docs/TASKS.md`; the portal download redirect (GHSA-33vq-w39r-53w7) stays open as the tracked per-client storage task in `docs/TASKS.md`. No code change was needed.
-=======
->>>>>>> origin/main
 - Add handler-level regressions proving pending bookings cannot be completed by clients and booking totals are calculated from verified operator rates, ignoring client-supplied amounts.
 
 ### Changed

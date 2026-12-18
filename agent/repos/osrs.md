@@ -5,11 +5,7 @@ repo: osrs
 
 # osrs - Automation bot for game interaction
 
-<<<<<<< HEAD
-**Last Validated:** 2026-12-16 | PMO audit - doc-sync validation (no live Docker run this pass)
-=======
 **Last Validated:** 2026-12-07 | PMO audit - doc-sync validation (no live Docker run this pass)
->>>>>>> origin/main
 **Repo:** https://github.com/nitsuah/osrs
 **Branch convention:** pmo/osrs/planning-alignment-YYYY-MM-DD
 

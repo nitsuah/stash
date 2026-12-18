@@ -5,11 +5,7 @@ repo: gcp
 
 # gcp - Google Drive automation toolkit
 
-<<<<<<< HEAD
-**Last Validated:** 2026-12-16 | doc mirror sync only (Docker status not re-validated; see PMO Findings)
-=======
 **Last Validated:** 2026-12-07 | doc mirror sync only (Docker status not re-validated; see PMO Findings)
->>>>>>> origin/main
 **Repo:** https://github.com/nitsuah/gcp
 **Branch convention:** pmo/gcp/planning-alignment-YYYY-MM-DD
 

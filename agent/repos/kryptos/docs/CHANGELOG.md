@@ -18,27 +18,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-<<<<<<< HEAD
-- Refactor: move LEDGER data literal from `hypothesis_ledger.py` into new module `hypothesis_ledger_data.py` to separate data from logic (#487).
-
-- CI: linked visual-docs screenshots to features in promo/spots.json (6 features: vigen-re-cipher, hypothesis-ledger, crib-constraint-engine-p21, modules, responsive). Visual-docs workflow fix, README update, and diagram/screenshot capture are in main via PR #470, #471, #472.
-
-- Security (vault crypto hardening, GHSA-x5q8-wp3w-f5h6): new vault payloads are encrypted with AES-256-GCM under a scrypt-derived key (token bound as associated data) and no longer store a plaintext verifier; any passphrase is accepted. Existing Vigenère rows still unseal with their original key and are re-encrypted on their first successful unseal. Adds the `cryptography` dependency. The other bug-bash advisories (log stream auth, API auth, token logging, bind host) were already fixed on main.
-
-- CI: adopted shared visual-docs workflow (.github/workflows/visual-docs.yml) from vigil. Renders Mermaid diagrams (docs/diagrams/architecture.mmd → architecture.svg), captures deterministic screenshots via Playwright (frontend/e2e/visual-docs/), auto-embeds both in README between markers, and opens a bot PR for review. Added docs/diagrams/mermaid.config.json, docs/VISUAL_DOCS_HOWTO.md, scripts/visual-docs-readme.mjs, and Playwright configs in root and config/. Added `capture:screenshots` npm script. Fixed workflow to run Playwright from config/ directory when config is found there so relative paths resolve correctly, and spec writes screenshots to repo-root docs/screenshots regardless of cwd.
-
-- CI: fixed visual-docs workflow to check for capture:screenshots npm script in frontend/package.json and run it from frontend/ directory using --prefix frontend.
-
-- CI: fixed visual-docs workflow to install frontend dependencies before running capture:screenshots when using npm script path.
-
-- CI: fixed visual-docs workflow to run playwright install from frontend directory so browser versions are resolved from frontend's package.json.
-
-- CI: removed the PR Annotate workflow. It only added two labels and a generic comment, and it ran on `pull_request_target` with write access to PRs.
-
-- Refactor, no behaviour change: split `kryptos.k4.frontier_checks`, `crib_constraints`, `transposition_analysis` and `hypotheses` into smaller `frontier_*`, `crib_*`, `transposition_*` and `hypotheses_*` modules (each under 500 lines). Existing import paths keep working through the original modules. `patch.object` and `monkeypatch.setattr` on those modules reach the moved code; direct writes to `vars(module)` or `module.__dict__`, such as `patch.dict`, do not, and reloading those modules is not supported (#385).
-
-=======
->>>>>>> origin/main
 - CI: add PR and weekly full-history Semgrep/Gitleaks scans through the pinned shared security workflow.
 
 - Fixed mypy `var-annotated` error in `tests/functional/test_pipeline_artifacts.py` (#422).

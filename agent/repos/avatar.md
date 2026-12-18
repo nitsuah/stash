@@ -5,11 +5,7 @@ repo: avatar
 
 # avatar — AI Avatar Generation (DreamBooth + Stable Diffusion)
 
-<<<<<<< HEAD
-**Last Validated:** 2026-12-16 | Initial vault entry
-=======
 **Last Validated:** 2026-12-07 | Initial vault entry
->>>>>>> origin/main
 **Repo:** https://github.com/nitsuah/avatar
 **Branch convention:** `pmo/avatar/planning-alignment-YYYY-MM-DD`
 

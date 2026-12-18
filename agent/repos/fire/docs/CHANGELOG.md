@@ -17,17 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-<<<<<<< HEAD
-- Security: bugbash 2026-12-13 re-validated 11 open advisories against main; all were already fixed (API-key gate order and constant-time compare, key rotation re-encrypting tokens and local backups, table-renderer escaping, OAuth nonce binding, Drive backup account binding and plaintext rejection, JSONata worker timeout, vehicle year bounds, isolated Playwright data dir). Added a regression test for an imported string `taxRate` in the tax-harvest summary.
-- Pages: pin the showcase `expand.js` script to an immutable commit with a subresource integrity hash.
 - CI: run Semgrep against PRs and the current tree on a weekly schedule; run Gitleaks on PRs and scan full Git history weekly via the pinned shared workflow.
 
-- Test: unit tests pin the hustle-accelerator dismissal state and rendering (#836).
-
-=======
-- CI: run Semgrep against PRs and the current tree on a weekly schedule; run Gitleaks on PRs and scan full Git history weekly via the pinned shared workflow.
-
->>>>>>> origin/main
 - Fix (#788): startup waits at most 5 seconds for a missing split script, and finishes its setup if the script arrives later.
 - Fix (#788): if cached pre-split HTML is served beside the new scripts during an upgrade, startup now loads `projections-controls.js` and `tables/diversification-tips.js` itself.
 - Security: update `cross-spawn` to 7.1.2 in the lockfile (GHSA-w3gc-668g-rf8f), clearing the high-severity `npm audit` failure in CI.
@@ -64,12 +55,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - CI: run the risk guard from the trusted base-branch workflow after bootstrap.
 
 - CI: pull requests now run the shared risk guard check (`.github/workflows/risk-guard.yml`) (#638).
-<<<<<<< HEAD
-
-- Test: unit tests pin the merchant-mapping editor and spending transaction table (#835).
-
-=======
->>>>>>> origin/main
 ### Fixed
 - Site Quick Start now shows configuration before startup, as separate steps (#665).
 - Settings → Projection Defaults now shows the same values as a fresh Projections tab ($25,000 savings, 8% return, 2.5% inflation) from one shared defaults object (#690).
