@@ -7,6 +7,7 @@ import os
 import sys
 
 import pytest
+import requests
 import responses
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -184,9 +185,10 @@ def test_list_teams(mock_responses, client, capsys):
     assert "Team One" in out
 
 def test_http_error_raises(mock_responses, client):
-    mock_responses.add(responses.GET, f"{BASE}/services/MISSING", json={}, status=404)
-    with pytest.raises(Exception):
+    mock_responses.add(responses.GET, f"{REST_BASE}/services/MISSING", json={}, status=404)
+    with pytest.raises(requests.HTTPError):
         ex.get_service(client, "MISSING")
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
+

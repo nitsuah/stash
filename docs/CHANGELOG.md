@@ -11,6 +11,7 @@ Notable additions and changes to this repository.
 ### Added
 
 - **Added:** `SAAS/datadog/test_datadog_examples.py` — pytest smoke tests for Datadog API examples; CI runs it in `test-python` job
+- **Added:** `SAAS/pagerduty/test_pagerduty_examples.py` — pytest smoke tests for PagerDuty API examples; CI runs it in `test-python` job
 - **Added:** `SAAS/okta/test_okta_examples.py` — pytest smoke tests for Okta Management API examples; CI runs it in `test-python` job
 - **Added:** `SAAS/slack/test_slack_examples.py` — pytest smoke tests for Slack API examples; CI runs it in `test-python` job
 - **Added:** `SAAS/github/test_github_examples.py` — pytest smoke tests for GitHub REST API examples; CI runs it in `test-python` job
