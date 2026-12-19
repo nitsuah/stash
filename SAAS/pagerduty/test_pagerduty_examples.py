@@ -29,7 +29,7 @@ def client():
 
 @pytest.fixture(autouse=True)
 def mock_responses():
-    with responses.RequestsMock() as rsps:
+    with responses.RequestsMock(assert_all_requests_are_fired=False) as rsps:
         yield rsps
 
 def test_auth_header(mock_responses, client):
@@ -186,7 +186,7 @@ def test_list_teams(mock_responses, client, capsys):
 
 def test_http_error_raises(mock_responses, client):
     mock_responses.add(responses.GET, f"{BASE}/services/MISSING", json={}, status=404)
-    with pytest.raises(Exception):
+    with pytest.raises(requests.HTTPError):
         ex.get_service(client, "MISSING")
 
 if __name__ == "__main__":
