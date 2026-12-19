@@ -7,6 +7,7 @@ import os
 import sys
 
 import pytest
+import requests
 import responses
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -184,7 +185,7 @@ def test_list_kb_articles(mock_responses, client, capsys):
 
 def test_http_error_raises(mock_responses, client):
     mock_responses.add(responses.GET, f"{BASE}/table/incident/MISSING", json={}, status=404)
-    with pytest.raises(Exception):
+    with pytest.raises(requests.HTTPError):
         ex.get_incident(client, "MISSING")
 
 def test_client_from_env(monkeypatch):
