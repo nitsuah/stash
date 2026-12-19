@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Security: SAST workflow now passes on main — added gitleaks allowlist for false positives in test fixtures (LinkedIn client secret placeholder and test key), added 7-day cooldown to dependabot.yml for npm and github-actions, pinned all GitHub Actions in ci.yml to immutable SHAs, added non-root USER directive in Dockerfile for test and e2e stages, fixed ReDoS risk in content/job-extract.js by escaping user input in RegExp, fixed XSS risk in scripts/preview/server.mjs by using local variable for INJECT constant, and added subresource integrity attribute to the showcase expand.js script in site/index.html (#387)
+
 - CI: bump the Playwright container image to v1.66.0 in the journeys and live-crawl workflows to match the pinned `@playwright/test` 1.66.0 (browser revision mismatch broke the nightly run).
 
 - Security: the preview server resolves symlinks before serving a file, so a link inside the repo can no longer expose files outside it (GHSA-ph5h-f8cv-p3f9).

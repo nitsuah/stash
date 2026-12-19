@@ -13,6 +13,7 @@ repo: vhs
 All notable changes to this project are documented here.
 
 ## [Unreleased]
+- Fix: accented and non-ASCII letters in titles (e.g. `Amélie`, `Léon`, `Pokémon`, `臥虎藏龍`) are no longer replaced with spaces before OMDb/TMDb lookup; they normalize to their lowercase Unicode form instead.
 - Refactor (no behaviour change): move the fill-proposal rendering and handlers out of `public/js/review.js` into `public/js/modules/fill-proposals.js` (lines moved unchanged); the Fill Review UI and journey suites pass locally on the split (refs #279).
 - Refactor (no behaviour change): move the pure barcode image helpers out of `public/js/camera.js` into `public/js/modules/barcode-image.js` (lines moved unchanged); the Fill Review UI and journey suites pass locally on the split (refs #279).
 

@@ -16,6 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+- Refactor: split `app/_components/home/ArcadeLayout.tsx` (661 lines) into `ArcadeStyles.tsx` (styled components) and `useArcadeClickSound.ts` (hook) to resolve repo-health LoC limit (#485).
 
 - Security: update minimatch to ^11.0.13 to address all known vulnerabilities (GHSA-g3hv-75wg-m249, GHSA-cf2h-pxjq-68xw, GHSA-c859-jr93-m5j4, GHSA-hqmv-qgp3-jx75, GHSA-3924-r96c-gp9w, GHSA-2mvf-44v5-7m6v, GHSA-49wm-jrhm-7jr8). deepmerge 4.3.1 already patched for GHSA-gcqx-w48m-w2h4.
 
