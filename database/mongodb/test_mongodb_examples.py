@@ -7,15 +7,13 @@ import os
 import sys
 import types
 from datetime import datetime, timedelta, timezone
-from unittest.mock import MagicMock, patch
-
-import pytest
 
 # ---------------------------------------------------------------------------
 # Stub pymongo/mongomock BEFORE loading examples.py
 # ---------------------------------------------------------------------------
 # We use mongomock which provides a compatible MongoClient
 import mongomock
+import pytest
 
 stub_pymongo = types.ModuleType("pymongo")
 stub_pymongo.ASCENDING = 1
@@ -292,7 +290,6 @@ def test_item_stats_by_owner(db, capsys):
     try:
         stats = ex.item_stats_by_owner(db)
         assert isinstance(stats, list)
-        out = capsys.readouterr().out
         # Output may or may not be produced depending on mongomock aggregation support
     except (NotImplementedError, TypeError):
         # mongomock aggregation not fully supported
