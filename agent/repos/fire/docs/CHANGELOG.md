@@ -16,7 +16,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+- Security: fix SAST failures on main — add dependabot cooldown (default-days: 7), pin all GitHub Actions to immutable SHAs, fix HTML entity in index.html, and exclude local preview files from semgrep scans.
 
+- CI: add `.gitleaksignore` with reviewed fingerprints for 27 history findings that are test fixtures or a localStorage key name, so the full-history Gitleaks scan on main passes.
 - Test: split `tests/unit/cointracker-connector.test.mjs` (991 lines) into `cointracker-connector.test.mjs` and `cointracker-connector-handlers.test.mjs`; the tests are moved unchanged (#840).
 - Test: split `tests/unit/mcp-tools.test.mjs` (968 lines) into `mcp-tools.test.mjs` and `mcp-tools-paging.test.mjs`; the tests are moved unchanged (#840).
 - Refactor (#851): move the mitigation table out of `app/lib/chaos-events.js` (705 lines) into `app/lib/chaos-mitigations.js`. No behavior change.

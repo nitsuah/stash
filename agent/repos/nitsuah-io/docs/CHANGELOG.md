@@ -17,6 +17,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Added:** extracted `ProjectCard` and `TagFilter` components from `PortfolioDemo.tsx` into `src/app/projects/clients/_comp/portfolio/` with unit tests (#701)
+
 ### Changed
 
 - **Refactor:** extracted tag-filter logic (`sortFeaturedFirst`, `filterByTags`, `getAvailableTags`) from `src/app/crypto/page.tsx` into `src/app/crypto/tagFilter.ts` with unit tests (#687)

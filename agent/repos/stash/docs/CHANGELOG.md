@@ -18,6 +18,11 @@ Notable additions and changes to this repository.
 
 ### Added
 
+- **Added:** `database/mongodb/test_mongodb_examples.py` — pytest smoke tests for MongoDB PyMongo examples using mongomock; CI runs it in `test-python` job
+- **Added:** `SAAS/datadog/test_datadog_examples.py` — pytest smoke tests for Datadog API examples; CI runs it in `test-python` job
+- **Added:** `SAAS/pagerduty/test_pagerduty_examples.py` — pytest smoke tests for PagerDuty API examples; CI runs it in `test-python` job
+- **Added:** `SAAS/servicenow/test_servicenow_examples.py` — pytest smoke tests for ServiceNow REST API examples; CI runs it in `test-python` job
+- **Added:** `SAAS/okta/test_okta_examples.py` — pytest smoke tests for Okta Management API examples; CI runs it in `test-python` job
 - **Added:** `SAAS/slack/test_slack_examples.py` — pytest smoke tests for Slack API examples; CI runs it in `test-python` job
 - **Added:** `SAAS/github/test_github_examples.py` — pytest smoke tests for GitHub REST API examples; CI runs it in `test-python` job
 - **Added:** `cloud/aws/test_aws_examples.py` — moto-based smoke tests for AWS boto3 examples (EC2, S3, IAM, Lambda); CI runs it in `test-python` job
