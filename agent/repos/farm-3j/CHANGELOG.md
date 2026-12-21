@@ -19,6 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Responsive play layout (#517): a shared `useViewportMode` hook picks a desktop, narrow-landscape or portrait HUD (portrait uses tabs). Portrait shows a rotate-to-landscape prompt and pauses the simulation until the device is rotated back; the HUD respects safe-area insets and dynamic viewport height.
+
+- Refactor: split `useWaveSpawner.tsx` (686 lines) into `useWaveSpawner.tsx` (151 lines) + `ai/spawnWaves.ts` (567 lines) with typed spawn functions for towers, walls, grunts, siege, support, magic, lurkers, and wave preview; no behavior change (#535).
+
 - Accessibility: Quick Start dialog now has full keyboard focus management (focus placement, Tab/Shift+Tab containment, Escape handling, focus restoration) and ARIA attributes (aria-describedby, select-text instructions) (#518).
 
 - Refactor: split building/production/upgrade cost constants out of `components/rts/game/constants.ts` into `components/rts/game/constantsBuildings.ts` with no behavior change (#513).
