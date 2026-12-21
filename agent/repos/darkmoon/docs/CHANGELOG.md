@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Refactor: split `PlayerWeapon.tsx` into `usePlayerWeaponFire`, `useWeaponSwitch` and `useWeaponAmmo` hooks with unchanged behaviour (#659).
+
 
 - Refactor: extract the mouse and touch listener effect from `Solo.tsx` into a `usePointerTouchInput` hook (#643).
 - Refactor: extract gallery target helpers (ROWS, TargetDef, buildTargetDefs, TARGET_DEFS, TargetState, computeGalleryAward, FIRST_TARGET_ID, pickTargetToRaise, makeTargetState, secureRandom) into `src/pages/Solo/components/galleryTargets.ts` (#641).
