@@ -1,5 +1,5 @@
 # Bugs
 
-> Generated from open `bot:journey` / `bot:review` issues in [nitsuah/stash](https://github.com/nitsuah/stash/issues). Don’t edit this file by hand: fix or close the issue. Updated 2026-12-22 by [the nightly journey run](https://github.com/nitsuah/stash/actions/runs/51003067435).
+> Generated from open `bot:journey` / `bot:review` issues in [nitsuah/stash](https://github.com/nitsuah/stash/issues). Don’t edit this file by hand: fix or close the issue. Updated 2026-12-23 by [the nightly journey run](https://github.com/nitsuah/stash/actions/runs/51278846251).
 
 No open bot issues. 🎉
