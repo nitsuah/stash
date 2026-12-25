@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- CI: bump the Playwright image pin to v1.66.1 to match the lockfile so the journeys and crawl workflows can find their browsers.
+
 ### Added
 
 - Responsive play layout (#517): a shared `useViewportMode` hook picks a desktop, narrow-landscape or portrait HUD (portrait uses tabs). Portrait shows a rotate-to-landscape prompt and pauses the simulation until the device is rotated back; the HUD respects safe-area insets and dynamic viewport height.

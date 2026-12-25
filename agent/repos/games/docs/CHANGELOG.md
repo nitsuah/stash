@@ -16,6 +16,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+- CI: bump the Playwright image pin to v1.66.1 to match the lockfile so the journeys and crawl workflows can find their browsers.
 - Fix: Flappy Bird tap-to-flap now works on mobile by adding pointer event handlers to the canvas, preventing duplicate compatibility mouse events, and adding touch-action: none (#474).
 - Fix: Pong serve direction now correctly goes toward the side that conceded a point (player serves to AI, AI serves to player) (#475).
 - Refactor: split `app/tests/asteroid/_comp/Game/handleTargetHit.test.js` (664 lines) into `handleTargetHit-combo.test.js`, `handleTargetHit-fragments.test.js`, `handleTargetHit-alive-time.test.js`, and `handleTargetHit-popups.test.js` to resolve repo-health LoC limit (#485).
