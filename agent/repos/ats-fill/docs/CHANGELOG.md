@@ -16,6 +16,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+- CI: bump the Playwright image pin to v1.66.1 to match the lockfile so the journeys and crawl workflows can find their browsers.
  - Security: SAST workflow passes on main — added nosemgrep comments for three false positives: ReDoS in content/job-extract.js (company escaped), missing-integrity on site/privacy.html canonical link, raw-html-format in video/stage.mjs (all user data escaped via esc()) (#390)
 
  - Security: SAST workflow now passes on main — added gitleaks allowlist for false positives in test fixtures (LinkedIn client secret placeholder and test key), added 7-day cooldown to dependabot.yml for npm and github-actions, pinned all GitHub Actions in ci.yml to immutable SHAs, added non-root USER directive in Dockerfile for test and e2e stages, fixed ReDoS risk in content/job-extract.js by escaping user input in RegExp, fixed XSS risk in scripts/preview/server.mjs by using local variable for INJECT constant, and added subresource integrity attribute to the showcase expand.js script in site/index.html (#387)
