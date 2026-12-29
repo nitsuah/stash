@@ -352,7 +352,17 @@ def apply_ledger(text: str, rows: list[dict], res: dict, today: str, set_intake:
     return out
 
 
-def stub_report(today: str, res: dict, issues: int, prose: int) -> str:
+def aging_rows(rows: list[dict], today: str) -> list[dict]:
+    """Open items reported 3 or more times, or first seen more than 21 days ago."""
+    cutoff = (dt.date.fromisoformat(today) - dt.timedelta(days=21)).isoformat()
+    return [r for r in rows if r["Status"] == "open"
+            and (int(r["Seen"] or 0) >= 3 or r["First seen"] < cutoff)]
+
+
+def stub_report(today: str, res: dict, issues: int, prose: int, aging: list[dict]) -> str:
+    listed = "".join(
+        f"- {r['ID']} ({r['Repo']}, {r['Class']}): first seen {r['First seen']}, "
+        f"seen {r['Seen']}.\n" for r in aging) or "- None.\n"
     return (
         f"---\nkind: tire-kick\ndate: {today}\n---\n\n# Tire Kick {today}\n\n"
         "Script-only run (`tire_intake.py --apply`, `skip_model: true`): no new or changed "
@@ -361,7 +371,7 @@ def stub_report(today: str, res: dict, issues: int, prose: int) -> str:
         f"- **New / changed:** {len(res['items'])}. **Deduplicated:** {res['deduped']}. "
         f"**Already fixed (verified):** {len(res['fixed'])}.\n"
         f"- **Prose sources not read:** {prose} (the ledger's `Last intake` date was "
-        f"{'left unchanged' if prose else 'advanced'}).\n")
+        f"{'left unchanged' if prose else 'advanced'}).\n\n## Aging\n\n{listed}")
 
 
 def main(argv: list[str] | None = None, checker: Checker | None = None) -> int:
@@ -402,10 +412,14 @@ def main(argv: list[str] | None = None, checker: Checker | None = None) -> int:
           + f" prose_sources={len(prose)} skip_model={str(skip).lower()}")
     if a.apply:
         # Last intake moves only when no prose source is waiting for a model to read it.
-        ledger.write_text(apply_ledger(text, rows, res, a.today, not prose), encoding="utf-8")
+        updated = apply_ledger(text, rows, res, a.today, not prose)
+        # LF on every OS: a Windows run would otherwise rewrite every line of the ledger.
+        ledger.write_text(updated, encoding="utf-8", newline="\n")
         stub = pc.REPORTS / f"tire-kick-{a.today}.md"
         if skip and not stub.exists() and ledger.parent == pc.REPORTS:
-            stub.write_text(stub_report(a.today, res, open_issues, len(prose)), encoding="utf-8")
+            aging = aging_rows(pc.parse_ledger(updated), a.today)
+            stub.write_text(stub_report(a.today, res, open_issues, len(prose), aging),
+                            encoding="utf-8", newline="\n")
         print(f"ledger updated: {ledger.name}")
     return 0
 

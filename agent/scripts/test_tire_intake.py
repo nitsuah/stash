@@ -197,3 +197,18 @@ def test_apply_with_prose_keeps_last_intake(tmp_path, monkeypatch, fake_cmd):
                          [("Last intake: 2026-10-28 (TIRE)", "2026-10-28"), ("", None)])
 def test_parse_last_intake(text, want):
     assert ti.parse_last_intake(text) == want
+
+
+def test_stub_report_lists_aging_open_items():
+    rows = [{"ID": i, "First seen": first, "Seen": seen, "Status": status,
+             "Repo": "vigil", "Class": "quick"}
+            for i, first, seen, status in [("F-old", "2026-10-01", "1", "open"),
+                                           ("F-often", "2026-10-29", "3", "open"),
+                                           ("F-new", "2026-10-29", "1", "open"),
+                                           ("F-done", "2026-10-01", "5", "done")]]
+    aging = ti.aging_rows(rows, "2026-10-30")
+    assert [r["ID"] for r in aging] == ["F-old", "F-often"]
+    res = {"items": [], "deduped": 0, "fixed": []}
+    report = ti.stub_report("2026-10-30", res, 1, 0, aging)
+    assert "## Aging" in report and "F-old" in report and "F-new" not in report
+    assert "- None." in ti.stub_report("2026-10-30", res, 1, 0, [])
