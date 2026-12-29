@@ -212,3 +212,15 @@ def test_stub_report_lists_aging_open_items():
     report = ti.stub_report("2026-10-30", res, 1, 0, aging)
     assert "## Aging" in report and "F-old" in report and "F-new" not in report
     assert "- None." in ti.stub_report("2026-10-30", res, 1, 0, [])
+
+
+def test_new_rows_stay_above_closed_section():
+    row = "| {} | 2026-10-01 | 2026-10-01 | 1 | s | vigil | f | quick | {} |  |"
+    head = "|" + "|".join(["---"] * 10) + "|"
+    text = "\n".join(["# L", head, row.format("F-1", "open"), "", "## Closed", "", head,
+                      row.format("F-0", "done"), ""])
+    res = {"touch": [], "fixed": [], "new_rows": [
+        {"id": "F-2", "status": "open", "link": "",
+         "item": {"repo": "vigil", "finding": "g", "class": "quick"}}]}
+    out = ti.apply_ledger(text, pc.parse_ledger(text), res, "2026-10-30", False)
+    assert out.index("F-2") < out.index("## Closed")

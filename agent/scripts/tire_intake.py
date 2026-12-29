@@ -335,7 +335,9 @@ def apply_ledger(text: str, rows: list[dict], res: dict, today: str, set_intake:
             row["Link"] = esc(f"Verified {today}: {f['evidence']}")
             row["Last seen"] = today
             rewrite(row)
-    table_end = max((r["_line"] for r in rows), default=None)
+    # New rows join the current table, not the Closed archive that follows it.
+    closed_at = next((i for i, ln in enumerate(lines) if ln.startswith("## Closed")), len(lines))
+    table_end = max((r["_line"] for r in rows if r["_line"] < closed_at), default=None)
     if table_end is None:
         table_end = next((i for i, ln in enumerate(lines) if ln.startswith("|---")), len(lines) - 1)
     adds = []
