@@ -43,6 +43,7 @@ Last intake: 2026-10-28 (TIRE)
 | F-20260924-26 | 2026-09-24 | 2026-09-26 | 1 | user (RSI kickoff) | skyview | `pre-commit run` fails with InvalidManifestError: stylelint hook points at `stylelint/stylelint@15.10.1`, which has no hook definition | quick | done | [skyview#154](https://github.com/nitsuah/skyview/pull/154) merged 2026-09-26 |
 | F-20260924-27 | 2026-09-24 | 2026-09-26 | 1 | user (RSI kickoff) | skyview | `.dockerignore` lists root `eslint.config.mjs` / `stylelint.config.mjs`, which now live in `config/` | quick | done | [skyview#154](https://github.com/nitsuah/skyview/pull/154) merged 2026-09-26; `.dockerignore` now lists `config/…` (verified 2026-09-30) |
 | F-20260924-31 | 2026-09-24 | 2026-09-25 | 1 | routine-run-findings addendum 2 | cloud routines | Changed-since gates missing on sun-vuln-patcher, sun-stale-worktrees, week-vigil-check, daily-pr-review; smaller model for checkin/email; heavy Sun/Mon routines at end of weekly window | routine | done | rsi-changes 2026-09-26: week-vuln got a lockfile-SHA gate; stale-worktrees, vigil-check, pr-review disabled; daily-brief (sonnet, PR changed-since gate) replaces checkin/email/pr-review; eng-loc → Thu, obn-import → Wed |
+| F-20261228-01 | 2026-12-28 | 2026-12-28 | 1 | repo-health | darkmoon | Bump es-toolkit 1.44.0 -> 1.53.1 (GHSA-mc5p-3gj7-h877) | quick | done | Verified 2026-12-28: lockfile pins 1.54.0, at or above 1.53.1 |
 
 ## Closed
 
@@ -94,4 +95,3 @@ Rows that were already `done` before the 2026-09-30 intake (kept one cycle, now 
 | F-20260924-09 | 2026-09-24 | 2026-09-24 | 1 | pmo-audit | agent-board | Untracked `tools/opencut*` clones kept the repo dirty | quick | done | [agent-board#79](https://github.com/nitsuah/agent-board/pull/79) |
 | F-20260924-10 | 2026-09-24 | 2026-09-24 | 1 | routine-run-findings | auto-apply-plugin | Screenshot refresh PR merge loop (ats-fill #92 after #91) | quick | done | ats-fill#93, #95 (rolling PR); no refresh PRs since |
 | F-20260924-11 | 2026-09-24 | 2026-09-24 | 1 | routine-run-findings | darkmoon | `.claude/worktrees/docs-update-retry` held 2 never-PR'd commits | human | done | Worktree and branch no longer exist as of 2026-09-24; nothing left to act on |
-| F-20261228-01 | 2026-12-28 | 2026-12-28 | 1 | repo-health | darkmoon | Bump es-toolkit 1.44.0 -> 1.53.1 (GHSA-mc5p-3gj7-h877) | quick | done | Verified 2026-12-28: lockfile pins 1.54.0, at or above 1.53.1 |
