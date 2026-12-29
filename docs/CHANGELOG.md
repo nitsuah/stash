@@ -107,7 +107,6 @@ Notable additions and changes to this repository.
 
 - **Fixed:** NODE_ENV is normalized, and the Postgres certificate-verification opt-out only works in development or test.
 - **Fixed:** Backend fails to start when JWT_SECRET is unset
-- **Fixed:** TIRE intake writes LF line endings, keeps new ledger rows above the Closed section and lists aging items in its script-only report
 
 ### 2026-10-30 — Installer task settings
 
