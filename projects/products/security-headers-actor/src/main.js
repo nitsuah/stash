@@ -147,7 +147,8 @@ async function worker() {
             let charge;
             try { charge = await Actor.charge({ eventName: 'url-checked' }); }
             catch (e) { chargeFailure = e; stopForChargeLimit = true; return; }
-            if (typeof charge?.chargedCount === 'number' && charge.chargedCount < 1) { stopForChargeLimit = true; return; }
+            // Without pay-per-event pricing nothing is charged and no limit is reached; only a real limit stops the run.
+            if (charge?.chargedCount < 1 && charge.eventChargeLimitReached) { stopForChargeLimit = true; return; }
             audited += 1;
             // This row was charged; stop other workers from publishing later unpaid work.
             if (charge?.eventChargeLimitReached) stopForChargeLimit = true;
