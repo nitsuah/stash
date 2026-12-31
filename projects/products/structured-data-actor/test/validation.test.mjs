@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { validate, normalizeType } from '../src/validation.js';
+import { validate, normalizeType, asArray } from '../src/validation.js';
 
 const high = (entity) => validate(entity).filter((issue) => issue.severity === 'high');
 
@@ -25,4 +25,10 @@ test('absolute schema.org type IRIs normalize before validation', () => {
     assert.equal(normalizeType('http://schema.org/Person'), 'Person');
     assert.equal(normalizeType('Person'), 'Person');
     assert.deepEqual(high({ '@type': 'https://schema.org/Person', name: 'Ada' }), []);
+});
+
+test('asArray is exported for main.js and wraps single values', () => {
+    assert.deepEqual(asArray('Product'), ['Product']);
+    assert.deepEqual(asArray(['a', 'b']), ['a', 'b']);
+    assert.deepEqual(asArray(null), []);
 });
