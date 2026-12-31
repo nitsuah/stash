@@ -28,6 +28,7 @@ Notable additions and changes to this repository.
 - Security: the seven Apify actors override `css-what` to `^8.1.0` (GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff).
 - Fix: the Visual docs workflow loads `sharp` from the entry file the pinned version ships, so the visual review step runs again.
 - Pages: pin the showcase `expand.js` script to an immutable commit with a subresource integrity hash.
+- Fix: `security-headers` wrote no rows and `sitemap-checker` checked no URLs when a run had no pay-per-event pricing.
 - Docs: IMPS playbook covers the Obsidian memory bridge (bounded repo-hub injection) and the advisory AQE evaluator (#543).
 - Fix: `parseStaleHubs` no longer drops the first character when `):` is missing from the Stale hubs line.
 - Fix: `runMergeGate` skips PR on failed `git fetch` instead of using stale `FETCH_HEAD`; logs the failure.
