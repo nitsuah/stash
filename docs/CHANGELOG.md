@@ -23,10 +23,10 @@ Notable additions and changes to this repository.
 
 - **Fixed:** Backend fails to start when JWT_SECRET is unset
 - **Fixed:** TIRE intake writes LF line endings, keeps new ledger rows above the Closed section and lists aging items in its script-only report
-- Security: the seven Apify actors use `domutils` 4.1.2 through a small compatibility package (`compat/domutils`), because cheerio 1.2.0 still imports helpers it dropped (#607), and override `ws` to `^8.23.4`.
 
 - Security: 2026-12-13 bugbash re-validated GHSA-mqv3-g45r-rmqw, GHSA-6qrw-3hw2-66w4, GHSA-25vh-754r-mmh9, GHSA-9879-8v4r-qp3v, GHSA-jg74-p35f-83rm, GHSA-xjfc-gmrm-67h3 and GHSA-w599-hgj6-wff3 against main: all already fixed (#383, #410, #412, #424, #425, #430, #492); added Flask regression tests that a missing, empty or demo `JWT_SECRET` fails startup.
 - Security: the seven Apify actors override `css-what` to `^8.1.0` (GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff).
+- Security: the seven Apify actors use `domutils` 4.1.2 through a small compatibility package (`compat/domutils`), because cheerio 1.2.0 still imports helpers it dropped (#607), and override `ws` to `^8.23.4`.
 - Fix: the Visual docs workflow loads `sharp` from the entry file the pinned version ships, so the visual review step runs again.
 - Pages: pin the showcase `expand.js` script to an immutable commit with a subresource integrity hash.
 - Docs: IMPS playbook covers the Obsidian memory bridge (bounded repo-hub injection) and the advisory AQE evaluator (#543).
