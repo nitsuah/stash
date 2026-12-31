@@ -113,7 +113,8 @@ for (const origin of sites) {
             let charge;
             try { charge = await Actor.charge({ eventName: 'sitemap-url-checked' }); }
             catch (err) { chargeFailure = err; stopForChargeLimit = true; return; }
-            if (typeof charge?.chargedCount === 'number' && charge.chargedCount < 1) { stopForChargeLimit = true; return; }
+            // Without pay-per-event pricing nothing is charged and no limit is reached; only a real limit stops the run.
+            if (charge?.chargedCount < 1 && charge.eventChargeLimitReached) { stopForChargeLimit = true; return; }
             if (charge?.eventChargeLimitReached) stopForChargeLimit = true;
             const r = await probe(e.url);
             totalChecked += 1;
