@@ -26,3 +26,7 @@ Remora is an enterprise-grade Privileged Access Management (PAM) solution built 
 - **Historical Tracking** - Tracks all changes to user access and artifacts. Keeps track of all additions and modifications by users.
 - **Automated Health Checks** - Generates reports for unprivledged accounts, orphaned accounts, and other health checks around linked files and artifacts.
   - `import-cleanup.vb` - cleans up artifacts and generates reports of links to artifacts that no longer exist.
+
+## Source notes
+
+See [USAGE.md](./USAGE.md) for what each source file does and its known defects.

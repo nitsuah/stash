@@ -76,3 +76,7 @@ Functions for calibration and initialization:
 - `ResetCalibrate()`: Checks the calibration status and provides an option to reset calibration data.
 - `OnCalibrate()`: Logs the calibration event.
   
+
+## Source notes
+
+See [USAGE.md](./USAGE.md) for what each source file does and its known defects.

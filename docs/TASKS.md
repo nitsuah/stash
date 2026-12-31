@@ -186,10 +186,11 @@ Contract: [nitsuah/.github journeys/STANDARD.md](https://github.com/nitsuah/.git
   - Note: restored 2026-09-30; PR #160 had replaced it with a garbled "SAAS quickstart" item.
   - Done 2026-10-09: added a `# Quick start` one-liner to the `Usage:` block of all six `SAAS/*/examples.py` headers (datadog, github, okta, pagerduty, servicenow, slack); comments only.
 
-- [ ] Document the VBA source files inside Remora, Sampler, and VMT more precisely.
+- [x] Document the VBA source files inside Remora, Sampler, and VMT more precisely.
   - Priority: P2
   - Type: Docs
   - Note: Source `.vb` files lack inline comments explaining business logic. Add docstrings or a companion `USAGE.md` per tool. (Restored 2026-09-30; PR #160 had pointed it at a nonexistent `atlassian/jira/vba`.)
+  - Done 2026-12-31: `USAGE.md` in `projects/remora`, `projects/sampler` and `projects/vmt`, written from the code. They record defects found while reading; the `.vb` files are unchanged.
 
 - [x] Add architecture diagrams
   - Priority: P3

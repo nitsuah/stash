@@ -25,3 +25,7 @@ Comprehensive IT asset and vulnerability management system built with VBA and Mi
 - Provides executive visibility into security posture and remediation progress
 
 **Security Value**: Transforms manual vulnerability tracking into automated governance workflows, ensuring no security gaps fall through the cracks while maintaining detailed compliance documentation.
+
+## Source notes
+
+See [USAGE.md](./USAGE.md) for what each source file does and its known defects.
