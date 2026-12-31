@@ -87,7 +87,8 @@ for (const origin of sites) {
     const notes = [];
     const entries = [];
     const seen = new Set();
-    for (const s of sitemapUrls) await collect(s, 0, seen, entries, notes);
+    const budget = { used: 0 };
+    for (const s of sitemapUrls) await collect(s, 0, seen, entries, notes, budget);
 
     // Validate every listed entry before de-duplication, so duplicates cannot hide bad lastmod values.
     const problems = [];
