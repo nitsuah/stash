@@ -47,3 +47,46 @@ jobs:
           zip -q ../../../a11y-check-extension.zip -@ < /tmp/package-files.txt
           unzip -t ../../../a11y-check-extension.zip
           unzip -p ../../../a11y-check-extension.zip manifest.json | node -e 'const m=JSON.parse(require("fs").readFileSync(0,"utf8"));console.log(m.name,m.version)'
+
+  smoke:
+    name: Smoke run (${{ matrix.actor }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        actor: [a11y-audit, broken-link, security-headers, seo-health, sitemap-checker, structured-data, tech-stack]
+    defaults:
+      run:
+        working-directory: projects/products/${{ matrix.actor }}-actor
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+
+      - run: npm ci --omit=dev --no-audit --no-fund
+
+      - name: Install the browser
+        if: matrix.actor == 'a11y-audit'
+        run: npx playwright install --with-deps chromium
+
+      - name: Run the Actor against a local site
+        run: node ../scripts/smoke.mjs .
+
+  image:
+    name: Image build and smoke run
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # One image stands for the Dockerfile the Actors share: it catches install flags that `npm ci` above cannot.
+      - run: docker build -t smoke-image projects/products/seo-health-actor
+
+      - run: docker run --rm --network none -v "$PWD/projects/products/scripts/smoke.mjs:/tmp/smoke.mjs:ro" smoke-image node /tmp/smoke.mjs
