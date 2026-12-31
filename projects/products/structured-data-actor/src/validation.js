@@ -34,7 +34,7 @@ export function normalizeType(rawType) {
 }
 
 const present = (v) => v !== undefined && v !== null && !(typeof v === 'string' && !v.trim()) && !(Array.isArray(v) && !v.length);
-const asArray = (v) => (Array.isArray(v) ? v : v === undefined || v === null ? [] : [v]);
+export const asArray = (v) => (Array.isArray(v) ? v : v === undefined || v === null ? [] : [v]);
 
 export function validate(entity) {
     const issues = [];
