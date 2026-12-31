@@ -1,6 +1,6 @@
 {
   "targets": ["apify"],
   "versionFile": "package.json",
-  "packageFiles": ["src", "fingerprints", ".actor", "Dockerfile", "package.json", "README.md"],
+  "packageFiles": ["src", "compat", "fingerprints", ".actor", "Dockerfile", "package.json", "README.md"],
   "storeId": null
 }
