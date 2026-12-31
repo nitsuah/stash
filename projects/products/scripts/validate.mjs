@@ -45,6 +45,15 @@ for (const pkg of packages) {
     if (actor && actor.actorSpecification !== 1) fail(pkg, 'actor.json actorSpecification must be 1');
     readJson(pkg, '.actor/input_schema.json');
   }
+  // The domutils shim (#607) is copied into each actor because each one is its own build context.
+  if (existsSync(join(root, pkg, 'compat'))) {
+    if (!rel.packageFiles?.includes('compat')) fail(pkg, 'packageFiles must list compat');
+    if (!readFileSync(join(root, pkg, 'Dockerfile'), 'utf8').includes('compat ./compat')) fail(pkg, 'Dockerfile must copy compat before npm install');
+    for (const f of ['compat/domutils/index.js', 'compat/domutils/package.json']) {
+      const holders = readdirSync(root).filter((n) => existsSync(join(root, n, f)));
+      if (readFileSync(join(root, pkg, f), 'utf8') !== readFileSync(join(root, holders[0], f), 'utf8')) fail(pkg, `${f} differs from ${holders[0]}`);
+    }
+  }
   console.log(`checked ${pkg} (${(rel.targets ?? []).join(', ')})`);
 }
 
