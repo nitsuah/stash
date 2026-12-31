@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isValidLastmod, isSameHostname, readLimitedBody, locs, lastmodOf, sitemapsFromRobots, admitEntry, MAX_LOC_LENGTH, MAX_RETAINED_CHARS } from '../src/validation.js';
+import { isValidLastmod, isSameHostname, readLimitedBody, locs, urlBlocks, lastmodOf, sitemapsFromRobots, admitEntry, MAX_LOC_LENGTH, MAX_RETAINED_CHARS } from '../src/validation.js';
 
 test('lastmod validates ISO syntax, real calendar dates, clock and offset ranges', () => {
     assert.equal(isValidLastmod('2026-02-28'), true);
@@ -45,4 +45,13 @@ test('admitEntry enforces MAX_LOC_LENGTH and MAX_RETAINED_CHARS boundaries', () 
     const locOverBudget = 'b'.repeat(MAX_LOC_LENGTH);
     assert.equal(admitEntry(budget4, locOverBudget, null), false);
     assert.equal(budget4.used, MAX_RETAINED_CHARS - MAX_LOC_LENGTH + 1);
+});
+
+test('locs decodes XML entities once', () => {
+    assert.deepEqual(locs('<loc>https://x/p?a=1&amp;b=2</loc><loc>https://x/&amp;lt;</loc><loc>https://x/&#38;&#x26;</loc>'), ['https://x/p?a=1&b=2', 'https://x/&lt;', 'https://x/&&']);
+});
+
+test('urlBlocks finds <url> elements with attributes and ignores <urlset>', () => {
+    const blocks = urlBlocks('<urlset xmlns="x"><url id="1"><loc>a</loc></url><url >\n<loc>b</loc></url></urlset>');
+    assert.deepEqual(blocks.flatMap(locs), ['a', 'b']);
 });

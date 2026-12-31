@@ -41,10 +41,22 @@ export function isValidLastmod(value) {
 // Linear-time field extraction for untrusted sitemap/robots text: no overlapping quantifiers, no backtracking blow-up.
 const MAX_ROBOTS_LINE = 4096;
 
+const XML_ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
+
+// One pass, so "&amp;lt;" becomes "&lt;" and not "<".
+const decodeXml = (text) => text.replace(/&(amp|lt|gt|quot|apos|#\d+|#x[0-9a-f]+);/gi, (match, name) => {
+    if (name[0] !== '#') return XML_ENTITIES[name.toLowerCase()];
+    const code = name[1].toLowerCase() === 'x' ? parseInt(name.slice(2), 16) : Number(name.slice(1));
+    return code <= 0x10ffff ? String.fromCodePoint(code) : match;
+});
+
+// The text of each <url> element; the opening tag may carry attributes, and <urlset> is not one.
+export const urlBlocks = (xml) => xml.split(/<url(?:\s[^>]*)?>/i).slice(1);
+
 export function locs(xml) {
     const out = [];
     for (const m of xml.matchAll(/<loc>([^<]*)<\/loc>/gi)) {
-        const value = m[1].trim();
+        const value = decodeXml(m[1].trim());
         if (value) out.push(value);
     }
     return out;

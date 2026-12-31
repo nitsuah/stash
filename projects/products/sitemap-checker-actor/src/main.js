@@ -1,7 +1,7 @@
 // Sitemap URL checker: finds a site's sitemaps (robots.txt or /sitemap.xml), lists every URL in them and tests each one.
 import zlib from 'node:zlib';
 import { Actor } from 'apify';
-import { isValidLastmod, isSameHostname, readLimitedBody, locs, lastmodOf, sitemapsFromRobots, admitEntry, MAX_LOC_LENGTH, MAX_RETAINED_CHARS } from './validation.js';
+import { isValidLastmod, isSameHostname, readLimitedBody, locs, urlBlocks, lastmodOf, sitemapsFromRobots, admitEntry, MAX_LOC_LENGTH, MAX_RETAINED_CHARS } from './validation.js';
 
 const clamp = (n, lo, hi) => Math.min(Math.max(Number.isFinite(n) ? n : lo, lo), hi);
 const UA = 'Mozilla/5.0 (compatible; SitemapUrlChecker/1.0; +https://apify.com)';
@@ -45,7 +45,7 @@ async function collect(sitemapUrl, depth, seen, out, notes, budget) {
             await collect(child, depth + 1, seen, out, notes, budget);
         }
     } else if (/<urlset/i.test(r.text)) {
-        for (const block of r.text.split(/<url>/i).slice(1)) {
+        for (const block of urlBlocks(r.text)) {
             if (out.length >= maxEntries || budget.used >= MAX_RETAINED_CHARS) { notes.push({ sitemap: sitemapUrl, problem: 'Stopped collecting entries at the configured limit' }); break; }
             const [loc] = locs(block);
             if (loc) {
@@ -54,10 +54,11 @@ async function collect(sitemapUrl, depth, seen, out, notes, budget) {
                     out.push({ url: loc, sitemap: sitemapUrl, lastmod });
                 } else {
                     if (loc.length > MAX_LOC_LENGTH) {
+                        // One bad entry: report it and keep reading the rest.
                         notes.push({ sitemap: sitemapUrl, problem: 'URL exceeds maximum length of ' + MAX_LOC_LENGTH });
-                    } else {
-                        notes.push({ sitemap: sitemapUrl, problem: 'Per-site retained character budget exceeded' });
+                        continue;
                     }
+                    notes.push({ sitemap: sitemapUrl, problem: 'Per-site retained character budget exceeded' });
                     break;
                 }
             }
