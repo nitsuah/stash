@@ -7,7 +7,7 @@
         "start": "node src/main.js"
     },
     "dependencies": {
-        "apify": "^4.0.0-rc.2",
+        "apify": "^4.0.0",
         "crawlee": "^4.0.0-rc.3",
         "domutils": "file:./compat/domutils"
     },
