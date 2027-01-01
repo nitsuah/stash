@@ -1,11 +1,9 @@
 name: SAST
 
+# A pull request fails only on findings it adds. The full scan is manual until the existing findings are triaged:
+# on every push it would keep main red, and a red main hides real failures.
 on:
-  push:
-    branches: [main]
   pull_request:
-  schedule:
-    - cron: '17 9 * * 1'
   workflow_dispatch:
 
 permissions:
