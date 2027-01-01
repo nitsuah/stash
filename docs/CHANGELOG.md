@@ -18,6 +18,7 @@ Notable additions and changes to this repository.
 - **Added:** `SAAS/slack/test_slack_examples.py` — pytest smoke tests for Slack API examples; CI runs it in `test-python` job
 - **Added:** `SAAS/github/test_github_examples.py` — pytest smoke tests for GitHub REST API examples; CI runs it in `test-python` job
 - **Added:** `cloud/aws/test_aws_examples.py` — moto-based smoke tests for AWS boto3 examples (EC2, S3, IAM, Lambda); CI runs it in `test-python` job
+- **Added:** `USAGE.md` for Remora, Sampler and VMT — what each VBA/SQL source file does, including where the code does not work as intended
 
 ### Fixed
 
