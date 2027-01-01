@@ -8,6 +8,8 @@ Notable additions and changes to this repository.
 
 ## [Unreleased]
 
+- CI: added the shared SAST and secret scan workflow; the scheduled visual-docs run checks out enough history to find its baseline.
+
 ### Added
 
 - **Added:** `database/mongodb/test_mongodb_examples.py` — pytest smoke tests for MongoDB PyMongo examples using mongomock; CI runs it in `test-python` job
