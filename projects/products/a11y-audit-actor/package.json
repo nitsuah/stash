@@ -8,8 +8,8 @@
     },
     "dependencies": {
         "apify": "^4.0.0-rc.2",
-        "crawlee": "^4.0.0-rc.3",
-        "playwright": "1.65.1",
+        "crawlee": "^4.0.2",
+        "playwright": "1.66.1",
         "axe-core": "4.14.1",
         "domutils": "file:./compat/domutils"
     },
