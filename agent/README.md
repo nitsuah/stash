@@ -116,3 +116,8 @@ Rules for agents and routines:
 - Link to what the content actually depends on, in the body. Don't add "see also" lists to reach coverage.
 - Links inside mirrored repo docs are fixed **upstream** with `scripts/fix-doc-links.py <repo>` (the PMO audit runs it). Links in vault notes are fixed with `scripts/fix-doc-links.py --vault --write`.
 - `python scripts/find-orphans.py --check` fails when a note outside the `repos/<repo>/` mirrors can't be reached from VAULT-MAP, or when two such notes share a name. It also counts unresolved links (ghost nodes).
+
+
+## Cross-Chat Shared Memory
+
+Use [prompts/SHARED-MEMORY.md](prompts/SHARED-MEMORY.md) as a lightweight, model-agnostic protocol for storing durable, non-duplicative learnings in the existing Neon `moneymakers.public.agent_notes` table. It is a completion-time decision check, not a transcript logger or per-chat scheduled routine. Load it when an agent has access to Neon or is doing work likely to create durable cross-agent context.
