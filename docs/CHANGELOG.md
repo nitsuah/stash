@@ -8,6 +8,7 @@ Notable additions and changes to this repository.
 
 ## [Unreleased]
 
+- Docs: `docs/ASYNC-INTEGRATIONS.md` maps each outside app in the async setup (Calendar, Todoist, Make, IFTTT, Neon, GitHub Actions, hosting, mole targets) to what it's used for, what drives it, where its state lives and which secret names it needs.
 - Dependencies: the seven Apify actors move to apify 4.0.0 and crawlee 4.0.2 together; Dependabot now groups the two.
 - CI: added the shared SAST and secret scan workflow; the scheduled visual-docs run checks out enough history to find its baseline.
 
