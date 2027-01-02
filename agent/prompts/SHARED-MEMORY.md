@@ -17,7 +17,7 @@ Write only when the interaction produces something durable and useful beyond the
 - a reusable procedure, failure mode, test insight, or resolved trade-off;
 - a meaningful project milestone or changed status that is not already recorded.
 
-Do **not**** write**:
+Do **not** write:
 - routine answers, generic explanations, transient brainstorming, or facts easy to infer;
 - a duplicate of a repo README, issue, PR, Stash note, or existing Neon note;
 - speculative claims, unverified review findings, or raw conversation transcripts;
