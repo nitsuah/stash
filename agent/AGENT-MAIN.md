@@ -89,3 +89,10 @@ This will:
 - Create/update handoff artifacts and branches accordingly
 - Run the full agent delivery loop for each item
 - Repeat until backlog is clear or paused
+
+
+---
+
+## Cross-Chat Shared Memory
+
+For substantial work, apply [prompts/SHARED-MEMORY.md](prompts/SHARED-MEMORY.md) at natural completion or handoff. Store only durable, verified, additive learnings in the existing Neon `moneymakers.public.agent_notes` table; retrieve narrowly when relevant. Do not log routine answers, duplicate repo docs/PRs, transcripts, secrets, or sensitive personal data. If no useful new knowledge emerged, do nothing. Stash/GitHub remain the durable human-readable source of truth; Neon is compact shared working memory.
