@@ -8,6 +8,7 @@ Notable additions and changes to this repository.
 
 ## [Unreleased]
 
+- Dependencies: the seven Apify actors move to apify 4.0.0 and crawlee 4.0.2 together; Dependabot now groups the two.
 - CI: added the shared SAST and secret scan workflow; the scheduled visual-docs run checks out enough history to find its baseline.
 
 ### Added

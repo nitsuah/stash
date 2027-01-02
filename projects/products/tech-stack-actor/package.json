@@ -8,7 +8,7 @@
         "test": "node --test \"test/*.test.mjs\""
     },
     "dependencies": {
-        "apify": "^4.0.0-rc.2",
+        "apify": "^4.0.0",
         "cheerio": "^1.0.0",
         "domutils": "file:./compat/domutils"
     },

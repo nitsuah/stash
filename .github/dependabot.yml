@@ -59,6 +59,9 @@ updates:
     labels:
       - 'dependencies'
     groups:
+      # apify refuses to start with a different crawlee version, so they move together
+      apify-crawlee:
+        patterns: ['apify', 'crawlee', '@crawlee/*']
       minor-and-patch:
         applies-to: version-updates
         update-types:
@@ -75,6 +78,9 @@ updates:
     labels:
       - 'dependencies'
     groups:
+      # apify refuses to start with a different crawlee version, so they move together
+      apify-crawlee:
+        patterns: ['apify', 'crawlee', '@crawlee/*']
       minor-and-patch:
         applies-to: version-updates
         update-types:
@@ -91,6 +97,9 @@ updates:
     labels:
       - 'dependencies'
     groups:
+      # apify refuses to start with a different crawlee version, so they move together
+      apify-crawlee:
+        patterns: ['apify', 'crawlee', '@crawlee/*']
       minor-and-patch:
         applies-to: version-updates
         update-types:
@@ -107,6 +116,9 @@ updates:
     labels:
       - 'dependencies'
     groups:
+      # apify refuses to start with a different crawlee version, so they move together
+      apify-crawlee:
+        patterns: ['apify', 'crawlee', '@crawlee/*']
       minor-and-patch:
         applies-to: version-updates
         update-types:
@@ -123,6 +135,9 @@ updates:
     labels:
       - 'dependencies'
     groups:
+      # apify refuses to start with a different crawlee version, so they move together
+      apify-crawlee:
+        patterns: ['apify', 'crawlee', '@crawlee/*']
       minor-and-patch:
         applies-to: version-updates
         update-types:
@@ -139,6 +154,9 @@ updates:
     labels:
       - 'dependencies'
     groups:
+      # apify refuses to start with a different crawlee version, so they move together
+      apify-crawlee:
+        patterns: ['apify', 'crawlee', '@crawlee/*']
       minor-and-patch:
         applies-to: version-updates
         update-types:
@@ -155,6 +173,9 @@ updates:
     labels:
       - 'dependencies'
     groups:
+      # apify refuses to start with a different crawlee version, so they move together
+      apify-crawlee:
+        patterns: ['apify', 'crawlee', '@crawlee/*']
       minor-and-patch:
         applies-to: version-updates
         update-types:
