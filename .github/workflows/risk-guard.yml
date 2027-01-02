@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   guard:
-    uses: nitsuah/.github/.github/workflows/risk-guard.yml@d7c60f3a93cfaaf2ef6128386bc5d342c39ceb3f # main
+    uses: nitsuah/.github/.github/workflows/risk-guard.yml@9b50d84a77dc72bc15dd14673da9eaa4d0422d41 # main
     permissions:
       contents: read
       pull-requests: read
