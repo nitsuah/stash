@@ -11,6 +11,8 @@ updates:
       interval: 'weekly'
       day: 'monday'
       time: '09:00'
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 10
     reviewers:
       - 'nitsuah'
@@ -34,6 +36,8 @@ updates:
       interval: 'weekly'
       day: 'monday'
       time: '09:00'
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 5
     reviewers:
       - 'nitsuah'
@@ -55,6 +59,8 @@ updates:
     directory: '/projects/products/a11y-audit-actor'
     schedule:
       interval: 'monthly'
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 3
     labels:
       - 'dependencies'
@@ -74,6 +80,8 @@ updates:
     directory: '/projects/products/broken-link-actor'
     schedule:
       interval: 'monthly'
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 3
     labels:
       - 'dependencies'
@@ -93,6 +101,8 @@ updates:
     directory: '/projects/products/security-headers-actor'
     schedule:
       interval: 'monthly'
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 3
     labels:
       - 'dependencies'
@@ -112,6 +122,8 @@ updates:
     directory: '/projects/products/seo-health-actor'
     schedule:
       interval: 'monthly'
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 3
     labels:
       - 'dependencies'
@@ -131,6 +143,8 @@ updates:
     directory: '/projects/products/sitemap-checker-actor'
     schedule:
       interval: 'monthly'
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 3
     labels:
       - 'dependencies'
@@ -150,6 +164,8 @@ updates:
     directory: '/projects/products/structured-data-actor'
     schedule:
       interval: 'monthly'
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 3
     labels:
       - 'dependencies'
@@ -169,6 +185,8 @@ updates:
     directory: '/projects/products/tech-stack-actor'
     schedule:
       interval: 'monthly'
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 3
     labels:
       - 'dependencies'
